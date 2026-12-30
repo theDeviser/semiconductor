@@ -30,7 +30,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 /* the front of house */
 .house::before { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(8, 4, 3, 0.86) 0%, rgba(8, 4, 3, 0.6) 27%, transparent 52%), linear-gradient(0deg, rgba(8, 4, 3, 0.7), transparent 40%); }
 .house > * { position: relative; }
-.house { display: grid; grid-template: auto 1fr / minmax(320px, 420px) 1fr; column-gap: 40px; }
+.house { display: grid; grid-template: auto minmax(0, 1fr) / minmax(300px, 420px) 1fr; column-gap: 40px; }
 .title h1 { font: 400 clamp(64px, 8.4vw, 118px)/0.84 var(--serif); letter-spacing: -0.035em; }
 .title p { font: italic 400 clamp(19px, 1.7vw, 24px)/1.25 var(--serif); color: var(--soft); margin: 14px 0 22px; }
 .title .who-row { display: flex; align-items: baseline; flex-wrap: wrap; gap: 2px 9px; font: 400 14px/1.4 var(--sans); color: var(--soft); margin: -10px 0 14px; }
@@ -53,7 +53,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 @media (hover: hover) { .piece:hover .what { color: var(--ink); } .piece[aria-pressed='true']:hover .what { color: var(--brass); } }
 
 .panel { background: var(--glass); backdrop-filter: blur(22px) saturate(1.2); -webkit-backdrop-filter: blur(22px) saturate(1.2); border: 1px solid var(--line); border-radius: 22px; padding: 22px; }
-.house .panel { grid-area: 1 / 2 / 3 / 3; justify-self: end; align-self: end; width: min(372px, 100%); display: grid; gap: 18px; }
+.house .panel { grid-area: 1 / 2 / 3 / 3; justify-self: end; align-self: end; width: min(372px, 100%); max-height: 100%; overflow: auto; scrollbar-width: none; display: grid; gap: 18px; }
 .row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
 .row b { font: 400 22px/1.1 var(--serif); }
 .row span { color: var(--soft); font-size: 13.5px; }
@@ -175,4 +175,15 @@ body.drop::after { content: 'Let go, and they’ll play it.'; position: fixed; i
   .play .tools { left: 14px; right: 14px; top: auto; bottom: max(14px, env(safe-area-inset-bottom)); justify-content: center; flex-wrap: wrap; gap: 6px; opacity: 0.9; } .tool.view { order: -3; } .tool.text:not(.view) { order: -2; } .tool { padding: 0 8px; } .tool span { min-width: 50px; font-size: 13px; } .tool button { width: 32px; } .tool.text { padding: 0 14px; }
 }
 @media (max-height: 700px) and (min-width: 861px) { .title h1 { font-size: 70px; } .title p { margin: 8px 0 10px; } .house .panel { gap: 12px; padding: 16px; } .go { min-height: 50px; } }
+/* a phone on its side */
+@media (max-height: 520px) and (orientation: landscape) {
+  #ui > section { padding-top: 14px; padding-bottom: 14px; }
+  .house { grid-template: auto minmax(0, 1fr) / minmax(250px, 1fr) minmax(300px, 340px) !important; column-gap: 24px; } .house .panel { grid-area: 1 / 2 / 3 / 3; width: 100%; gap: 8px; padding: 12px 14px; } .programme { grid-row: 2; margin: 0; }
+  .house::before { background: linear-gradient(90deg, rgba(8, 4, 3, 0.86), rgba(8, 4, 3, 0.45)); }
+  .programme .scroll { display: block; overflow: auto; padding: 2px 2px 30px; } .piece { max-width: none; border-width: 0 0 1px; border-radius: 0; background: none; padding: 8px 0; } .piece .note { grid-template-rows: 0fr; }
+  .title h1 { font-size: 44px; } .title p { display: none; } .title .who-row { margin: 4px 0 6px; } .hall-pick .fine, .panel > .fine { display: none; } .panel > .cue { display: block; margin: 0; } .go { min-height: 44px; } .sizes input { margin-top: 0; } .last { margin: 0; } .ways button { min-height: 34px; }
+  .play .tools { left: auto; right: 14px; top: 10px; bottom: auto; justify-content: flex-end; flex-wrap: nowrap; gap: 4px; } .play .now { bottom: 14px; } .play .mark { bottom: 60px; font-size: 40px; } .tool { min-height: 38px; } .tool button { height: 36px; }
+  .play .sheet { width: 100%; height: 76%; bottom: 0; border-radius: 10px 10px 0 0; transform: translate(-50%, 104%); }
+  .after h2 { font-size: 60px; } .after .card { gap: 4px; margin-top: 0; } .clip { flex-direction: row; } .clip .frame.tall { height: 82vh; } .clip .frame.wide { width: 54vw; } .clip .side { width: 260px; }
+}
 @media (prefers-reduced-motion: reduce) { *, *::before { transition-duration: 0.01s !important; } }

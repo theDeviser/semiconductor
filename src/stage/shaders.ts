@@ -61,15 +61,17 @@ void main(){
   vec3 o = cameraPosition, r = normalize(vW-o), t0 = (uLo-o)/r, t1 = (uHi-o)/r, mn = min(t0,t1), mx = max(t0,t1);
   float t = max(max(mn.x,mn.y),max(mn.z,.1)), end = min(mx.x,min(mx.y,mx.z)), near = 9.; bool hit = false; vec3 p = o+r*t, close = p;
   for(int i=0;i<STEPS;i++){ p = o+r*t; float d = sdf(p); if(d<near){ near = d; close = p; } if(d<.0025){ hit = true; break; } t += max(d*.92,.003); if(t>end) break; }
-  vec3 at = hit?p:close; float low = .10+.90*smoothstep(.55,1.2,at.y);
+  vec3 at = hit?p:close; float low = .34+.66*smoothstep(.45,1.15,at.y);
   float halo = exp(-max(near,0.)*34.)*.16;
   vec3 c = uColor*halo;
   if(hit){
     vec2 e = vec2(.004,0.); vec3 n = normalize(vec3(sdf(p+e.xyy)-sdf(p-e.xyy),sdf(p+e.yxy)-sdf(p-e.yxy),sdf(p+e.yyx)-sdf(p-e.yyx)));
     float f = 1.-abs(dot(n,r)), thread = pow(.5+.5*sin(p.y*46.+sin(p.x*26.+uTime)*1.5-uTime*4.),9.);
-    c = uColor*(pow(f,2.6)*1.35+f*.14+.035+thread*.09);
+    c = uColor*mix(vec3(1.),uColor,.55)*1.25*(pow(f,2.4)*2.4+f*.2+.03+thread*.12);
   }
-  gl_FragColor = vec4(c*low*uGlow,1.); vec4 q = uVP*vec4(at,1.); gl_FragDepth = clamp(q.z/q.w*.5+.5,0.,1.); ${OUT}
+  // it dims what is behind it, so that you never get lost among bright players
+  float veil = (hit ? .84 : .6*exp(-max(near,0.)*22.))*min(1.,low*1.3);
+  gl_FragColor = vec4(c*low*uGlow,veil); vec4 q = uVP*vec4(at,1.); gl_FragDepth = clamp(q.z/q.w*.5+.5,0.,1.); ${OUT}
 }`;
 
 /** Grains of light over each musician. They gather to make a player, and shake loose when the playing is fierce. */

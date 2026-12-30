@@ -31,7 +31,7 @@ export class ConductorFigure {
   constructor(steps: number) {
     this.body = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.ShaderMaterial({
       uniforms: { uColor: this.color, uGlow: this.power, uA: { value: this.A }, uB: { value: this.B }, uLo: { value: V() }, uHi: { value: V() }, uTime: { value: 0 }, uVP: { value: new THREE.Matrix4() } },
-      vertexShader: YOU_V, fragmentShader: YOU_F, defines: { STEPS: steps }, side: THREE.BackSide, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      vertexShader: YOU_V, fragmentShader: YOU_F, defines: { STEPS: steps }, side: THREE.BackSide, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
     }));
     this.body.frustumCulled = false; this.body.renderOrder = 5;
     const stick = merge([of(rod([0, 0, 0], [0, 0.4, 0], 0.0055, 0.0022, 8), STUFF.hair), of(turned([[0.001, -0.05], [0.013, -0.04], [0.015, -0.015], [0.006, 0.01]], [0, 0, 0], [0, 1, 0], 10), STUFF.maple)]);
