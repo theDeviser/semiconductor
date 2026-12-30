@@ -3,14 +3,16 @@ import '@fontsource/instrument-serif/400-italic.css';
 import '@fontsource-variable/instrument-sans';
 import './style.css';
 import type { PieceInfo, SizeId } from '../types';
-import { SIZES } from '../types';
+import { NAME as PLAYERS, SIZES } from '../types';
+import type { Inst } from '../types';
+import type { Role } from '../open/arrange';
 import { PLACES } from '../places';
 import type { PlaceId } from '../places';
 import type { Shape } from '../clip';
 
 export const NAME = 'Tutti';
 export type Way = 'camera' | 'pointer' | 'keys';
-export type Screen = 'door' | 'house' | 'ready' | 'play' | 'after' | 'watch' | 'clip' | 'none';
+export type Screen = 'door' | 'house' | 'ready' | 'play' | 'after' | 'watch' | 'clip' | 'own' | 'none';
 
 const TONES = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
 export const toneOf = (tonic: string): number => ({ C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 })[tonic[0] as 'C']! + (/[♯#]/.test(tonic) ? 1 : /[♭b]/.test(tonic.slice(1)) ? -1 : 0);
@@ -30,6 +32,7 @@ const btn = (cls: string, text: string, f: () => void, label = ''): HTMLButtonEl
 export interface Hooks {
   pick(id: string): void; size(s: SizeId): void; key(by: number): void; way(w: Way): void;
   place(p: PlaceId): void; name(n: string): void; practise(): void; skipPractice(): void;
+  file(f: File): void; role(part: number, r: Role): void; from(bar: number): void; seat(ok: boolean): void;
   view(): void; start(): void; listen(): void; stop(): void; mute(): void; again(): void; watch(): void; clip(s?: Shape): void; home(): void; skip(): void;
 }
 
@@ -44,6 +47,7 @@ export class Ui {
     bravo: el('h2'), line: el('p', 'line'), facts: el('div', 'facts num'), acts: el('div', 'acts'), replay: null as HTMLButtonElement | null, clip: null as HTMLButtonElement | null,
   };
   private film = { frame: el('div', 'frame'), head: el('h3'), sub: el('p', 'fine'), bar: el('i'), acts: el('div', 'acts') };
+  private own = { pick: el('input'), row: null as HTMLButtonElement | null, head: el('h3'), sub: el('p', 'fine'), parts: el('div', 'parts'), when: el('div', 'when'), acts: el('div', 'acts') };
   private url = '';
   private who = { input: el('input'), row: el('p', 'who-row'), name: el('b'), change: null as HTMLButtonElement | null };
   private where = { ways: new Map<PlaceId, HTMLButtonElement>(), line: el('p', 'fine') };
@@ -62,7 +66,7 @@ export class Ui {
     form.onsubmit = (e) => { e.preventDefault(); h.name(who.input.value); };
     const door = el('section', 'door', '', el('div', '', '', el('p', 'tonight', 'The players are warming up.'), el('h2', '', 'Who’s conducting tonight?'), form, el('p', 'fine', 'Your name stays on this device.'), btn('quiet', 'Skip', () => h.name(''))));
     who.change = btn('quiet', 'Change', () => { this.show('door'); who.input.select(); });
-    who.row.append(el('span', '', 'Tonight’s conductor'), who.name, who.change);
+    who.row.append(el('span', '', 'Tonight’s conductor'), who.name, who.change, btn('quiet mine', 'Open your own music', () => this.own.pick.click()));
     const halls = el('div', 'ways halls');
     for (const p of PLACES) { const b = btn('', p.name.replace('The ', '').replace(/^./, (x) => x.toUpperCase()), () => h.place(p.id)); where.ways.set(p.id, b); halls.append(b); }
     learn.skip = btn('quiet', 'Skip the practice', () => h.skipPractice());
@@ -74,6 +78,14 @@ export class Ui {
       this.rows.set(p.id, b);
       list.append(b);
     }
+    // music from home
+    const o = this.own; o.pick.type = 'file'; o.pick.accept = '.mid,.midi,.kar,.xml,.musicxml,.mxl,audio/midi,audio/x-midi,application/vnd.recordare.musicxml+xml,application/vnd.recordare.musicxml'; o.pick.hidden = true;
+    o.pick.onchange = () => { const f = o.pick.files?.[0]; o.pick.value = ''; if (f) h.file(f); };
+    o.row = btn('piece open', '', () => o.pick.click());
+    o.row.append(el('span', 'who', 'From your own files'), el('span', 'what', 'Open your own music'), el('span', 'note', '', el('span', '', '', el('span', '', 'A MIDI or MusicXML file. It stays on this device.'))));
+    list.append(o.row, o.pick);
+    const own = el('section', 'own', '', el('div', 'panel', '', o.head, o.sub, o.when, o.parts, o.acts));
+    o.head.setAttribute('aria-live', 'polite');
     // the orchestra
     const s = $.slider; s.type = 'range'; s.min = '0'; s.max = '3'; s.step = '1'; s.setAttribute('aria-label', 'Size of the orchestra');
     s.oninput = () => h.size(+s.value as SizeId);
@@ -106,7 +118,7 @@ export class Ui {
     const fm = this.film, clip = el('section', 'clip', '', fm.frame, el('div', 'side', '', fm.head, fm.sub, el('div', 'bar', '', fm.bar), fm.acts));
     fm.head.setAttribute('aria-live', 'polite');
     $.say.setAttribute('role', 'status');
-    this.at = { door, house, ready, play, after, watch, clip };
+    this.at = { door, house, ready, play, after, watch, clip, own };
     root.append(...Object.values(this.at), $.say);
   }
 
@@ -146,6 +158,39 @@ export class Ui {
   muted(m: boolean): void { this.$.mute!.textContent = m ? 'Unmute' : 'Mute'; }
   say(text: string, secs = 4.2): void { clearTimeout(this.hush); this.$.say.textContent = text; this.$.say.classList.add('on'); this.hush = window.setTimeout(() => this.quiet(), secs * 1000); }
   quiet(): void { this.$.say.classList.remove('on'); }
+  /** Adds the person's own piece to the programme, or changes the one that is there. */
+  ownPiece(p: PieceInfo): void {
+    let b = this.rows.get(p.id);
+    if (!b) { b = btn('piece', '', () => this.hooks.pick(p.id)); this.rows.set(p.id, b); this.own.row!.before(b); }
+    b.replaceChildren(el('span', 'who', p.composer), el('span', 'what', p.title), el('span', 'long num', `${Math.floor(p.seconds / 60)}:${String(p.seconds % 60).padStart(2, '0')}`), el('span', 'note', '', el('span', '', '', el('span', '', p.note))));
+    for (const x of b.querySelectorAll<HTMLElement>('.who, .what')) x.dir = 'auto';
+    (this.own.row!.querySelector('.what') as HTMLElement).textContent = 'Open something else';
+  }
+  reading(name: string): void { const o = this.own; o.head.textContent = 'Reading the notes.'; o.sub.textContent = name; o.parts.replaceChildren(); o.when.replaceChildren(); o.acts.replaceChildren(btn('pill', 'Cancel', () => this.hooks.seat(false))); this.show('own'); }
+  unreadable(why: string): void { const o = this.own; o.head.textContent = 'That one can’t go on the stand.'; o.sub.textContent = why; o.parts.replaceChildren(); o.when.replaceChildren(); o.acts.replaceChildren(btn('go', 'Try another file', () => o.pick.click()), btn('pill', 'Back', () => this.hooks.seat(false))); this.show('own'); }
+  /** Who plays what, for the person to check. */
+  casting(title: string, facts: string, parts: { name: string; notes: number; role: Role }[], long: { bars: number; at: number; label(bar: number): string } | null, fresh = true): void {
+    const o = this.own; o.head.textContent = title; o.head.dir = 'auto'; o.sub.textContent = facts;
+    if (!fresh) return;
+    o.parts.replaceChildren(...parts.map((p, i) => {
+      const s = el('select'), id = `part${i}`; s.id = id;
+      const group = (label: string, rows: [Role, string][]) => { const g = el('optgroup'); g.label = label; g.append(...rows.map(([v, t]) => { const x = el('option', '', t); x.value = v; x.selected = v === p.role; return x; })); return g; };
+      s.append(group('Shared out', [['all', 'the whole orchestra'], ['strings', 'the strings'], ['winds', 'the woodwinds'], ['brass', 'the brass'], ['drums', 'the percussion']]), group('One section', Object.entries(PLAYERS) as [Inst, string][]), group('Or', [['none', 'nobody']]));
+      s.onchange = () => this.hooks.role(i, s.value as Role);
+      const l = el('label', '', p.name || `Part ${i + 1}`); l.htmlFor = id; l.dir = 'auto';
+      return el('div', 'part', '', l, s);
+    }));
+    o.when.replaceChildren();
+    if (long) {
+      const r = el('input'), t = el('b', 'num', long.label(long.at)); r.type = 'range'; r.min = '0'; r.max = String(long.bars); r.value = String(long.at); r.id = 'from';
+      const paint = () => { t.textContent = long.label(+r.value); r.style.setProperty('--k', `${(+r.value / Math.max(1, long.bars)) * 100}%`); }; paint();
+      r.oninput = paint; r.onchange = () => this.hooks.from(+r.value);
+      const l = el('label', '', 'Start at '); l.htmlFor = 'from'; o.when.append(el('div', 'row', '', el('span', '', '', l), t), r);
+    }
+    o.acts.replaceChildren(btn('go', 'Put it on the stand', () => this.hooks.seat(true)), btn('pill', 'Cancel', () => this.hooks.seat(false)));
+    this.show('own');
+  }
+  castable(ok: boolean): void { const b = this.own.acts.querySelector<HTMLButtonElement>('.go'); if (b) b.disabled = !ok; }
   /** Filming, with the picture as it is being made. */
   filming(canvas: HTMLCanvasElement, shape: Shape): void {
     const f = this.film; this.dropClip();

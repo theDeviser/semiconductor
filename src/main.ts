@@ -12,6 +12,11 @@ import type { Quality } from './stage/stage';
 import { Encore, Take } from './take';
 import { BOW, canFilm, FRAME, highlight, MUSIC, Reel } from './clip';
 import type { Shape } from './clip';
+import { arrange, clockOf, LONGEST, match } from './open/arrange';
+import type { Role } from './open/arrange';
+import { readMusic } from './open/file';
+import { Unreadable } from './open/tune';
+import type { Tune } from './open/tune';
 import { loadPlace, PLACES } from './places';
 import type { PlaceId } from './places';
 import { Practice } from './practice';
@@ -68,10 +73,10 @@ function seat(): void {
 let picking = 0;
 async function pick(id: string): Promise<void> {
   const mine = ++picking;
-  piece = pieces.find((p) => p.id === id)!;
+  piece = id === 'own' ? mineScore! : pieces.find((p) => p.id === id)!;
   key = 0;
   ui.pick(piece); ui.key(keyName(piece, key));
-  const s = await loadScore(id);
+  const s = id === 'own' ? mineScore! : await loadScore(id);
   if (mine !== picking) return;
   score = s;
   if (!stage.place) await stage.setPlace(place);
@@ -95,6 +100,40 @@ async function setPlace(p: PlaceId): Promise<void> {
 let lightGoal = 1;
 const dim = async (s: number) => { lightGoal = 0; await wait(s); };
 const lightUp = () => { lightGoal = 1; };
+
+// --- music from the person's own files ----------------------------------------
+
+let mineScore: Score | null = null, draft: { tune: Tune; roles: Role[]; from: number; name: string } | null = null, opening = 0;
+async function openFile(f: File): Promise<void> {
+  if (phase !== 'house') return;
+  const turn = ++opening; draft = null;
+  ui.reading(f.name);
+  try {
+    const tune = await readMusic(f);
+    if (turn !== opening) return;
+    draft = { tune, roles: match(tune), from: 0, name: f.name };
+    cast(true);
+  } catch (e) {
+    if (turn !== opening) return;
+    if (!(e instanceof Unreadable)) console.warn(e);
+    ui.unreadable(e instanceof Unreadable ? e.message : 'Something in this file is damaged. If you can, save it again and try once more.');
+  }
+}
+const mmss = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+function cast(fresh: boolean): void {
+  const { tune, roles, from } = draft!, k = clockOf(tune), some = roles.some((r) => r !== 'none');
+  const s = some ? tryArrange() : null, long = k.total > LONGEST;
+  const facts = !some ? 'Give at least one part to somebody.' : !s ? 'There is nothing in these parts that our players can play.' : [`${s.parts.length === 1 ? 'One section plays' : `${s.parts.length} sections play`}`, mmss(s.seconds), `${Math.round((s.length * 60) / s.seconds / s.pulse)} beats a minute`, keyName(s, 0)].join(' · ');
+  ui.casting(tune.title, long && s ? `${facts}. The whole piece takes ${mmss(k.total)}, so choose where to begin.` : facts, tune.parts.map((p, i) => ({ name: p.name, notes: p.notes.length, role: roles[i] })), long ? { bars: k.bars.findIndex((_, i) => k.total - k.secs[i] < 60) || k.bars.length - 1, at: from, label: (b) => mmss(k.secs[b] ?? 0) } : null, fresh);
+  ui.castable(!!s);
+}
+function tryArrange(): Score | null { try { const s = arrange(draft!.tune, draft!.roles, draft!.from); return s.parts.length ? s : null; } catch (e) { console.warn(e); return null; } }
+function seatOwn(ok: boolean): void {
+  opening++;
+  const s = ok && draft ? tryArrange() : null; draft = null;
+  ui.show('house');
+  if (s) { mineScore = s; ui.ownPiece(s); void pick('own'); }
+}
 
 // --- the view ---------------------------------------------------------------
 
@@ -521,6 +560,7 @@ ui = null as unknown as Ui;
   ui = new Ui(document.getElementById('ui')!, pieces, {
     pick: (id) => void pick(id), size: (s) => void setSize(s), key: shiftKey, way: setWay,
     place: (p) => void setPlace(p), name: setName, practise: () => { wantPractice = true; void begin(false); }, skipPractice: () => practised(),
+    file: (f) => void openFile(f), role: (i, r) => { if (draft) { draft.roles[i] = r; cast(false); } }, from: (b) => { if (draft) { draft.from = b; cast(false); } }, seat: seatOwn,
     view: nextLook, start: () => { wantPractice = false; void begin(false); }, listen: () => void begin(true), stop, home,
     mute: () => { muted = !muted; band?.setMuted(muted); ui.muted(muted); },
     again: () => { baton.close(); band?.silence(0.6); void begin(listening); }, watch: watchBack, clip: (s) => makeClip(s),
@@ -538,8 +578,15 @@ ui = null as unknown as Ui;
   requestAnimationFrame(loop);
 })();
 
+// a file dropped anywhere on the front of house
+const carries = (e: DragEvent) => phase === 'house' && ui.on !== 'door' && !!e.dataTransfer?.types.includes('Files');
+addEventListener('dragover', (e) => { e.preventDefault(); document.body.classList.toggle('drop', carries(e)); });
+addEventListener('dragleave', (e) => { if (!e.relatedTarget) document.body.classList.remove('drop'); });
+addEventListener('drop', (e) => { e.preventDefault(); document.body.classList.remove('drop'); const f = e.dataTransfer?.files[0]; if (f && carries(e)) void openFile(f); });
+
 addEventListener('keydown', (e) => {
   if (e.target instanceof HTMLInputElement && e.target.type === 'text') return;
+  if (e.key === 'Escape' && ui.on === 'own') { seatOwn(false); return; }
   if (e.key === 'Escape' && phase !== 'house') stop();
   if (e.key.toLowerCase() === 'v' && !e.repeat && !e.metaKey && !e.ctrlKey) nextLook();
 });

@@ -30,6 +30,7 @@ export function match(tune: Tune): Role[] {
     if (p.drums) return p.notes.some((x) => DRUM(x.pitch)) ? 'drums' : (NAMES.find(([re, r]) => re.test(n) && ['bd', 'cym', 'tri', 'timp'].includes(r))?.[1] ?? 'none');
     let r = NAMES.find(([re]) => re.test(n))?.[1] ?? (p.program === null ? 'all' : SOUNDS.find(([to]) => p.program! <= to)![1]);
     if (/piano|klavier|hand|organ|orgel|keyboard|choir|voice/.test(n) && !/forte/.test(n) && NAMES.every(([re]) => !re.test(n))) r = 'all';
+    if (p.program !== null && p.program >= 52 && p.program <= 54 && /bass|baß/.test(n)) r = 'bn';
     if (r === 'vn1' && violins++) r = violins === 2 ? 'vn2' : violins % 2 ? 'vn1' : 'vn2';
     return r;
   });
