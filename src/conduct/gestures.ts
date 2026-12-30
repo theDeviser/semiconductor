@@ -11,9 +11,9 @@ export interface Reading {
   resting: boolean;
 }
 
-interface Track { y: number; vy: number; t: number; top: number; topT: number; low: number; lowT: number; falling: boolean; span: number; lastBeat: number; ys: [number, number][] }
+interface Track { y: number; vy: number; t: number; top: number; topT: number; low: number; lowT: number; falling: boolean; span: number; lastBeat: number; gap: number; /** Just came back into the picture. */ back: boolean; ys: [number, number][] }
 
-const fresh = (): Track => ({ y: 0, vy: 0, t: 0, top: -9, topT: 0, low: 9, lowT: 0, falling: false, span: 0.7, lastBeat: -9, ys: [] });
+const fresh = (): Track => ({ y: 0, vy: 0, t: 0, top: -9, topT: 0, low: 9, lowT: 0, falling: false, span: 0.7, lastBeat: -9, gap: 0, back: true, ys: [] });
 
 /**
  * Reads conducting from two moving hands.
@@ -21,8 +21,8 @@ const fresh = (): Track => ({ y: 0, vy: 0, t: 0, top: -9, topT: 0, low: 9, lowT:
  */
 export class Gestures {
   reading: Reading = { level: 0.5, aim: 0, pull: 0, raised: false, resting: true };
-  /** Called with the moment the stroke touched bottom and how hard it fell, 0..1. */
-  onBeat: (t: number, strength: number) => void = () => {};
+  /** Called with the moment the stroke touched bottom and how hard it fell, 0..1. `back` says beats may have been missed before it. */
+  onBeat: (t: number, strength: number, back: boolean) => void = () => {};
   onRaise: () => void = () => {};
   /** Both hands swept in and stopped: the end of a held note. */
   onClose: () => void = () => {};
@@ -119,11 +119,17 @@ export class Gestures {
     if (h.falling) {
       if (y < h.low) { h.low = y; h.lowT = t; }
       const drop = h.top - h.low;
-      if (y > h.low + Math.max(0.035, drop * 0.09) && drop > Math.max(0.11, h.span * 0.26)) {
-        const at = refine(h.ys, h.lowT) - this.latency;
-        if (at - h.lastBeat > 0.2) {
+      // it fell a little, then climbed past where it fell from: that was no stroke at all
+      if (y > h.top) { h.falling = false; h.top = y; h.topT = t; }
+      else if (y > h.low + Math.max(0.035, drop * 0.09) && drop > Math.max(0.11, h.span * 0.26)) {
+        const at = refine(h.ys, h.lowT) - this.latency, gap = at - h.lastBeat;
+        // a baton bounces off the beat: a small dip that comes too soon is that bounce, not a new beat
+        const bounce = gap < 0.62 * h.gap && drop < 0.6 * h.span;
+        if (gap > 0.2 && !bounce) {
+          h.gap = gap < 2.5 && !h.back ? (h.gap ? h.gap + (gap - h.gap) * 0.4 : gap) : 0;
           h.lastBeat = at;
-          if (index === this.lead) this.onBeat(at, clamp(drop / Math.max(0.12, h.lowT - h.topT) / 6));
+          if (index === this.lead) this.onBeat(at, clamp(drop / Math.max(0.12, h.lowT - h.topT) / 6), h.back);
+          h.back = false;
         }
         h.falling = false;
         h.top = y;

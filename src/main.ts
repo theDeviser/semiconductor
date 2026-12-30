@@ -271,12 +271,12 @@ function firstBeat(at: number): void {
   lastSay = at; strange = 0; lastCue = at;
 }
 
-const onBeat = (t: number, strength: number) => {
+const onBeat = (t: number, strength: number, lost = false) => {
   if (!follower || !band || !armed || (phase !== 'setup' && phase !== 'playing' && phase !== 'practice') || follower.state === 'ended') return;
   const now = band.now;
   if (phase === 'practice') { practice!.heard(t); follower.beat(t, now); stage.beat(strength); return; }
   if (follower.state === 'waiting') firstBeat(now);
-  follower.beat(t, now);
+  follower.beat(t, now, lost);
   take.beats.push({ t: now, strength });
   stage.beat(strength);
 };

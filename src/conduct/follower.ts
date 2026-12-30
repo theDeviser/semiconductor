@@ -66,7 +66,8 @@ export class Follower {
     this.lastBeat = now;
   }
 
-  beat(at: number, now = at): void {
+  /** `lost` means beats may have gone unseen since the last one, so the time between says nothing about speed. */
+  beat(at: number, now = at, lost = false): void {
     if (this.state === 'ended') return;
     if (this.state === 'waiting') { this.start(now); this.lastBeat = at; this.beats = 1; return; }
     this.beats++;
@@ -84,7 +85,7 @@ export class Follower {
       this.rate = Math.max(this.rate, this.target * 0.7);
       return;
     }
-    if (gap < 0.16 || gap > 3.2) { this.gaps = []; return; }
+    if (lost || gap < 0.16 || gap > 3.2) { this.gaps = []; return; }
 
     this.gaps.push(gap);
     if (this.gaps.length > 3) this.gaps.shift();
@@ -155,7 +156,7 @@ export class Follower {
       return;
     }
 
-    const usual = this.grid / Math.max(0.05, this.rate);
+    const usual = this.grid / Math.max(0.05, this.target);
     const quiet = now - this.lastBeat;
     const grace = this.mode === 'guided' ? Math.max(3.4 * usual, 2.4) : Math.max(1.7 * usual, 0.9);
     if (quiet > grace) {
