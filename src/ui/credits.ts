@@ -2,8 +2,8 @@
 type Line = string | [string, string];
 export const CREDITS: { head: string; lines: Line[][] }[] = [
   { head: 'The idea', lines: [
-    ['Tutti was inspired by ', ['Semi-Conductor', 'https://experiments.withgoogle.com/semi-conductor'], ', a 2018 experiment by Rupert Parry, Melissa Lu, Samantha Cordingley, Haylie Craig and the team at Google Creative Lab, Sydney. It let anyone conduct an orchestra through a webcam.'],
-    ['Tutti is a separate project, written from nothing. Google didn’t make it and has no part in it.'],
+    ['Semiconductor is a revival of ', ['Semi-Conductor', 'https://experiments.withgoogle.com/semi-conductor'], ', a 2018 experiment by Rupert Parry, Melissa Lu, Samantha Cordingley, Haylie Craig and the team at Google Creative Lab, Sydney. It let anyone conduct an orchestra through a webcam.'],
+    ['Everything here was made from nothing. Google didn’t make it, doesn’t endorse it and has no part in it.'],
   ] },
   { head: 'The players', lines: [
     ['Every note is a real recording from ', ['VSCO 2 Community Edition', 'https://github.com/sgossner/VSCO-2-CE'], ' by Versilian Studios, with Simon Dalzell and Ivy Audio. The harpsichord is from the ', ['Versilian Community Sample Library', 'https://github.com/sgossner/VCSL'], '. Both were given to everyone under CC0.'],

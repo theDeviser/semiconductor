@@ -12,7 +12,7 @@ import { Keys, PointerBaton } from './conduct/pointer';
 import { Stage } from './stage/stage';
 import type { Quality } from './stage/stage';
 import { Encore, Take } from './take';
-import { BOW, canFilm, FRAME, highlight, MUSIC, Reel } from './clip';
+import { BOW, canFilm, hasPicture, FRAME, highlight, MUSIC, Reel } from './clip';
 import type { Shape } from './clip';
 import { arrange, clockOf, LONGEST, match } from './open/arrange';
 import type { Role } from './open/arrange';
@@ -23,7 +23,8 @@ import type { PageView } from './page/view';
 import { loadPlace, PLACES } from './places';
 import type { PlaceId } from './places';
 import { Practice } from './practice';
-import { keyName, NAME, toneOf, Ui } from './ui/ui';
+import { NAME } from './brand';
+import { keyName, toneOf, Ui } from './ui/ui';
 import type { Way } from './ui/ui';
 
 type Phase = 'house' | 'loading' | 'setup' | 'practice' | 'playing' | 'curtain' | 'encore' | 'clip';
@@ -42,8 +43,8 @@ let scenic = true, armed = false, calmSince = 0, startedAt = 0, endedAt = 0, bow
 let hints: { when: (t: number) => boolean; text: string }[] = [], lastSay = 0;
 
 // small things worth remembering, on this device only
-const recall = (k: string): string => { try { return localStorage.getItem(`tutti.${k}`) ?? ''; } catch { return ''; } };
-const keep = (k: string, v: string) => { try { if (v) localStorage.setItem(`tutti.${k}`, v); else localStorage.removeItem(`tutti.${k}`); } catch { /* private window */ } };
+const recall = (k: string): string => { try { return localStorage.getItem(`semiconductor.${k}`) ?? ''; } catch { return ''; } };
+const keep = (k: string, v: string) => { try { if (v) localStorage.setItem(`semiconductor.${k}`, v); else localStorage.removeItem(`semiconductor.${k}`); } catch { /* private window */ } };
 let name = recall('name'), place: PlaceId = (PLACES.some((p) => p.id === recall('place')) ? recall('place') : 'wooden') as PlaceId;
 let practice: Practice | null = null, wantPractice = false, closed = false, wasT = 0;
 
@@ -204,7 +205,7 @@ async function begin(listen: boolean): Promise<void> {
   band ??= new Orchestra();
   const resumed = band.ctx.resume();
   if (first) band.onNote = (n) => { stage.strike(n, n.at - band!.now); if (phase === 'playing') take.notes++; };
-  if (ask.has('debug')) (window as any).tutti = { band, stage, get follower() { return follower; }, get phase() { return phase; }, gestures, camera, get take() { return take; }, clip: makeClip, get entries() { return entries; }, FRAME, get practice() { return practice; } };
+  if (ask.has('debug')) (window as any).semiconductor = { band, stage, get follower() { return follower; }, get phase() { return phase; }, gestures, camera, get take() { return take; }, clip: (s?: Shape) => makeClip(s), get entries() { return entries; }, FRAME, get practice() { return practice; } };
   stage.reset();
   practice = null; stage.lesson = null; ui.practice(null);
   ui.show('ready'); ui.ready(name && !listen ? `Welcome, ${name}.` : 'The players are taking their seats.', name && !listen ? 'The players are taking their seats.' : piece.title); ui.load(0);
@@ -474,10 +475,11 @@ const VIEWS = ['desk', 'wing', 'podium', 'gallery'] as const;
 // --- the clip ---------------------------------------------------------------
 
 let reel: Reel | null = null, clipAt = 0, clipStep = 0, clipShape: Shape = touch ? 'tall' : 'wide';
-function makeClip(shape: Shape = clipShape): void {
+let clipAgain = false;
+function makeClip(shape: Shape = clipShape, again = false): void {
   if (!band || take.moments.length < 600) return;
   endClip();
-  run++; clipShape = shape;
+  run++; clipShape = shape; clipAgain = again;
   baton.close(); band.silence(0.3); band.setScore(score);
   stage.reset(); stage.replaying = true; stage.film = FRAME[shape]; stage.resize();
   encore = new Encore(take, band.now + 0.6, highlight(take));
@@ -508,7 +510,12 @@ function filming(now: number): void {
 async function finishClip(): Promise<void> {
   const r = reel!, mine = run; reel = null; phase = 'curtain'; curtainStep = 3;
   backToWindow();
-  try { const file = await r.stop(); if (mine === run) ui.clipReady(file, r.shape); }
+  try {
+    const file = await r.stop(), good = await hasPicture(file);
+    if (mine !== run) return;
+    // now and then a browser records the sound and drops the picture: film it once more before giving up
+    if (good) ui.clipReady(file, r.shape); else if (!clipAgain) makeClip(r.shape, true); else ui.clipFailed();
+  }
   catch (e) { console.warn(e); if (mine === run) ui.clipFailed(); }
 }
 function backToWindow(): void { stage.film = null; stage.resize(); stage.reset(); stage.cut('curtain'); }
@@ -592,7 +599,8 @@ function loop(ms: number): void {
   const shown = phase === 'house' || phase === 'loading' ? null : frame ?? REST;
   stage.update(dt, { level, aim, pull, next, guide, loud, frame: shown }, (i) => (band && (phase === 'playing' || phase === 'practice') ? Math.max(band.favour(i), glowing?.insts.includes(i) ? glowing.k : -1) : 0));
   if (reel && phase === 'clip') {
-    const t = now - clipAt; if (t >= 0) reel.frame(t);
+    const t = now - clipAt;
+    reel.frame(t); // from before the start, so that the recorder never opens on an empty stream
     ui.filmed(clamp(t / (MUSIC + BOW)));
   }
 }

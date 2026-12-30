@@ -9,10 +9,10 @@
   <meta name="description" content="Conduct a full orchestra of light with your hands, in the browser." />
   <!-- Not for search engines until launch. Remove this and the X-Robots-Tag in public/_headers then. -->
   <meta name="robots" content="noindex, nofollow" />
-  <title>Tutti: conduct an orchestra of light</title>
+  <title>%NAME%: %TAGLINE%</title>
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="Tutti: conduct an orchestra of light" />
-  <meta property="og:description" content="Raise your hands and they play. Thirteen famous pieces, three places, real recorded instruments, in your browser." />
+  <meta property="og:title" content="%NAME%: %TAGLINE%" />
+  <meta property="og:description" content="Conduct an orchestra of light in your browser. Thirteen famous pieces, three places, real recorded instruments. %REVIVAL%." />
   <meta property="og:url" content="%SITE%" />
   <meta property="og:image" content="%SITE%preview.jpg" />
   <meta property="og:image:width" content="1200" />
@@ -23,7 +23,8 @@
     html, body { margin: 0; height: 100%; background: #0a0605; }
     #splash { position: fixed; inset: 0; z-index: 9; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 24px; text-align: center; background: radial-gradient(60% 50% at 50% 55%, #2a130a, #0a0605); color: #f8ecd9; font: 17px/1.5 system-ui, sans-serif; transition: opacity 0.8s; }
     #splash.gone { opacity: 0; pointer-events: none; }
-    #splash b { font: 400 84px/1 'Instrument Serif', Georgia, 'Times New Roman', serif; letter-spacing: -0.03em; }
+    #splash b { font: 400 min(84px, 17vw)/1 'Instrument Serif', Georgia, 'Times New Roman', serif; letter-spacing: -0.03em; }
+    #splash i { color: #ffc26e; }
     #splash p { margin: 0; max-width: 34ch; opacity: 0.75; }
     #splash:not(.sorry) p { animation: breathe 2.4s ease-in-out infinite; } @keyframes breathe { 50% { opacity: 0.35; } }
   </style>
@@ -33,7 +34,7 @@
   <canvas id="stage" aria-label="A concert hall with an orchestra made of light"></canvas>
   <div id="touch"></div>
   <main id="ui"></main>
-  <div id="splash" role="status"><b>Tutti</b><p>The players are arriving.</p></div>
+  <div id="splash" role="status"><b aria-label="%NAME%"><i>%SEMI%</i>%CONDUCTOR%</b><p>The players are arriving.</p></div>
   <noscript><style>#splash p { display: none; }</style><p style="position:fixed;inset:auto 0 30% 0;z-index:10;text-align:center;color:#f8ecd9;font:17px system-ui,sans-serif">The orchestra needs JavaScript to play.</p></noscript>
   <script type="module" src="/src/boot.ts"></script>
 </body>

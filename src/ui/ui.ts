@@ -10,8 +10,8 @@ import { PLACES } from '../places';
 import { CREDITS } from './credits';
 import type { PlaceId } from '../places';
 import type { Shape } from '../clip';
+import { CONDUCTOR, NAME, REVIVAL, SEMI, TAGLINE } from '../brand';
 
-export const NAME = 'Tutti';
 export type Way = 'camera' | 'pointer' | 'keys';
 export type Screen = 'door' | 'house' | 'ready' | 'play' | 'after' | 'watch' | 'clip' | 'own' | 'credits' | 'none';
 
@@ -105,7 +105,8 @@ export class Ui {
       const b = btn('', t, () => h.way(w)); $.ways.set(w, b); ways.append(b);
     }
     const panel = el('div', 'panel', '', el('div', 'hall-pick', '', halls, where.line), sizes, key, ways, btn('go', 'Take the podium', () => h.start()), el('div', 'last', '', btn('quiet', 'Practise first', () => h.practise()), btn('quiet', 'Just listen', () => h.listen())), $.private, el('p', 'fine cue', '', $.cues, btn('quiet', 'Change', () => h.cues(), 'Turn the glow before entries on or off'), document.createTextNode(' '), btn('quiet', 'Credits', () => this.show('credits'))));
-    const house = el('section', 'house', '', el('header', 'title', '', el('h1', '', NAME), el('p', '', 'An orchestra that follows your hands.'), who.row), el('div', 'programme', '', list), panel);
+    const name = el('h1', '', '', el('i', '', SEMI), document.createTextNode(CONDUCTOR)); name.setAttribute('aria-label', NAME);
+    const house = el('section', 'house', '', el('header', 'title', '', name, el('p', '', TAGLINE), el('p', 'revival', REVIVAL), who.row), el('div', 'programme', '', list), panel);
     // getting ready
     $.barBox.append($.bar);
     $.readySkip = btn('quiet', 'Use the mouse instead', () => h.skip());

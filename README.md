@@ -1,10 +1,12 @@
-![Tutti: an orchestra of light on a concert stage, following a glowing conductor](docs/banner.jpg)
+![Semiconductor: an orchestra of light on a concert stage, following a glowing conductor](docs/banner.jpg)
 
-# Tutti
+# Semiconductor
 
-**Raise your hands, and a full orchestra follows them.** Tutti runs in the browser. Your webcam sees
-your arms, and up to 74 musicians made of light play real recorded instruments at your speed, as
-loudly or as softly as you ask. At the end they stand, the audience throws roses, and you take a bow.
+**Raise your hands. Wake the orchestra.** A revival of Google's 2018 experiment, by Vedansh.
+
+Semiconductor runs in the browser. Your webcam sees your arms, and up to 74 musicians made of light
+play real recorded instruments at your speed, as loudly or as softly as you ask. At the end they
+stand, the audience throws roses, and you take a bow.
 
 ![The orchestra playing under the conductor's hands](docs/moving.webp)
 
@@ -91,14 +93,15 @@ stay on your device too. A security policy stops the page from talking to any ot
 
 `npm test` runs the conducting, file and engraving tests. Useful address options:
 `?piece=carmen&place=stone&size=3&key=-2&way=pointer&quality=light`. `dev/stage.html` shows the stage by
-itself.
+itself. The name, tagline and byline live in `src/brand.ts`; the two pictures with the name drawn in are
+`docs/banner.jpg` and `public/preview.jpg`.
 
 ## Credits
 
-Tutti was inspired by [Semi-Conductor](https://experiments.withgoogle.com/semi-conductor) (2018), by
+Semiconductor is a revival of [Semi-Conductor](https://experiments.withgoogle.com/semi-conductor) (2018), by
 Rupert Parry, Melissa Lu, Samantha Cordingley, Haylie Craig and the team at Google Creative Lab, Sydney.
-Tutti is a separate project written from nothing: it uses none of their code, artwork or branding, and
-Google has no part in it.
+Everything here was written from nothing: it uses none of their code, artwork or branding. Google didn't
+make it, doesn't endorse it and has no part in it.
 
 The instruments are from VSCO 2 Community Edition and the Versilian Community Sample Library (CC0). The
 scores come from OpenScore, the Mutopia Project and PDMX. Our arrangement of Vivaldi's *Spring* is shared

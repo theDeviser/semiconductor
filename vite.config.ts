@@ -1,4 +1,5 @@
 import { defineConfig } from 'vite';
+import * as brand from './src/brand';
 
 // Links shared in chats need a full address for their picture. Netlify and Cloudflare Pages tell the
 // build what it is; SITE_URL can say so for a custom domain or anywhere else.
@@ -11,5 +12,5 @@ const site = (env.SITE_URL || env.URL || pages || '').replace(/\/*$/, '');
 export default defineConfig({
   base: './',
   build: { target: 'es2022', chunkSizeWarningLimit: 900 },
-  plugins: [{ name: 'site-address', transformIndexHtml: (html) => html.replaceAll('%SITE%', /^https:\/\/[\w.-]+$/.test(site) ? `${site}/` : './') }],
+  plugins: [{ name: 'site-address', transformIndexHtml: (html) => html.replaceAll('%SITE%', /^https:\/\/[\w.-]+$/.test(site) ? `${site}/` : './').replace(/%(NAME|TAGLINE|REVIVAL|SEMI|CONDUCTOR)%/g, (_, k: 'NAME') => brand[k]) }],
 });

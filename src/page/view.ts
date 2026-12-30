@@ -15,7 +15,7 @@ export class PageView {
   private stand: { leaves: Leaf[]; at: number; bar: number } = { leaves: [], at: -1, bar: -1 };
   private score: Score | null = null; private size = '';
 
-  static async open(root: HTMLElement): Promise<PageView> { await loadNotes(asset('notes/tutti-notes.woff')); return new PageView(root); }
+  static async open(root: HTMLElement): Promise<PageView> { await loadNotes(asset('notes/semiconductor-notes.woff')); return new PageView(root); }
   private constructor(private root: HTMLElement) {
     this.light.className = 'bar-light'; this.line.className = 'now-line'; this.foot.className = 'foot'; this.count.className = 'foot left';
     root.replaceChildren(this.front, this.light, this.line, this.foot, this.count); root.setAttribute('aria-hidden', 'true');

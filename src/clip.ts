@@ -1,3 +1,4 @@
+import { wordmark } from './brand';
 import type { Moment, Take } from './take';
 
 export type Shape = 'tall' | 'wide';
@@ -31,6 +32,18 @@ export function highlight(take: Take, secs = MUSIC): number {
   // begin just before a beat, so that the first thing you see is a stroke landing
   const beat = take.beats.find((b) => b.t >= at);
   return beat && beat.t - at < 2 ? beat.t - 0.12 : at;
+}
+
+/** Whether the finished file really holds moving pictures, and not only the sound. */
+export function hasPicture(file: File): Promise<boolean> {
+  return new Promise((done) => {
+    const v = document.createElement('video'), url = URL.createObjectURL(file);
+    const end = (ok: boolean) => { clearTimeout(late); v.removeAttribute('src'); URL.revokeObjectURL(url); done(ok); };
+    const late = setTimeout(() => end(true), 4000); // a slow browser is no reason to throw a clip away
+    v.muted = true; v.preload = 'auto';
+    v.onloadeddata = () => end(v.videoWidth > 0); v.onerror = () => end(false);
+    v.src = url;
+  });
 }
 
 /** Films the stage, with the names on it, into a file that stays on this device. */
@@ -80,8 +93,8 @@ export class Reel {
     g.textAlign = 'center';
     write('Bravo.', w / 2, h * (this.shape === 'tall' ? 0.2 : 0.27), 150 * u, '#f8ecd9', bow);
     write(words.name, w / 2, h * (this.shape === 'tall' ? 0.2 : 0.27) + 62 * u, 50 * u, '#ffc26e', ease(MUSIC + 1.9, MUSIC + 2.9));
-    write(words.piece, w / 2, h - 84 * u, 34 * u, '#f8ecd9', bow, true);
-    write(words.app, w / 2, h - 36 * u, 38 * u, '#ffc26e', bow);
+    write(words.piece, w / 2, h - 112 * u, 34 * u, '#f8ecd9', bow, true);
+    if (bow > 0.01) { g.save(); g.globalAlpha = bow; g.shadowColor = 'rgba(0,0,0,.85)'; g.shadowBlur = 18 * u; wordmark(g, w / 2, h - 36 * u, 62 * u, true); g.restore(); }
     // out of black, and back into it
     const dark = 1 - ease(0, 0.5) * (1 - ease(MUSIC + BOW - 0.5, MUSIC + BOW));
     if (dark > 0) { g.fillStyle = `rgba(4,2,2,${dark})`; g.fillRect(0, 0, w, h); }

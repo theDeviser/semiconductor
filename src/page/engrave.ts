@@ -3,7 +3,7 @@ import type { Group, Inst } from '../types';
 import { Q, signature } from './notation';
 import type { Bar, Clef, Sheet, Sign, Staff } from './notation';
 
-const FONT = 'Tutti Notes';
+const FONT = 'Semiconductor Notes';
 const G = {
   treble: '\uE050', alto: '\uE05C', tenor: '\uE05C', bass: '\uE062', drum: '\uE069', whole: '\uE0A2', half: '\uE0A3', black: '\uE0A4', up: ['', '\uE240', '\uE242', '\uE244'], down: ['', '\uE241', '\uE243', '\uE245'],
   acc: { '-2': '\uE264', '-1': '\uE260', '0': '\uE261', '1': '\uE262', '2': '\uE263' } as Record<string, string>, rest: { 1: '\uE4E3', 2: '\uE4E4', 4: '\uE4E5', 8: '\uE4E6', 16: '\uE4E7', 32: '\uE4E8' } as Record<number, string>,
