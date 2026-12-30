@@ -12,6 +12,8 @@ export class ConductorFigure {
   /** 1 faces the players, -1 has turned to the audience. Left and right on screen never swap. */
   facing = 1;
   glow = 1;
+  /** Seen through your own eyes: only the arms, held a little further out so that they stay in view. */
+  first = false;
   bow = 0;
   /** Where this figure stands, for a teacher beside you. */
   readonly beside = V();
@@ -71,7 +73,7 @@ export class ConductorFigure {
       const S = J(3 + i, 0, `s${i}`) ?? place(`s${i}`, s * 0.5 * UNIT, cy, 0);
       const seen = hand.seen, hx = seen ? hand.x * UNIT : s * 0.24, hy = seen ? hand.y * UNIT : -0.62;
       const reach = Math.hypot(hx - s * 0.5 * UNIT, hy), cap = 0.66, sc = reach > cap ? cap / reach : 1;
-      const far = seen ? 0.12 + Math.sqrt(Math.max(0, cap * cap - Math.min(cap, reach) ** 2)) * 0.55 : 0.04;
+      const far = seen ? 0.12 + Math.sqrt(Math.max(0, cap * cap - Math.min(cap, reach) ** 2)) * 0.55 + (this.first ? 0.2 : 0) : 0.04;
       const H = place(`h${i}`, s * 0.5 * UNIT + (hx - s * 0.5 * UNIT) * sc, cy + hy * sc, far, seen ? 1 - Math.exp(-dt * 45) : k * 0.3);
       const E = J(5 + i, far * 0.45, `e${i}`, 0, 0, 0.5) ?? place(`e${i}`, (S.x + H.x) / 2 - lean - this.beside.x + s * 0.12, (S.y + H.y) / 2 - this.beside.y - 0.12, far * 0.4);
       sh.push(S); hands.push(H);
@@ -87,7 +89,10 @@ export class ConductorFigure {
     trunk.push([hip, waist, 0.112, 0.098], [waist, chest, 0.1, 0.13], [mix(chest, sh[0], 0.45), mix(chest, sh[1], 0.45), 0.09, 0.09], [mix(top, sh[0], 0.92), top, 0.05, 0.05], [top, mix(top, sh[1], 0.92), 0.05, 0.05], [neck, mix(neck, head, 0.7), 0.048, 0.042]);
     trunk.push([V().copy(head).add(new THREE.Vector3(0, -0.05, -0.02 * face)), V().copy(head).add(new THREE.Vector3(0, 0.035, 0)), 0.06, 0.086]);
     const lo = new THREE.Vector3(9, 9, 9), hi = new THREE.Vector3(-9, -9, -9);
-    [...trunk, ...limbs].slice(0, RODS).forEach(([a, b, r0, r1], i) => { this.A[i].set(a.x, a.y, a.z, r0); this.B[i].set(b.x, b.y, b.z, r1); lo.min(a).min(b); hi.max(a).max(b); });
+    const arms = limbs.filter((_, i) => i % 5 < 3); // each side: upper arm, forearm, hand, thigh, shin
+    for (let i = 0; i < RODS; i++) { this.A[i].set(0, -9, 0, 0.001); this.B[i].set(0, -9.1, 0, 0.001); }
+    // the first four rods are flattened like a chest, so arms alone start after them
+    (this.first ? [...Array(4).fill(null), ...arms] as typeof limbs : [...trunk, ...limbs]).slice(0, RODS).forEach((rod, i) => { if (!rod) return; const [a, b, r0, r1] = rod; this.A[i].set(a.x, a.y, a.z, r0); this.B[i].set(b.x, b.y, b.z, r1); lo.min(a).min(b); hi.max(a).max(b); });
     lo.subScalar(0.22); hi.addScalar(0.22);
     const m = this.body.material.uniforms;
     m.uLo.value.copy(lo); m.uHi.value.copy(hi); m.uTime.value = now; m.uVP.value.multiplyMatrices((cam as THREE.PerspectiveCamera).projectionMatrix, cam.matrixWorldInverse);

@@ -8,6 +8,7 @@ import type { Struck } from '../audio/orchestra';
 import type { Frame, Inst, SizeId } from '../types';
 import { GROUP } from '../types';
 import { ConductorFigure } from './conductor';
+import { ConductorDesk } from './desk';
 import { block, merge, of, rod, STUFF, turned } from './geometry';
 import type { P3 } from './geometry';
 import { loadPlace } from '../places';
@@ -44,6 +45,9 @@ export class Stage {
   readonly renderer: THREE.WebGLRenderer;
   readonly camera = new THREE.PerspectiveCamera(46, 1, 0.1, 260);
   readonly you: ConductorFigure;
+  /** Whose eyes the performance is seen through: from behind the conductor, or the conductor's own. */
+  eyes: 'behind' | 'own' = 'behind';
+  readonly desk: ConductorDesk;
   /** A second figure that shows the moves during practice. */
   readonly teacher: ConductorFigure;
   lesson: Frame | null = null;
@@ -121,7 +125,8 @@ export class Stage {
     this.you = new ConductorFigure(this.quality === 'light' ? 30 : 48);
     this.teacher = new ConductorFigure(this.quality === 'light' ? 26 : 40);
     this.teacher.own = new THREE.Color(0x8fc4ff);
-    this.scene.add(this.you.group, this.teacher.group);
+    this.desk = new ConductorDesk(this.u);
+    this.scene.add(this.you.group, this.teacher.group, this.desk.group);
     this.makeAir();
     this.resize();
     addEventListener('resize', () => this.resize());
@@ -356,6 +361,7 @@ export class Stage {
     const L = THREE.MathUtils.lerp, v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
     const own = view === 'house' ? this.hall.spots.house : view === 'curtain' ? this.hall.spots.curtain : view === 'gallery' ? this.hall.spots.gallery : undefined;
     if (own) return { pos: v(...own.pos), look: v(...own.look).add(v(0, view === 'house' ? -3.4 * tall : 0, 0)), fov: own.fov + 15 * tall };
+    if (view === 'podium' && this.eyes === 'own') return { pos: v(0, 1.93, 0.1), look: v(0, L(0.98, 0.86, tall), -R * 0.5), fov: L(62, 80, tall) };
     if (view === 'house') return { pos: v(0, L(3.1, 3.8, tall), deep * 0.62), look: v(0, L(3.0, -1.4, tall), -R * 0.5), fov: L(50, 62, tall) };
     if (view === 'setup') return { pos: v(0, 2.0, L(3.3, 4.2, tall)), look: v(0, 1.45, -2), fov: L(44, 58, tall) };
     if (view === 'curtain') return { pos: v(0, L(2.5, 3.4, tall), L(10.5, 12, tall)), look: v(0, L(1.55, 1.9, tall), -R * 0.4), fov: L(42, 62, tall) };
@@ -369,6 +375,9 @@ export class Stage {
   private snap(): void { const s = this.spot(this.view); this.camera.position.copy(s.pos); this.look.copy(s.look); this.setFov(s.fov); this.camera.lookAt(this.look); }
   private setFov(f: number): void { if (Math.abs(f - this.camera.fov) < 0.01) return; this.camera.fov = f; this.camera.updateProjectionMatrix(); this.u.uPix.value = this.renderer.domElement.height / (2 * Math.tan((f * Math.PI) / 360)); }
 
+  /** Steps into the conductor's own eyes, or back out behind. The music never notices. */
+  see(eyes: 'behind' | 'own'): void { if (eyes === this.eyes) return; this.eyes = eyes; if (this.view === 'podium') this.go('podium', 1.1); }
+
   /** Moves to another place along a curve. The walk to the podium passes between the players. */
   go(view: View, secs = 4, scenic = false): void {
     this.view = view;
@@ -379,6 +388,7 @@ export class Stage {
     if (scenic) {
       pos.push(...this.hall.way.pos.map((p) => new THREE.Vector3(...p))); look.push(...this.hall.way.look.map((p) => new THREE.Vector3(...p)));
     } else if (view === 'curtain') pos.push(new THREE.Vector3(0, 3.7, (a.z + s.pos.z) / 2 + 0.6));
+    else if (view === 'podium' && (a.z < 1 || this.eyes === 'own') && secs < 2) pos.push(new THREE.Vector3(0, 2.5, (a.z + s.pos.z) / 2)); // over the shoulder, not through the head
     pos.push(s.pos); look.push(s.look);
     if (look.length < 2) look.unshift(l);
     this.flight = { pos: new THREE.CatmullRomCurve3(pos, false, 'centripetal'), look: new THREE.CatmullRomCurve3(look, false, 'centripetal'), t0: this.t, secs };
@@ -396,7 +406,8 @@ export class Stage {
     } else {
       const t = this.t, m = this.calm ? 0 : 1, tall = this.camera.aspect < 0.9 ? 2.6 : 1;
       if (this.view === 'house') { s.pos.x += Math.sin(t * 0.09) * this.hall.radius * 0.3 * m; s.pos.y += Math.sin(t * 0.13) * 0.35 * m; s.look.x += Math.sin(t * 0.09 + 0.5) * 0.8 * m; }
-      if (this.view === 'podium') {
+      // your own eyes stay still: no drift, no sweeps
+      if (this.view === 'podium' && this.eyes === 'behind') {
         // long phrases breathe: a slow drift, a little nearer when the music grows. Left stays left.
         s.pos.x += Math.sin(t * 0.11) * 0.22 * m; s.pos.z += (Math.sin(t * 0.083) * 0.2 - this.follow.loud * 0.75) * m; s.pos.y += (Math.sin(t * 0.07) * 0.1 - this.follow.loud * 0.22) * m;
         s.look.x += this.follow.aim * 0.9 * tall;
@@ -498,6 +509,8 @@ export class Stage {
     this.hall?.tick?.(t, dt, u.uLoud.value, this.joy);
     this.throwRoses(dt);
     this.moveCamera(dt, now);
+    this.you.first = this.view === 'podium' && this.eyes === 'own' && Math.hypot(this.camera.position.x, this.camera.position.z) < 0.75;
+    this.desk.update(dt);
     this.you.tint(u.uTint.value);
     this.camera.updateMatrixWorld();
     this.you.update(now.frame, dt, t, this.camera, now.level);

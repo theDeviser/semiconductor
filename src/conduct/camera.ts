@@ -16,6 +16,8 @@ export class Camera {
   present = false;
   /** Arms stretched to the sides, the greeting that sets the scale. */
   spread = false;
+  /** Both hands resting on the head: asks for another view. Nobody conducts like that by accident. */
+  onHead: () => void = () => {};
   fps = 0;
 
   private pose: PoseLandmarker | null = null;
@@ -24,6 +26,7 @@ export class Camera {
   private scale = 0.2;
   private home: { x: number; y: number; s: number } | null = null;
   private spreadSince = 0;
+  private headSince = 0;
   private lastTime = -1;
   private stamp = 0;
   private lastSeen = 0;
@@ -146,6 +149,9 @@ export class Camera {
     const now = left.seen && right.seen && flat(left) && flat(right) && left.x * right.x < 0;
     if (now) this.spreadSince ||= t; else this.spreadSince = 0;
     this.spread = now && t - this.spreadSince > 0.35;
+    const far = (w: number, e: number) => Math.hypot(X(w) - X(e), Y(w) - Y(e)) / k;
+    const atop = p[15].visibility > 0.4 && p[16].visibility > 0.4 && far(15, 7) < 0.75 && far(16, 8) < 0.75 && Y(15) > Y(7) - 0.12 * k && Y(16) > Y(8) - 0.12 * k && Math.abs(left.x - right.x) < 1.15;
+    if (!atop) this.headSince = 0; else if (!this.headSince) this.headSince = t; else if (this.headSince > 0 && t - this.headSince > 0.7) { this.headSince = -1; this.onHead(); }
     this.onFrame({ t, left, right, crouch: (this.home.y - cy) / k, lean: (cx - this.home.x) / k, joints });
   }
 }
