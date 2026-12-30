@@ -7,12 +7,13 @@ import { NAME as PLAYERS, SIZES } from '../types';
 import type { Inst } from '../types';
 import type { Role } from '../open/arrange';
 import { PLACES } from '../places';
+import { CREDITS } from './credits';
 import type { PlaceId } from '../places';
 import type { Shape } from '../clip';
 
 export const NAME = 'Tutti';
 export type Way = 'camera' | 'pointer' | 'keys';
-export type Screen = 'door' | 'house' | 'ready' | 'play' | 'after' | 'watch' | 'clip' | 'own' | 'none';
+export type Screen = 'door' | 'house' | 'ready' | 'play' | 'after' | 'watch' | 'clip' | 'own' | 'credits' | 'none';
 
 const TONES = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
 export const toneOf = (tonic: string): number => ({ C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 })[tonic[0] as 'C']! + (/[♯#]/.test(tonic) ? 1 : /[♭b]/.test(tonic.slice(1)) ? -1 : 0);
@@ -88,6 +89,10 @@ export class Ui {
     list.append(o.row, o.pick);
     const own = el('section', 'own', '', el('div', 'panel', '', o.head, o.sub, o.when, o.parts, o.acts));
     o.head.setAttribute('aria-live', 'polite');
+    // credits
+    const roll = el('div', 'roll'); roll.tabIndex = 0;
+    for (const { head, lines } of CREDITS) { roll.append(el('h4', '', head)); for (const l of lines) { const p = el('p'); for (const x of l) if (typeof x === 'string') p.append(x); else { const a = el('a', '', x[0]); a.href = x[1]; a.target = '_blank'; a.rel = 'noopener noreferrer'; p.append(a); } roll.append(p); } }
+    const credits = el('section', 'own credits', '', el('div', 'panel', '', el('h3', '', 'Credits'), roll, el('div', 'acts', '', btn('go', 'Back', () => this.show('house')))));
     // the orchestra
     const s = $.slider; s.type = 'range'; s.min = '0'; s.max = '3'; s.step = '1'; s.setAttribute('aria-label', 'Size of the orchestra');
     s.oninput = () => h.size(+s.value as SizeId);
@@ -99,7 +104,7 @@ export class Ui {
       if (w === 'keys' && touch) continue;
       const b = btn('', t, () => h.way(w)); $.ways.set(w, b); ways.append(b);
     }
-    const panel = el('div', 'panel', '', el('div', 'hall-pick', '', halls, where.line), sizes, key, ways, btn('go', 'Take the podium', () => h.start()), el('div', 'last', '', btn('quiet', 'Practise first', () => h.practise()), btn('quiet', 'Just listen', () => h.listen())), $.private, el('p', 'fine cue', '', $.cues, btn('quiet', 'Change', () => h.cues(), 'Turn the glow before entries on or off')));
+    const panel = el('div', 'panel', '', el('div', 'hall-pick', '', halls, where.line), sizes, key, ways, btn('go', 'Take the podium', () => h.start()), el('div', 'last', '', btn('quiet', 'Practise first', () => h.practise()), btn('quiet', 'Just listen', () => h.listen())), $.private, el('p', 'fine cue', '', $.cues, btn('quiet', 'Change', () => h.cues(), 'Turn the glow before entries on or off'), document.createTextNode(' '), btn('quiet', 'Credits', () => this.show('credits'))));
     const house = el('section', 'house', '', el('header', 'title', '', el('h1', '', NAME), el('p', '', 'An orchestra that follows your hands.'), who.row), el('div', 'programme', '', list), panel);
     // getting ready
     $.barBox.append($.bar);
@@ -120,7 +125,7 @@ export class Ui {
     const fm = this.film, clip = el('section', 'clip', '', fm.frame, el('div', 'side', '', fm.head, fm.sub, el('div', 'bar', '', fm.bar), fm.acts));
     fm.head.setAttribute('aria-live', 'polite');
     $.say.setAttribute('role', 'status');
-    this.at = { door, house, ready, play, after, watch, clip, own };
+    this.at = { door, house, ready, play, after, watch, clip, own, credits };
     root.append(...Object.values(this.at), $.say);
   }
 

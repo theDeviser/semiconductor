@@ -10,3 +10,5 @@ numpy, plus ffmpeg.
   `scorelib.py` has the readers.
 - `build_pose_model.py PACKAGE_DIR` packs the pose model from the npm package `@mediapipe/pose`
   into the file that MediaPipe Tasks reads.
+- `build_notes_font.py bravura.otf` cuts the music font for the score view down to the signs it uses.
+  The font is in the npm package `@vexflow-fonts/bravura`.

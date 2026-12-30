@@ -1,12 +1,50 @@
+![Tutti: an orchestra of light on a concert stage, following a glowing conductor](docs/banner.jpg)
+
 # Tutti
 
-An orchestra that follows your hands. Stand in front of a camera, raise your arms, and
-conduct musicians made of light. They follow your speed, your size and where you reach.
-Afterwards they stand, the audience throws roses, and you can watch yourself back.
+**Raise your hands, and a full orchestra follows them.** Tutti runs in the browser. Your webcam sees
+your arms, and up to 72 musicians made of light play real recorded instruments at your speed, as
+loudly or as softly as you ask. At the end they stand, the audience throws roses, and you take a bow.
 
-## Try it
+![The orchestra playing under the conductor's hands](docs/moving.webp)
 
-You need [Node.js](https://nodejs.org) 22 or newer and Chrome, Edge or Safari on a laptop.
+## Conduct
+
+Stand where the camera sees your head and both hands. A short practice shows you everything, and you
+can skip it.
+
+| Your hands | The orchestra |
+| --- | --- |
+| Up, then down | Plays at your speed. The low point is the beat |
+| Bigger or smaller, higher or lower | Louder or softer |
+| Reach or lean to one side | That section steps forward. When it glows, it's about to come in |
+| Keep still | They slow down and wait for you. Held notes last as long as you like |
+| Bring your hands together | The held note ends |
+| Both hands on your head | Changes the view |
+
+No camera? Use the mouse, a finger, or the keyboard: space beats time, up and down change loudness,
+left and right pick a side, V changes the view and Esc stops.
+
+## What you can do
+
+- **Thirteen famous pieces**, from Beethoven's Fifth to the Mountain King, two to four minutes each.
+- **Open your own music.** Drop in a MIDI or MusicXML file, and choose who plays what. A piano piece
+  is shared out among the whole orchestra.
+- **Three places**: a wooden concert hall, a golden hall inspired by Vienna's Musikverein, and a stone
+  theatre under the stars inspired by Epidaurus. Each has its own light and its own echo.
+- **Any size and any key.** From one player to a part up to a full symphony, and six semitones either
+  way, even while the music plays.
+- **Three views.** From behind, through your own eyes, or with the full conductor's score open in
+  front of you, turning its own pages.
+- **Keep it.** Watch yourself back as the hall saw you, or save a short clip to share.
+
+| Through your own eyes | With the score open |
+| --- | --- |
+| ![Your own glowing arms, the stand and the players, in the stone theatre](docs/own.jpg) | ![The conductor's score with the current bar lit, and the players above it](docs/score.jpg) |
+
+## Run it
+
+You need [Node.js](https://nodejs.org) 22.12 or newer, and a recent Chrome, Edge, Safari or Firefox.
 
 ```
 git clone https://github.com/theDeviser/semiconductor.git
@@ -15,39 +53,46 @@ npm install
 npm run dev
 ```
 
-Open the address it prints (usually http://localhost:5173). The camera only works on
-`localhost` or an `https` address. That is a browser rule.
+Open the address it prints. Browsers only allow the camera on `localhost` or an `https` address.
 
-## What's here
+`npm run build` makes a plain static site in `dist/` that any host can serve. `netlify.toml` holds the
+settings for Netlify, so importing the repository there is enough.
 
-- **Thirteen pieces**, from Beethoven's Fifth to the Mountain King, cut to two to four minutes.
-- **Three places**: a modern wooden hall, a golden hall inspired by the Musikverein in Vienna,
-  and an open-air stone theatre at night inspired by Epidaurus. Each has its own light and echo.
-  They're inspired by those places, not copies of them.
-- **Four sizes of orchestra**, from one player to a part up to a full symphony, and any key
-  within six semitones. Both can change while the music plays.
-- **Camera, mouse, touch or keyboard.** A short practice teaches the gestures.
+## How it works
 
-| Gesture | What it does |
-| --- | --- |
-| Up and down | Beats time. The lowest point is the beat |
-| Bigger or smaller, higher or lower | Louder or softer |
-| Reach or lean to one side | Brings that section forward |
-| Keep still | They slow down and wait for you. Held notes last as long as you like |
-| Hands together | Ends a held note |
+1. **Seeing.** MediaPipe finds your shoulders, elbows and hands in the camera picture, about thirty
+   times a second, on your own machine.
+2. **Feeling the beat.** A beat is the lowest point of a downstroke. The orchestra doesn't jump to each
+   one. Like real players it predicts the next, and leans toward you when the two disagree. The tests
+   conduct every piece as twenty kinds of people: shy, uneven, rushing, one-handed, on a poor webcam.
+3. **Playing.** Every note is a recording, chosen by pitch, loudness and way of playing, and placed
+   where its player sits. The key changes without changing the speed.
+4. **Showing.** three.js draws the halls, the instruments and the players. There are no model files:
+   everything is built from numbers, and it draws less by itself on a slower machine.
+5. **Writing it down.** The score view turns the same notes back into signs on staves with its own
+   small engraver.
 
-Keyboard: space beats time, up and down change loudness, left and right pick a side, Esc stops.
+[DESIGN.md](DESIGN.md) explains the choices, and [tools/README.md](tools/README.md) how the sounds and
+scores were made.
 
 ## Privacy
 
-Camera pictures are read in the browser and thrown away. Nothing is uploaded, and the page's
-security policy blocks every connection to other servers, including the usage reports that the
-body tracking library would otherwise send to Google. Your name is kept in the browser's own storage.
+The camera picture is read in your browser and thrown away. Your name, your music files and your clips
+stay on your device too. A security policy stops the page from talking to any other server.
 
 ## For developers
 
-`npm test` runs the conducting tests, `npm run build` makes a static site in `dist/`.
-Handy address options: `?piece=carmen&place=stone&size=3&key=-2&way=pointer&quality=light`.
-`dev/stage.html` shows the stage by itself. Read [DESIGN.md](DESIGN.md) before changing how it
-looks or feels, [tools/README.md](tools/README.md) to rebuild sounds and scores, and
-[CREDITS.md](CREDITS.md) for where everything came from.
+`npm test` runs the conducting, file and engraving tests. Useful address options:
+`?piece=carmen&place=stone&size=3&key=-2&way=pointer&quality=light`. `dev/stage.html` shows the stage by
+itself.
+
+## Credits
+
+Tutti was inspired by [Semi-Conductor](https://experiments.withgoogle.com/semi-conductor) (2018), by
+Rupert Parry, Melissa Lu, Samantha Cordingley, Haylie Craig and the team at Google Creative Lab, Sydney.
+Tutti is a separate project written from nothing: it uses none of their code, artwork or branding, and
+Google has no part in it.
+
+The instruments are from VSCO 2 Community Edition and the Versilian Community Sample Library (CC0). The
+scores come from OpenScore, the Mutopia Project and PDMX. Our arrangement of Vivaldi's *Spring* is shared
+under CC BY-SA 4.0. The full list, with licences, is in [CREDITS.md](CREDITS.md).

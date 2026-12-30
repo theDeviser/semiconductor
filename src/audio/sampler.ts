@@ -52,6 +52,7 @@ export class Sampler {
   private missing(insts: Inst[], arts: Map<string, Set<string>>): [string, string][] {
     const out: [string, string][] = [];
     for (const f of new Set(insts.map(fileOf))) for (const art of Object.keys(this.manifest[f].clips)) {
+      if (art.endsWith('.more')) continue;
       // short notes are always useful: quick long notes borrow them
       if (art !== 'sus' && art !== 'stac' && !arts.get(f)?.has(art)) continue;
       if (!this.zones.get(f)?.has(art)) out.push([f, art]);
@@ -59,22 +60,27 @@ export class Sampler {
     return out;
   }
 
-  async load(insts: Inst[], arts: Map<string, Set<string>>, light: boolean, progress: (part: number) => void): Promise<void> {
+  /** Second takes of the same notes, so that repeats don't sound stamped. Quietly, once the music is on its way. */
+  async loadMore(insts: Inst[]): Promise<void> {
+    for (const f of new Set(insts.map(fileOf))) for (const [art, list] of this.zones.get(f) ?? []) {
+      const name = `${art}.more`; if (!this.manifest[f].clips[name] || this.extra.has(`${f}.${name}`)) continue;
+      this.extra.add(`${f}.${name}`);
+      try { list.push(...(await this.fetchZones(f, name))); list.sort((a, b) => a.key - b.key); } catch { return; }
+    }
+  }
+  private extra = new Set<string>();
+
+  private async fetchZones(f: string, name: string): Promise<Zone[]> {
+    const raw = await fetchRetry(asset(`samples/${f}.${name}.bin`)), limit = name === 'sus' ? 60 : 25;
+    return Promise.all(this.manifest[f].clips[name].map(async ([off, len, key, cents, layer, from, to, quiet]) => ({ key, cents: Math.max(-limit, Math.min(limit, cents)), layer, from, to, gain: Math.min(3, quiet), buffer: await this.ctx.decodeAudioData(raw.slice(off, off + len)) })));
+  }
+
+  async load(insts: Inst[], arts: Map<string, Set<string>>, progress: (part: number) => void): Promise<void> {
     const queue = this.missing(insts, arts), total = queue.reduce((n, [f, a]) => n + this.manifest[f].bytes[a], 0) || 1;
     let done = 0;
     const work = async () => {
       for (let job = queue.shift(); job; job = queue.shift()) {
-        const [f, art] = job, raw = await fetchRetry(asset(`samples/${f}.${art}.bin`));
-        const list: Zone[] = [], seen = new Set<string>();
-        await Promise.all(this.manifest[f].clips[art].map(async ([off, len, key, cents, layer, from, to, quiet]) => {
-          // phones keep one recording per pitch and strength
-          const id = `${key}/${layer}`;
-          if (light && seen.has(id)) return;
-          seen.add(id);
-          const buffer = await this.ctx.decodeAudioData(raw.slice(off, off + len)), limit = art === 'sus' ? 60 : 25;
-          list.push({ key, cents: Math.max(-limit, Math.min(limit, cents)), layer, from, to, gain: Math.min(3, quiet), buffer });
-        }));
-        list.sort((a, b) => a.key - b.key);
+        const [f, art] = job, list = (await this.fetchZones(f, art)).sort((a, b) => a.key - b.key);
         if (!this.zones.has(f)) this.zones.set(f, new Map());
         this.zones.get(f)!.set(art, list);
         done += this.manifest[f].bytes[art];

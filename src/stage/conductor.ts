@@ -25,12 +25,14 @@ export class ConductorFigure {
   private trails: Trail[];
   private color = { value: new THREE.Color(0xffd9a0) };
   private power = { value: 1 };
+  /** Seen from outside you are solid light. Your own arms are thin, so that you can see past them. */
+  private solid = { value: 1 };
   private pose = new Map<string, THREE.Vector3>();
   private up = new THREE.Vector3(0, 1, 0);
 
   constructor(steps: number) {
     this.body = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.ShaderMaterial({
-      uniforms: { uColor: this.color, uGlow: this.power, uA: { value: this.A }, uB: { value: this.B }, uLo: { value: V() }, uHi: { value: V() }, uTime: { value: 0 }, uVP: { value: new THREE.Matrix4() } },
+      uniforms: { uColor: this.color, uGlow: this.power, uA: { value: this.A }, uB: { value: this.B }, uLo: { value: V() }, uHi: { value: V() }, uTime: { value: 0 }, uSolid: this.solid, uVP: { value: new THREE.Matrix4() } },
       vertexShader: YOU_V, fragmentShader: YOU_F, defines: { STEPS: steps }, side: THREE.BackSide, transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
     }));
     this.body.frustumCulled = false; this.body.renderOrder = 5;
@@ -51,7 +53,7 @@ export class ConductorFigure {
   update(f: Frame | null, dt: number, now: number, cam: THREE.Camera, level: number): void {
     if (!f) { this.group.visible = false; return; }
     this.group.visible = true;
-    this.power.value = this.glow * (0.75 + level * 0.5);
+    this.power.value = this.glow * (0.75 + level * 0.5); this.solid.value += ((this.first ? 0 : 1) - this.solid.value) * (1 - Math.exp(-dt * 8));
     const j = f.joints, k = 1 - Math.exp(-dt * 26), face = this.facing;
     const sink = Math.max(-0.25, Math.min(1.2, f.crouch)) * UNIT, lean = f.lean * UNIT * 0.7;
     const bow = this.bow, cy = FLOOR + SHOULDER - sink;

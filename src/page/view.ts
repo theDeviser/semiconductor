@@ -1,5 +1,5 @@
 import type { Score } from '../types';
-import { asset, writtenRate } from '../score';
+import { asset, marking, writtenRate } from '../score';
 import { drawLeaf, loadNotes, paginate, placeAt } from './engrave';
 import type { Leaf, Look, Placed } from './engrave';
 import { write } from './notation';
@@ -33,7 +33,7 @@ export class PageView {
     const s = this.score!;
     return { ...PAPER, tempo: (b) => {
       const t = s.bars[b]?.t ?? 0, now = writtenRate(s, t), was = b ? writtenRate(s, s.bars[b - 1].t) : 0; if (b && Math.abs(now / was - 1) < 0.04) return null;
-      const bpm = Math.round((now * 60) / s.pulse); return b === 0 ? `${s.title} · ${bpm} beats a minute` : now > was ? 'Faster' : 'Slower';
+      const bpm = Math.round((now * 60) / s.pulse); return b === 0 ? `${marking(s)}, ${bpm} beats a minute` : now > was ? 'Faster' : 'Slower';
     } };
   }
 

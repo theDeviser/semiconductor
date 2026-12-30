@@ -47,7 +47,7 @@ void main(){
 export const RODS = 17;
 export const YOU_V = /* glsl */ `varying vec3 vW; void main(){ vec4 w = modelMatrix*vec4(position,1.); vW = w.xyz; gl_Position = projectionMatrix*viewMatrix*w; }`;
 export const YOU_F = /* glsl */ `
-uniform vec4 uA[${RODS}], uB[${RODS}]; uniform vec3 uLo, uHi, uColor; uniform float uGlow, uTime; uniform mat4 uVP; varying vec3 vW;
+uniform vec4 uA[${RODS}], uB[${RODS}]; uniform vec3 uLo, uHi, uColor; uniform float uGlow, uTime, uSolid; uniform mat4 uVP; varying vec3 vW;
 float sdf(vec3 p){
   float d = 9.;
   for(int i=0;i<${RODS};i++){
@@ -71,7 +71,7 @@ void main(){
   }
   // it dims what is behind it, so that you never get lost among bright players
   float veil = (hit ? .84 : .6*exp(-max(near,0.)*22.))*min(1.,low*1.3);
-  gl_FragColor = vec4(c*low*uGlow,veil); vec4 q = uVP*vec4(at,1.); gl_FragDepth = clamp(q.z/q.w*.5+.5,0.,1.); ${OUT}
+  gl_FragColor = vec4(c*low*uGlow*mix(.42,1.,uSolid),veil*mix(.3,1.,uSolid)); vec4 q = uVP*vec4(at,1.); gl_FragDepth = clamp(q.z/q.w*.5+.5,0.,1.); ${OUT}
 }`;
 
 /** Grains of light over each musician. They gather to make a player, and shake loose when the playing is fierce. */

@@ -1,6 +1,6 @@
 import type { Frame, Inst, PieceInfo, Score, SizeId } from './types';
 import { GROUP } from './types';
-import { loadIndex, loadScore, writtenLevel, writtenRate } from './score';
+import { loadIndex, loadScore, marking, writtenLevel, writtenRate } from './score';
 import { Orchestra, SEATS } from './audio/orchestra';
 import { Camera } from './conduct/camera';
 import { AutoConductor } from './conduct/figure';
@@ -217,7 +217,7 @@ async function begin(listen: boolean): Promise<void> {
     await band.sampler.open();
     if (mine !== run) return;
     band.setMuted(muted); band.key = key; band.setPlace(place); band.setSize(size); band.setScore(score);
-    await band.sampler.load(insts(), Orchestra.arts(score), touch, (k) => { if (mine === run) ui.load(k); });
+    await band.sampler.load(insts(), Orchestra.arts(score), (k) => { if (mine === run) ui.load(k); });
   } catch (e) {
     console.warn(e);
     if (mine === run) { ui.load(null); ui.ready('The instruments didn’t arrive.', 'Check your connection, then try again.', 'Back to the programme'); }
@@ -332,6 +332,7 @@ function firstBeat(at: number): void {
   phase = 'playing';
   ui.show('play');
   take.beats = [];
+  if (!touch) void band!.sampler.loadMore(insts());
   lastSay = at; freshPlayers(); stage.attentive = true;
 }
 
@@ -416,7 +417,6 @@ function speak(now: number, dt: number): void {
 }
 
 const MARKS: [number, string][] = [[0.13, 'pp'], [0.28, 'p'], [0.42, 'mp'], [0.57, 'mf'], [0.76, 'f'], [2, 'ff']];
-const PACES: [number, string][] = [[50, 'Largo'], [66, 'Adagio'], [92, 'Andante'], [114, 'Moderato'], [144, 'Allegro'], [178, 'Vivace'], [999, 'Presto']];
 let mark = 'mf';
 function markOf(level: number): string { // settles before it changes, so it doesn't flicker
   const i = MARKS.findIndex(([k]) => level < k), was = MARKS.findIndex(([, m]) => m === mark);
@@ -561,8 +561,8 @@ function loop(ms: number): void {
         band.tick(follower, document.hidden ? 1.2 : 0.11);
         const beatSecs = follower.grid / Math.max(0.05, follower.rate);
         next = clamp(follower.untilBeat / beatSecs); guide = follower.state === 'playing' ? clamp(1.2 - (now - startedAt) / 40, 0.18, 1) : 0.7;
-        const bpm = (follower.rate * 60) / score.pulse;
-        ui.playing(follower.pos / score.length, follower.waitingAt !== null || follower.state === 'holding' ? 'Holding' : PACES.find(([k]) => bpm < k)![1], markOf(level));
+        const pace = follower.rate / follower.written, how = pace > 1.4 ? ', much faster' : pace > 1.13 ? ', faster' : pace < 0.62 ? ', much slower' : pace < 0.87 ? ', slower' : '';
+        ui.playing(follower.pos / score.length, follower.waitingAt !== null || follower.state === 'holding' ? 'Holding' : marking(score) + how, markOf(level));
         company(now, level, aim, pull); speak(now, dt);
         const f = frame && { ...frame, left: { ...frame.left }, right: { ...frame.right } };
         take.keep({ t: now, frame: way === 'keys' && !listening ? null : f, pos: follower.pos, rate: follower.rate, limit: follower.limit, state: follower.state, waitingAt: follower.waitingAt, level, aim, pull, key, size, next });
@@ -606,7 +606,8 @@ function keyed(next: number, level: number): Frame {
 // --- opening night ----------------------------------------------------------
 
 ui = null as unknown as Ui;
-(async () => {
+/** Settles when the front of house can be seen. */
+export const ready: Promise<void> = (async () => {
   pieces = await loadIndex();
   ui = new Ui(document.getElementById('ui')!, pieces, {
     pick: (id) => void pick(id), size: (s) => void setSize(s), key: shiftKey, way: setWay,
@@ -637,6 +638,7 @@ addEventListener('drop', (e) => { e.preventDefault(); document.body.classList.re
 
 addEventListener('keydown', (e) => {
   if (e.target instanceof HTMLInputElement && e.target.type === 'text') return;
+  if (e.key === 'Escape' && ui.on === 'credits') { ui.show('house'); return; }
   if (e.key === 'Escape' && ui.on === 'own') { seatOwn(false); return; }
   if (e.key === 'Escape' && phase !== 'house') stop();
   if (e.key.toLowerCase() === 'v' && !e.repeat && !e.metaKey && !e.ctrlKey) nextLook();

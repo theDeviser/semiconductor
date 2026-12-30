@@ -45,3 +45,28 @@ downloaded. Echoes live in `audio/hall.ts`.
   the walls, a coffered ceiling, an organ, and about two seconds of echo when full.
 - Stone theatre: a round floor about 20 m across, 34 rows below the walkway and 21 above in the
   original, gateways at both sides, and very little echo. Sound returns from the floor and the rows.
+
+## The company
+
+`src/company.ts` holds how the players behave. Sections glow for about three beats before an entry worth a
+gesture, and answer with light and a little more sound when you bring them in. They put up with one mad dash.
+They only mutter when it keeps happening, and forgive within a few seconds. No line is said twice in an
+evening, and nobody speaks for players who aren't on stage.
+
+## The score
+
+`src/page` writes the full score: `notation.ts` turns notes into signs, `engrave.ts` lays out and draws pages,
+`view.ts` follows the music. A page is drawn once, and only a light moves over it. Parts are written as they
+sound, and say so. Notes that came from MIDI say that details are a guess, and show no slurs. On small screens
+the busiest staves win.
+
+## Files from outside
+
+`src/open` reads MIDI and MusicXML. Files are treated as hostile: sizes and note counts are capped, the XML
+reader knows no outside entities, and damaged files give what they can or a plain reason. Nothing is uploaded.
+
+## Weight
+
+The first screen is under 1 MB. A piece then brings 5 to 14 MB of sound, and the camera about 10 MB more.
+Second takes of the same note arrive after the music has begun, and phones do without them. Keep it that way:
+hosting is paid by the gigabyte.

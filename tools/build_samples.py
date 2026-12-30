@@ -198,15 +198,19 @@ def layers(regs):
 def pack(inst, clips, manifest, rates):
     with ThreadPoolExecutor(4) as ex:
         data = list(ex.map(lambda c: mp3(c['y'], rates.get(c['art'], '80k')), clips))
-    # one file for each way of playing, so that a piece only fetches what it needs
-    entry, blobs = {}, {}
+    # one file for each way of playing, so that a piece only fetches what it needs. Second takes of
+    # the same note go into a file of their own, which can arrive after the music has begun
+    entry, blobs, seen = {}, {}, set()
     for c, d in zip(clips, data):
-        blob = blobs.setdefault(c['art'], bytearray())
-        entry.setdefault(c['art'], []).append([len(blob), len(d), c['key'], round(c['cents']), c['layer'], round(c['a'], 4), round(c['b'], 4), c['short']])
+        take = (c['art'], c['key'], c['layer'])
+        name = c['art'] + ('.more' if take in seen else '')
+        seen.add(take)
+        blob = blobs.setdefault(name, bytearray())
+        entry.setdefault(name, []).append([len(blob), len(d), c['key'], round(c['cents']), c['layer'], round(c['a'], 4), round(c['b'], 4), c['short']])
         blob += d
-    for art, blob in blobs.items():
-        open(os.path.join(OUT, f'{inst}.{art}.bin'), 'wb').write(blob)
-    manifest[inst] = dict(bytes={art: len(b) for art, b in blobs.items()}, clips=entry)
+    for name, blob in blobs.items():
+        open(os.path.join(OUT, f'{inst}.{name}.bin'), 'wb').write(blob)
+    manifest[inst] = dict(bytes={name: len(b) for name, b in blobs.items()}, clips=entry)
     print(f"{inst:5} {len(clips):4} clips {sum(map(len, blobs.values())) / 1e6:5.2f} MB  worst tuning {max((abs(c['cents']) for c in clips), default=0):.0f} cents")
 
 
@@ -255,11 +259,11 @@ def main():
         if inst == 'timp':
             for c in clips:
                 c['cents'] = 0
-        pack(inst, clips, manifest, dict(sus='88k', trem='80k', stac='72k', pizz='72k'))
+        pack(inst, clips, manifest, dict(sus='64k', trem='56k', stac='64k', pizz='64k'))
     if not only or 'hpsi' in only:
         with ThreadPoolExecutor(4) as ex:
             clips = list(ex.map(one, [(r, 'ring', 2, 'sus') for r in harpsichord()]))
-        pack('hpsi', clips, manifest, dict(sus='80k'))
+        pack('hpsi', clips, manifest, dict(sus='64k'))
     for inst, sets in UNPITCHED.items():
         if only and inst not in only:
             continue
@@ -271,7 +275,7 @@ def main():
                     c = clip(dict(path=os.path.join(VSCO, d, fn), key=60), 'ring', loud)
                     c.update(cents=0, art='sus')
                     clips.append(c)
-        pack(inst, clips, manifest, dict(sus='96k'))
+        pack(inst, clips, manifest, dict(sus='80k'))
     json.dump(manifest, open(mf, 'w'), separators=(',', ':'))
     print('total %.1f MB' % (sum(sum(m['bytes'].values()) for m in manifest.values()) / 1e6))
 
