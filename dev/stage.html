@@ -4,7 +4,7 @@ import { Stage } from '/src/stage/stage.ts';
 const q=new URLSearchParams(location.search), A=(q.get('i')||'vn1,vn2,va,vc,db,fl,ob,cl,bn,hn,tpt,tbn,tba,timp,cym,bd,harp').split(',');
 const s=new Stage(document.getElementById('c'),q.get('q')||'balanced'); s.locked=true; window.s=s; s.view=q.get('v')||'podium';
 s.setKey(+(q.get('k')||0),false);
-const t0=performance.now(); s.setOrchestra(A,+(q.get('s')??3)); console.log('build ms',Math.round(performance.now()-t0));
+await s.setPlace(q.get('p')||'wooden'); const t0=performance.now(); s.setOrchestra(A,+(q.get('s')??3)); console.log('build ms',Math.round(performance.now()-t0));
 window.step=(n,dt,o={})=>{ for(let k=0;k<n;k++){ const t=s.t; const y=Math.cos(t*6); 
  const f={t,left:{x:-.9,y:y*.6+.1,seen:true},right:{x:.9+.2*Math.sin(t*6),y:y*.8+.1,seen:true},crouch:0,lean:0};
  if(o.play!==0 && Math.random()<.8) for(const i of A) if(Math.random()<.5) s.strike({inst:i,note:{t:0,d:1,pitch:50+Math.random()*35,v:.7,art:'sus',slur:false,desk:9},loud:o.loud??.7,seconds:.7,at:0},0);

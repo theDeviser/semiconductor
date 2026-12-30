@@ -10,8 +10,9 @@ import { GROUP } from '../types';
 import { ConductorFigure } from './conductor';
 import { block, merge, of, rod, STUFF, turned } from './geometry';
 import type { P3 } from './geometry';
-import { buildHall } from './hall';
-import type { Hall } from './hall';
+import { loadPlace } from '../places';
+import type { Build, PlaceId } from '../places';
+import type { Hall, Mood } from '../places/kit';
 import { dice, inHall, lampProbe, makeUniforms } from './light';
 import { COLOR, figure, seatPlan } from './players';
 import type { Seat } from './players';
@@ -56,6 +57,10 @@ export class Stage {
   private composer: EffectComposer | null = null;
   private finish: ShaderPass | null = null;
   private hall!: Hall;
+  private build!: Build;
+  private mood!: Mood;
+  place: PlaceId | null = null;
+  private sky = new THREE.HemisphereLight(0x55638f, 0x3a1a0c, 0.16);
   private band = new THREE.Group();
   private bandOwn: { dispose(): void }[] = [];
   private players: Player[] = [];
@@ -108,7 +113,7 @@ export class Stage {
     this.key.shadow.mapSize.set(2048, 2048);
     this.key.shadow.bias = -0.0006; this.key.shadow.normalBias = 0.03; this.key.shadow.radius = 5;
     this.key.shadow.camera.near = 3; this.key.shadow.camera.far = 40;
-    this.scene.add(this.key, this.key.target, new THREE.HemisphereLight(0x55638f, 0x3a1a0c, 0.16), this.band);
+    this.scene.add(this.key, this.key.target, this.sky, this.band);
 
     this.you = new ConductorFigure(this.quality === 'light' ? 30 : 48);
     this.scene.add(this.you.group);
@@ -189,11 +194,17 @@ export class Stage {
     this.scene.add(beam, this.dust, sparks, this.petals, this.roses);
   }
 
+  /** Fetches a place. Call setOrchestra afterwards to raise it. */
+  async setPlace(id: PlaceId): Promise<void> { this.build = await loadPlace(id); this.place = id; }
+
   /** Builds the hall and seats the players. Call again for another piece, size or key. */
   setOrchestra(insts: Inst[], size: SizeId): void {
     const { seats, steps } = seatPlan(insts, size), u = this.u;
     if (this.hall) { this.scene.remove(this.hall.group); this.hall.dispose(); }
-    this.hall = buildHall(size, seats, steps, u, this.tier.people, this.tier.haze);
+    this.hall = this.build({ size, seats, steps, u, people: this.tier.people, rich: this.quality !== 'light' });
+    const mood = (this.mood = this.hall.mood);
+    (this.scene.background as THREE.Color).set(mood.sky);
+    this.sky.color.set(mood.hemi[0]); this.sky.groundColor.set(mood.hemi[1]); this.sky.intensity = mood.hemi[2];
     this.scene.add(this.hall.group);
     this.band.clear(); this.bandOwn.forEach((o) => o.dispose()); this.bandOwn = [];
     this.queue = [];
@@ -266,9 +277,9 @@ export class Stage {
     });
     this.beams.spot.needsUpdate = true;
     this.lift.value = this.hall.lampTop;
-    this.key.position.set(this.hall.radius * 0.28, this.hall.high * 1.05, 5.5);
+    this.key.position.set(...mood.keyFrom);
     this.key.target.position.set(0, 0, -this.hall.radius * 0.42);
-    this.keyPower = 13 * this.key.position.distanceTo(this.key.target.position) ** 1.02;
+    this.keyPower = 13 * mood.keyPower * this.key.position.distanceTo(this.key.target.position) ** 1.02;
     this.key.angle = Math.min(0.95, Math.atan2(this.hall.radius * 1.05, this.key.position.distanceTo(this.key.target.position)) + 0.08);
     this.renderer.shadowMap.needsUpdate = true;
     this.gatherAt = this.t;
@@ -338,6 +349,8 @@ export class Stage {
   private spot(view: View): { pos: THREE.Vector3; look: THREE.Vector3; fov: number } {
     const { radius: R, deep, high } = this.hall, tall = Math.max(0, Math.min(1, (1.25 - this.camera.aspect) / 0.75));
     const L = THREE.MathUtils.lerp, v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
+    const own = view === 'house' ? this.hall.spots.house : view === 'curtain' ? this.hall.spots.curtain : view === 'gallery' ? this.hall.spots.gallery : undefined;
+    if (own) return { pos: v(...own.pos), look: v(...own.look).add(v(0, view === 'house' ? -3.4 * tall : 0, 0)), fov: own.fov + 15 * tall };
     if (view === 'house') return { pos: v(0, L(3.1, 3.8, tall), deep * 0.62), look: v(0, L(3.0, -1.4, tall), -R * 0.5), fov: L(50, 62, tall) };
     if (view === 'setup') return { pos: v(0, 2.0, L(3.3, 4.2, tall)), look: v(0, 1.45, -2), fov: L(44, 58, tall) };
     if (view === 'curtain') return { pos: v(0, L(2.5, 3.4, tall), L(10.5, 12, tall)), look: v(0, L(1.55, 1.9, tall), -R * 0.4), fov: L(42, 62, tall) };
@@ -356,11 +369,10 @@ export class Stage {
     this.view = view;
     this.houseGoal = ['podium', 'wing', 'gallery', 'desk'].includes(view) ? 0.55 : view === 'setup' ? 0.6 : 1;
     if (this.calm || secs <= 0) { this.flight = null; this.snap(); return; }
-    const s = this.spot(view), { radius: R, deep, high } = this.hall, a = this.camera.position.clone(), l = this.look.clone();
+    const s = this.spot(view), a = this.camera.position.clone(), l = this.look.clone();
     const pos = [a], look = [l];
     if (scenic) {
-      pos.push(new THREE.Vector3(-R * 0.18, high * 0.36, deep * 0.3), new THREE.Vector3(-R * 0.66, 2.5, 0.4), new THREE.Vector3(-R * 0.3, 1.95, 1.3));
-      look.push(new THREE.Vector3(0, 1.6, -R * 0.4), new THREE.Vector3(-R * 0.1, 1.0, -R * 0.42), new THREE.Vector3(R * 0.12, 1.05, -R * 0.45));
+      pos.push(...this.hall.way.pos.map((p) => new THREE.Vector3(...p))); look.push(...this.hall.way.look.map((p) => new THREE.Vector3(...p)));
     } else if (view === 'curtain') pos.push(new THREE.Vector3(0, 3.7, (a.z + s.pos.z) / 2 + 0.6));
     pos.push(s.pos); look.push(s.look);
     if (look.length < 2) look.unshift(l);
@@ -457,7 +469,7 @@ export class Stage {
     this.beams.c.forEach((c, i) => {
       const w = i === 5 ? 0.42 + now.level * 0.4 : 0.10 + Math.min(0.5, groupE[i] * 0.10) + Math.max(0, ask[i]) * 0.95;
       this.beams.power[i] += (w * (this.beams.at[i].w > 0.02 ? 1 : 0) - this.beams.power[i]) * (1 - Math.exp(-dt * 3.5));
-      const q = this.beams.power[i], b = this.beamTint[i]; c.set((b.r * 0.55 + 0.45) * q, (b.g * 0.55 + 0.34) * q, (b.b * 0.55 + 0.2) * q);
+      const q = this.beams.power[i] * (this.mood?.beams ?? 1), b = this.beamTint[i]; c.set((b.r * 0.55 + 0.45) * q, (b.g * 0.55 + 0.34) * q, (b.b * 0.55 + 0.2) * q);
     });
 
     this.stand += (this.standing - this.stand) * (1 - Math.exp(-dt * 2.2));
@@ -469,15 +481,16 @@ export class Stage {
     u.uAim.value += (now.aim - u.uAim.value) * (1 - Math.exp(-dt * 6)); u.uPull.value += (now.pull - u.uPull.value) * (1 - Math.exp(-dt * 6));
     u.uNext.value = now.next; u.uGuide.value += (now.guide - u.uGuide.value) * (1 - Math.exp(-dt * 4));
     u.uTint.value.lerp(this.tint, 1 - Math.exp(-dt * 1.2));
-    this.scene.environmentIntensity = (0.2 + 0.16 * this.houseLight) * this.light;
+    this.scene.environmentIntensity = (0.2 + 0.16 * this.houseLight) * this.light * (this.mood?.env ?? 1);
     this.key.intensity = this.keyPower * (1 + this.joy * 1.6) * this.light;
-    this.key.color.set(0xffd2a0).lerp(u.uTint.value, 0.18);
+    this.key.color.set(this.mood?.key ?? 0xffd2a0).lerp(u.uTint.value, 0.18);
 
     if (this.hall?.pipes) {
       const g = this.hall.pipeGlow, c = new THREE.Color();
       for (let i = 0; i < g.length; i++) { g[i] *= Math.exp(-dt * 1.7); this.hall.pipes.setColorAt(i, c.setRGB(0.7 + g[i] * 1.2, 0.7 + g[i] * 0.75, 0.7 + g[i] * 0.3)); }
       this.hall.pipes.instanceColor!.needsUpdate = true;
     }
+    this.hall?.tick?.(t, dt, u.uLoud.value, this.joy);
     this.throwRoses(dt);
     this.moveCamera(dt, now);
     this.you.tint(u.uTint.value);

@@ -51,6 +51,7 @@ async function pick(id: string): Promise<void> {
   const s = await loadScore(id);
   if (mine !== picking) return;
   score = s;
+  if (!stage.place) await stage.setPlace('wooden');
   await dim(0.12);
   if (mine !== picking) return;
   seat();
