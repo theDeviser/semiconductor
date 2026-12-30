@@ -19,6 +19,7 @@ import type { Role } from './open/arrange';
 import { readMusic } from './open/file';
 import { Unreadable } from './open/tune';
 import type { Tune } from './open/tune';
+import type { PageView } from './page/view';
 import { loadPlace, PLACES } from './places';
 import type { PlaceId } from './places';
 import { Practice } from './practice';
@@ -139,8 +140,8 @@ function seatOwn(ok: boolean): void {
 
 // --- the view ---------------------------------------------------------------
 
-type Look = 'behind' | 'own';
-const LOOKS: Look[] = ['behind', 'own'], LABEL: Record<Look, string> = { behind: 'From behind', own: 'Your eyes' };
+type Look = 'behind' | 'own' | 'score';
+const LOOKS: Look[] = ['behind', 'own', 'score'], LABEL: Record<Look, string> = { behind: 'From behind', own: 'Your eyes', score: 'The score' };
 let look: Look = LOOKS.includes(recall('look') as Look) ? (recall('look') as Look) : 'behind';
 /** Moves to the next view. The music carries on underneath. */
 function nextLook(): void {
@@ -149,8 +150,26 @@ function nextLook(): void {
 }
 function setLook(l: Look): void {
   look = l; keep('look', l);
-  stage.see(l);
-  ui.view(LABEL[LOOKS[(LOOKS.indexOf(l) + 1) % LOOKS.length]]);
+  stage.see(l === 'behind' ? 'behind' : 'own'); stage.shelf = l === 'score' ? 0.77 : 0;
+  ui.view(LABEL[LOOKS[(LOOKS.indexOf(l) + 1) % LOOKS.length]], l === 'score');
+  if (l !== 'behind') void openPages();
+}
+
+// the written score is only fetched by those who look at it
+let pages: PageView | null = null, pagesFor = '', fetching = false;
+async function openPages(): Promise<void> {
+  if (pages || fetching) return;
+  fetching = true;
+  try { const { PageView } = await import('./page/view'); pages = await PageView.open(ui.sheet); } catch (e) { console.warn(e); }
+  fetching = false;
+}
+/** Keeps the open score, or the one on the stand, at the right bar. */
+function turnPages(pos: number, rate: number): void {
+  if (!pages || look === 'behind' || !score) return;
+  const now = `${score.id}/${score.title}/${key}`;
+  if (pagesFor !== now) { pagesFor = now; pages.set(score, key); }
+  if (look === 'score') pages.follow(pos, rate);
+  else { const d = pages.onStand(stage.desk.page, pos); if (d.drawn) stage.desk.refresh(d.turned); }
 }
 
 async function setSize(s: SizeId): Promise<void> {
@@ -345,8 +364,8 @@ function coaching(): typeof hints {
     { when: (t) => t > 9 && r.level < 0.45, text: 'Bigger gestures, bigger sound.' },
     { when: (t) => t > 24 && r.level > 0.62, text: 'Small movements make them whisper.' },
     { when: (t) => t > 26, text: 'Lean toward a section to bring it out.' },
-    { when: (t) => t > 40 && way === 'camera', text: 'Hands on your head switches the view.' },
-    { when: (t) => t > 40 && way !== 'camera' && !touch, text: 'Press V to see through your own eyes.' },
+    { when: (t) => t > 40 && way === 'camera', text: 'Hands on your head changes the view. One of them is the score.' },
+    { when: (t) => t > 40 && way !== 'camera' && !touch, text: 'Press V to change the view. One of them is the score.' },
     { when: (t) => t > 52, text: 'Slow down, and they’ll slow down with you.' },
   ];
 }
@@ -534,6 +553,7 @@ function loop(ms: number): void {
     if (follower && phase === 'playing' && way === 'keys') level = clamp(level * 0.75 + writtenLevel(score, follower.pos, score.pulse * 2) * 0.25);
 
     if (phase === 'setup') prepare(now);
+    if (follower && (phase === 'playing' || phase === 'setup')) turnPages(follower.pos, phase === 'playing' && follower.state === 'playing' ? follower.rate : 0);
     if (follower && (phase === 'playing' || phase === 'setup' || phase === 'practice')) {
       follower.update(now);
       band.level = level; band.aim = aim; band.pull = pull;

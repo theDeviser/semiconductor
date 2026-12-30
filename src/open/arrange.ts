@@ -170,7 +170,7 @@ export function arrange(tune: Tune, roles: Role[], start = 0): Score {
     if (end > t + 0.1) holds.push({ t, end });
   }
   return {
-    id: 'own', composer: tune.composer || 'From your own files', title: tune.title || 'Your music', part: '', year: 0, bpm, pulse, inbar: Math.max(1, Math.round(bar / pulse)), tonic: tonicOf(key.fifths, key.minor), mode: key.minor ? 'minor' : 'major',
+    id: 'own', printed: tune.printed, composer: tune.composer || 'From your own files', title: tune.title || 'Your music', part: '', year: 0, bpm, pulse, inbar: Math.max(1, Math.round(bar / pulse)), tonic: tonicOf(key.fifths, key.minor), mode: key.minor ? 'minor' : 'major',
     mood: '', note: 'Opened from this device. It stays here, and goes when you close the page.', credit: '', licence: '', seconds: Math.round(secsAll), length, bars, tempo: speeds.map((s) => ({ t: s.t, f: s.bpm / bpm })), holds, cues: cuesOf(parts, pulse), parts,
   };
 }

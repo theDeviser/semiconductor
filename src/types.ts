@@ -42,6 +42,8 @@ export interface PieceInfo {
 }
 
 export interface Score extends PieceInfo {
+  /** Opened from a file that holds real notation. */
+  printed?: boolean;
   length: number;
   bars: { t: number; beats: number; unit: number }[];
   tempo: { t: number; f: number }[];

@@ -134,6 +134,8 @@ export class Stage {
     addEventListener('resize', () => this.resize());
   }
 
+  /** How much of the screen the open score covers. The players move up to stay in sight above it. */
+  shelf = 0; private shelfNow = 0;
   /** While a clip is filmed, the picture has the size of the film and not of the window. */
   film: [number, number] | null = null;
   resize(): void {
@@ -541,8 +543,10 @@ export class Stage {
     this.moveCamera(dt, now);
     this.you.first = this.view === 'podium' && this.eyes === 'own' && !this.replaying && Math.hypot(this.camera.position.x, this.camera.position.z) < 0.75;
     // the stand is there for your own eyes; from anywhere else it would only hide you
-    this.desk.group.visible = this.view === 'podium' && this.eyes === 'own' && !this.replaying;
+    this.desk.group.visible = this.view === 'podium' && this.eyes === 'own' && !this.replaying && !this.shelf;
     this.desk.update(dt);
+    const shelf = this.view === 'podium' && !this.film ? this.shelf : 0; this.shelfNow += (shelf - this.shelfNow) * (this.calm ? 1 : 1 - Math.exp(-dt * 5));
+    if (this.shelfNow > 0.002) { const { width: w, height: h } = this.renderer.domElement; this.camera.setViewOffset(w, h, 0, h * this.shelfNow * 0.56, w, h); } else if (this.camera.view) this.camera.clearViewOffset();
     this.you.tint(u.uTint.value);
     this.camera.updateMatrixWorld();
     this.you.update(now.frame, dt, t, this.camera, now.level);

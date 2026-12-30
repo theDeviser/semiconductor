@@ -107,6 +107,15 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .say { position: absolute; left: 50%; top: 13%; transform: translate(-50%, -8px); font: italic 400 clamp(24px, 3vw, 38px)/1.15 var(--serif); text-align: center; width: min(90vw, 24ch); text-wrap: balance; opacity: 0; transition: opacity 0.6s, transform 0.6s; text-shadow: 0 0 24px #000, 0 2px 14px #000; pointer-events: none; }
 .say.on { opacity: 1; transform: translate(-50%, 0); }
 
+/* the open score */
+.play .sheet { position: absolute; left: 50%; bottom: 0; width: min(94vw, 1500px); height: 77%; transform: translate(-50%, 104%); transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1); border-radius: 10px 10px 0 0; overflow: hidden; pointer-events: none; background: #f7ebd3; box-shadow: 0 -10px 60px rgba(0, 0, 0, 0.65), 0 0 90px rgba(255, 180, 90, 0.16); }
+.play.reading .sheet { transform: translate(-50%, 0); }
+.play.reading :is(.now, .mark) { display: none; }
+.sheet canvas { position: absolute; inset: 0; width: 100%; height: 100%; } .sheet::after { content: ''; position: absolute; inset: 0; background: radial-gradient(120% 90% at 50% 0%, transparent 55%, rgba(90, 45, 15, 0.12)); }
+.sheet .old { animation: leaf 0.32s ease-in forwards; transform-origin: 0 50%; z-index: 2; background: #f7ebd3; } @keyframes leaf { to { transform: translateX(-102%) rotate(-1.5deg); box-shadow: 10px 0 40px rgba(0, 0, 0, 0.35); } }
+.sheet .bar-light { position: absolute; left: 0; top: 0; background: rgba(255, 176, 64, 0.2); border-radius: 6px; transition: transform 0.16s ease-out, width 0.16s ease-out; } .sheet .now-line { position: absolute; left: -1px; top: 0; width: 3px; border-radius: 2px; background: linear-gradient(180deg, transparent, #e0761c 8%, #e0761c 92%, transparent); opacity: 0.85; will-change: transform; }
+.sheet .foot { position: absolute; right: 16px; bottom: 7px; font-size: 11.5px; color: #7a5f48; z-index: 1; } .sheet .foot.left { right: auto; left: 16px; }
+
 /* after the last note */
 .after { display: grid; place-items: start center; }
 .after .card { margin-top: 3vh; text-align: center; display: grid; justify-items: center; gap: 10px; text-shadow: 0 0 30px #000, 0 2px 14px #000; }
@@ -160,6 +169,7 @@ body.drop::after { content: 'Let go, and they’ll play it.'; position: fixed; i
   .piece[aria-pressed='true'] { border-color: rgba(255, 194, 110, 0.6); }
   .house .panel { grid-area: 4 / 1; width: 100%; gap: 14px; padding: 16px; justify-self: stretch; }
   .sizes input { margin-top: 2px; } .halls button { font-size: 13px; min-height: 36px; } .hall-pick .fine { margin-top: 6px; } .house .panel > .fine { margin-top: -8px; }
+  .play .sheet { width: 100%; height: calc(76% - 74px); bottom: calc(68px + env(safe-area-inset-bottom)); border-radius: 10px; transform: translate(-50%, 160%); }
   .play .now { bottom: calc(74px + env(safe-area-inset-bottom)); left: 20px; } .play .now b { font-size: 21px; }
   .play .mark { left: 20px; font-size: 48px; bottom: calc(126px + env(safe-area-inset-bottom)); }
   .play .tools { left: 14px; right: 14px; top: auto; bottom: max(14px, env(safe-area-inset-bottom)); justify-content: space-between; gap: 4px; opacity: 0.85; } .tool { padding: 0 8px; } .tool span { min-width: 50px; font-size: 13px; } .tool button { width: 32px; } .tool.text { padding: 0 14px; }
