@@ -3,6 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
+  "engines": { "node": ">=22.12" },
   "description": "Conduct a full orchestra of light with your hands, in the browser.",
   "scripts": {
     "prepare-assets": "node scripts/copy-mediapipe.mjs",

@@ -10,4 +10,5 @@
   in the same commit that adds the file.
 - Camera frames never leave the browser. Don't add uploads, analytics or remote models.
 - Read DESIGN.md before changing how it looks or feels, and keep its table of techniques true.
+- `main` is what goes live, so every push to it must build and work.
 - `npm test`, then `npm run build`, before pushing.
