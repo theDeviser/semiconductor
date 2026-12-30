@@ -33,7 +33,7 @@ const PLACE: Record<Inst, { pan: number; far: number; trim: number }> = {
 /** Which way to lean for each group: matches the seats on stage. */
 export const AIM: Record<Group, number> = { 'high strings': -0.7, 'low strings': 0.7, woodwinds: 0, brass: 0.1, percussion: 0, harp: -0.8 };
 
-interface Section { inst: Inst; bus: GainNode; tone: BiquadFilterNode; dry: GainNode; wet: GainNode; players: Player[]; next: number; live: { end: number; voice: Voice }[]; /** The part is never divided, so the whole section plays it. */ whole: boolean }
+interface Section { inst: Inst; bus: GainNode; tone: BiquadFilterNode; dry: GainNode; wet: GainNode; players: Player[]; next: number; live: { end: number; voice: Voice }[]; /** The part is never divided, so the whole section plays it. */ whole: boolean; /** A little extra for players who were brought in, in decibels, fading. */ lift: number }
 
 export interface Struck { inst: Inst; note: Note; whole?: boolean; at: number; loud: number; seconds: number }
 
@@ -67,6 +67,7 @@ export class Orchestra {
   private size: SizeId = 2;
   private score: Score | null = null;
   private tuning: Voice[] = [];
+  private shaped = 0;
   private responses = new Map<string, AudioBuffer>();
   private place: Echo = 'wooden';
 
@@ -133,7 +134,7 @@ export class Orchestra {
       bus.connect(tone);
       tone.connect(dry).connect(this.master);
       tone.connect(wet).connect(this.send);
-      const s: Section = { inst, bus, tone, dry, wet, players: [], next: 0, live: [], whole: GROUP[inst].endsWith('strings') && notes.every((n) => n.desk === 0) };
+      const s: Section = { inst, bus, tone, dry, wet, players: [], next: 0, live: [], whole: GROUP[inst].endsWith('strings') && notes.every((n) => n.desk === 0), lift: 0 };
       this.sections.set(inst, s);
       this.seat(s);
     }
@@ -223,16 +224,21 @@ export class Orchestra {
 
   /** The conductor's hands on the sound that is already in the air. */
   private shape(now: number): void {
-    const base = -4.5 + 10 * this.level;
+    const base = -4.5 + 10 * this.level, fade = Math.exp(-Math.min(0.2, now - this.shaped) / 1.2);
+    this.shaped = now;
     for (const s of this.sections.values()) {
       const away = Math.abs(PLACE[s.inst].pan * 1.25 - this.aim);
       const near = Math.exp(-(away * away) / 0.26);
       const lean = this.pull * (near * 5.5 - (1 - near) * 9);
-      s.bus.gain.setTargetAtTime(db(base + lean), now, 0.07);
+      s.lift *= fade;
+      s.bus.gain.setTargetAtTime(db(base + lean + s.lift), now, 0.07);
       const bright = 1500 + 11500 * Math.pow(Math.max(0, Math.min(1, this.level + (lean > 0 ? 0.1 : -0.12 * this.pull))), 1.4);
       s.tone.frequency.setTargetAtTime(bright, now, 0.09);
     }
   }
+
+  /** Players who were brought in play like it. */
+  lift(insts: Inst[], by = 3): void { for (const i of insts) { const s = this.sections.get(i); if (s) s.lift = by; } }
 
   /** How much a group is being favoured right now, -1..1. */
   favour(inst: Inst): number {

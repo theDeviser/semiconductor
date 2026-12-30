@@ -13,7 +13,7 @@ export const LAMPS = 7;
 /** Shared by every shader in the hall. */
 export function makeUniforms() {
   return {
-    uTime: { value: 0 }, uPix: { value: 800 }, uDim: { value: 1 }, uLoud: { value: 0 }, uJoy: { value: 0 }, uStand: { value: 0 }, uIdle: { value: 0 },
+    uTime: { value: 0 }, uPix: { value: 800 }, uDim: { value: 1 }, uLoud: { value: 0 }, uJoy: { value: 0 }, uStand: { value: 0 }, uIdle: { value: 0 }, uChat: { value: 1 },
     uSeats: { value: null as THREE.Texture | null }, uCount: { value: 1 },
     uLampP: { value: Array.from({ length: LAMPS }, () => new THREE.Vector3(0, -50, 0)) },
     uLampC: { value: Array.from({ length: LAMPS }, () => new THREE.Vector3()) },

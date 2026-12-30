@@ -4,14 +4,18 @@ const OUT = '\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n
 
 /** Musicians: dark bodies with a bright edge that burns with their own notes. */
 export const BODY_V = /* glsl */ `
-uniform sampler2D uSeats; uniform float uTime, uStand, uCount;
-attribute vec3 aMove, aColor, aStand; attribute vec2 aSeat;
+uniform sampler2D uSeats; uniform float uTime, uStand, uCount, uChat;
+attribute vec3 aMove, aColor, aStand; attribute vec2 aSeat; attribute float aHead;
 varying vec3 vN, vV, vC, vP, vW; varying vec4 vS;
 void main(){
   vS = texture2D(uSeats, vec2((aSeat.x+.5)/uCount,.5));
   vec3 p = position + aMove*vS.g;
   p += uStand*aStand;
   p.x += (sin(uTime*1.1+aSeat.x*2.3)*.012 + vS.g*.018*vS.r)*smoothstep(.5,1.3,position.y);
+  // before the music, and when you worry them, they turn to a neighbour. Then every head comes back to you.
+  float pair = mod(aSeat.x,2.)*2.-1., who = fract(sin(aSeat.x*12.9898)*43758.5), nod = sin(uTime*(1.3+who)+who*40.);
+  float turn = aHead*uChat*(1.-.8*vS.r)*(.35+.65*smoothstep(-.4,.5,sin(uTime*.45+floor(aSeat.x*.5)*2.1)));
+  p.x += pair*turn*.055; p.y -= turn*(.008+.007*nod); p.z += turn*.012*nod;
   vP = position+uStand*aStand*.6;
   vec4 w = instanceMatrix*vec4(p,1.), mv = modelViewMatrix*w; vW = w.xyz;
   vN = normalMatrix*mat3(instanceMatrix)*normal; vV = -mv.xyz; vC = aColor;

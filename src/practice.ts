@@ -1,5 +1,5 @@
 import type { Follower } from './conduct/follower';
-import type { Frame, Inst, Note, Score } from './types';
+import type { Frame, Group, Inst, Note, Score } from './types';
 import type { Reading } from './conduct/gestures';
 import type { Way } from './ui/ui';
 
@@ -16,8 +16,8 @@ const HANDS: Book = {
   beat: { head: 'Beat time: up, then down.', sub: 'Keep going, like a slow bounce. The players move at your speed.', help: 'Let your hand drop as if it lands on a drum. The low point is the beat.', done: 'They’re with you.' },
   loud: { head: 'Now make it bigger.', sub: 'Big, high strokes ask for a big sound.', help: 'Use your whole arm, up past your head.', done: 'Hear that?' },
   soft: { head: 'And now tiny.', sub: 'Small, low strokes. They’ll play as softly as you move.', help: 'Only your wrists, down near your waist.', done: 'A whisper.' },
-  left: { head: 'Reach to the left, to the violins.', sub: 'Keep beating, with both hands on that side. They light up and come forward.', help: 'Lean your body too, as if you were handing them something.', done: 'The violins are yours.' },
-  right: { head: 'Now to the right, to the cellos.', sub: 'Any section you reach for will step into the light.', help: 'Carry both hands across to the right and lean.', done: 'You can do that whenever you like.' },
+  left: { head: 'Reach to the left, to the violins.', sub: 'They glow when they’re about to come in. Keep beating, with both hands on their side.', help: 'Lean your body too, as if you were handing them something.', done: 'You brought them in.' },
+  right: { head: 'Now to the right, to the cellos.', sub: 'Any section you reach for steps into the light.', help: 'Carry both hands across to the right and lean.', done: 'You can do that whenever you like.' },
   hold: { head: 'One beat down, then keep still.', sub: 'They hold the note for as long as you do.', help: 'Bring your hands down once, then freeze.', done: 'They’re holding for you.' },
   close: { head: 'Bring your hands together to end it.', sub: 'Or give one more small beat.', help: 'Sweep both hands in and stop.', done: 'Silence. That was you.' },
 };
@@ -25,7 +25,7 @@ const POINTER = (tool: string): Book => ({
   beat: { ...HANDS.beat, head: `Move ${tool} up, then down.`, sub: 'Keep going, like a slow bounce. The players move at your speed.', help: 'Make it a smooth up and down. The low point is the beat.' },
   loud: { ...HANDS.loud, help: 'Sweep nearly from the bottom of the screen to the top.' },
   soft: { ...HANDS.soft, sub: 'Small strokes, low on the screen.', help: 'Move only a little, near the bottom.' },
-  left: { ...HANDS.left, head: 'Move left, to the violins.', sub: 'Keep beating over on that side. They light up and come forward.', help: 'Go further left, and keep the bounce.' },
+  left: { ...HANDS.left, head: 'Move left, to the violins.', sub: 'They glow when they’re about to come in. Keep beating over on their side.', help: 'Go further left, and keep the bounce.' },
   right: { ...HANDS.right, head: 'Now right, to the cellos.', help: 'Go further right, and keep the bounce.' },
   hold: { ...HANDS.hold, help: 'Move down once, then stop.' },
   close: { ...HANDS.close, head: 'One small beat ends it.', sub: 'Up a little, and down.', help: 'Up a little, and down.' },
@@ -34,7 +34,7 @@ const KEYS: Book = {
   beat: { ...HANDS.beat, head: 'Tap the space bar in time.', sub: 'Steady taps. The players move at your speed.', help: 'About one tap a second is a good start.' },
   loud: { ...HANDS.loud, head: 'Press the up arrow a few times.', sub: 'Keep tapping the beat while the sound grows.', help: 'Up arrow, four or five times.' },
   soft: { ...HANDS.soft, head: 'Now the down arrow.', sub: 'All the way to a whisper.', help: 'Down arrow, until they’re very quiet.' },
-  left: { ...HANDS.left, head: 'Press the left arrow, for the violins.', sub: 'They light up and come forward.', help: 'Left arrow, twice.' },
+  left: { ...HANDS.left, head: 'Press the left arrow, for the violins.', sub: 'They glow when they’re about to come in.', help: 'Left arrow, twice.' },
   right: { ...HANDS.right, head: 'Now the right arrow, for the cellos.', help: 'Right arrow, until the light crosses over.' },
   hold: { ...HANDS.hold, head: 'Tap once, then wait.', help: 'One tap, then hands off.' },
   close: { ...HANDS.close, head: 'Tap once more to end it.', sub: '', help: 'Space bar, once.' },
@@ -57,6 +57,8 @@ export class Practice {
   }
 
   get lesson(): Lesson { return ORDER[Math.min(this.i, ORDER.length - 1)]; }
+  /** Who is waiting to be brought in right now. */
+  get glowing(): Group | null { return this.praise ? null : this.lesson === 'left' ? 'high strings' : this.lesson === 'right' ? 'low strings' : null; }
   get over(): boolean { return this.i >= ORDER.length; }
   get step(): number { return ['beat', 'loud', 'left', 'hold'].indexOf({ soft: 'loud', right: 'left', close: 'hold' }[this.lesson as string] ?? this.lesson); }
   begin(now: number): void { this.since = now; }

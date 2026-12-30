@@ -12,7 +12,7 @@ export class Take {
   keep(m: Moment): void { if (this.moments.length < 60 * 60 * 9) this.moments.push(m); }
 
   /** Something kind and true to say about it. */
-  summary(written: (pos: number) => number): { line: string; facts: [string, string][]; joy: number } {
+  summary(written: (pos: number) => number, entries: [number, number] | null = null): { line: string; facts: [string, string][]; joy: number } {
     const on = this.moments.filter((m) => m.state === 'playing' && m.waitingAt === null);
     if (on.length < 60) return { line: 'Short, but it had presence.', facts: [], joy: 0.6 };
     const ratios = on.map((m) => m.rate / written(m.pos)).sort((a, b) => a - b), at = (k: number) => ratios[Math.floor(k * (ratios.length - 1))];
@@ -28,12 +28,13 @@ export class Take {
       [hi / lo > 1.7 ? 1.4 : 0, 'You bent time like a romantic. The players watched your every move.'],
       [left > on.length * 0.25 ? 1.3 : 0, 'The violins think they are your favourites. They may be right.'],
       [right > on.length * 0.25 ? 1.3 : 0, 'You gave the cellos and basses their moment. They will not forget it.'],
+      [entries && entries[1] >= 3 && entries[0] >= entries[1] * 0.75 ? 1.7 : 0, 'You brought them in, and they noticed. Every player likes to be seen.'],
       [1, 'Steady hands, warm sound. They would play for you again.'],
     ];
     const pct = Math.round((mid - 1) * 100);
     return {
       line: lines.sort((a, b) => b[0] - a[0])[0][1],
-      facts: [['Beats given', String(this.beats.length)], ['Notes played', this.notes.toLocaleString()], ['Speed', Math.abs(pct) < 4 ? 'as written' : `${Math.abs(pct)}% ${pct > 0 ? 'faster' : 'slower'} than written`]],
+      facts: [['Beats given', String(this.beats.length)], ...(entries ? [['Entries you cued', `${entries[0]} of ${entries[1]}`] as [string, string]] : []), ['Notes played', this.notes.toLocaleString()], ['Speed', Math.abs(pct) < 4 ? 'as written' : `${Math.abs(pct)}% ${pct > 0 ? 'faster' : 'slower'} than written`]],
       joy: Math.min(1, 0.72 + range * 0.5),
     };
   }

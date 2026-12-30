@@ -213,7 +213,11 @@ export function figure(inst: Inst, cell: number): Figure {
   if (!standing) for (const l of limbs) { const up = (p: P3): P3 => [p[0], p[1] + 0.3, p[2] + fwd]; l.up = [up(l.a), up(l.b)]; }
   const all = merge(gear);
   if (fwd === 0) { const a = all.attributes.aMove; for (let i = 0; i < a.count; i++) a.setW(i, 0); }
-  const f = { body: flesh([...limbs, ...legs], cell), gear: all, standing };
+  const body = flesh([...limbs, ...legs], cell), at = body.attributes.position, head = new Float32Array(at.count);
+  // how much each spot belongs to the head, so that heads can turn to a neighbour
+  for (let i = 0; i < at.count; i++) { const r = Math.hypot(at.getX(i) - hx, at.getZ(i) - hz), k = Math.max(0, Math.min(1, (at.getY(i) - y(1.17)) / 0.09)) * Math.max(0, Math.min(1, (0.17 - r) / 0.04)); head[i] = k * k * (3 - 2 * k); }
+  body.setAttribute('aHead', new THREE.BufferAttribute(head, 1));
+  const f = { body, gear: all, standing };
   cache.set(inst + cell, f);
   return { body: f.body.clone(), gear: f.gear.clone(), standing };
 }

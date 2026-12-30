@@ -33,7 +33,7 @@ export interface Hooks {
   pick(id: string): void; size(s: SizeId): void; key(by: number): void; way(w: Way): void;
   place(p: PlaceId): void; name(n: string): void; practise(): void; skipPractice(): void;
   file(f: File): void; role(part: number, r: Role): void; from(bar: number): void; seat(ok: boolean): void;
-  view(): void; start(): void; listen(): void; stop(): void; mute(): void; again(): void; watch(): void; clip(s?: Shape): void; home(): void; skip(): void;
+  view(): void; cues(): void; start(): void; listen(): void; stop(): void; mute(): void; again(): void; watch(): void; clip(s?: Shape): void; home(): void; skip(): void;
 }
 
 /** Everything on screen that isn't the hall. */
@@ -43,7 +43,7 @@ export class Ui {
   private $ = {
     players: el('span'), sizeName: el('b'), slider: el('input'), key: el('b'), ways: new Map<Way, HTMLButtonElement>(), private: el('p', 'fine'),
     head: el('h2'), sub: el('p'), bar: el('i'), barBox: el('div', 'bar'), readySkip: null as HTMLButtonElement | null,
-    through: el('i'), piece: el('b'), feel: el('span'), mark: el('div', 'mark'), say: el('div', 'say'), pKey: el('span'), pSize: el('span'), mute: null as HTMLButtonElement | null, view: null as HTMLButtonElement | null,
+    cues: el('span'), through: el('i'), piece: el('b'), feel: el('span'), mark: el('div', 'mark'), say: el('div', 'say'), pKey: el('span'), pSize: el('span'), mute: null as HTMLButtonElement | null, view: null as HTMLButtonElement | null,
     bravo: el('h2'), line: el('p', 'line'), facts: el('div', 'facts num'), acts: el('div', 'acts'), replay: null as HTMLButtonElement | null, clip: null as HTMLButtonElement | null,
   };
   private film = { frame: el('div', 'frame'), head: el('h3'), sub: el('p', 'fine'), bar: el('i'), acts: el('div', 'acts') };
@@ -97,7 +97,7 @@ export class Ui {
       if (w === 'keys' && touch) continue;
       const b = btn('', t, () => h.way(w)); $.ways.set(w, b); ways.append(b);
     }
-    const panel = el('div', 'panel', '', el('div', 'hall-pick', '', halls, where.line), sizes, key, ways, btn('go', 'Take the podium', () => h.start()), el('div', 'last', '', btn('quiet', 'Practise first', () => h.practise()), btn('quiet', 'Just listen', () => h.listen())), $.private);
+    const panel = el('div', 'panel', '', el('div', 'hall-pick', '', halls, where.line), sizes, key, ways, btn('go', 'Take the podium', () => h.start()), el('div', 'last', '', btn('quiet', 'Practise first', () => h.practise()), btn('quiet', 'Just listen', () => h.listen())), $.private, el('p', 'fine cue', '', $.cues, btn('quiet', 'Change', () => h.cues(), 'Turn the glow before entries on or off')));
     const house = el('section', 'house', '', el('header', 'title', '', el('h1', '', NAME), el('p', '', 'An orchestra that follows your hands.'), who.row), el('div', 'programme', '', list), panel);
     // getting ready
     $.barBox.append($.bar);
@@ -145,6 +145,7 @@ export class Ui {
     if (step !== null) dots.replaceChildren(...Array.from({ length: of }, (_, i) => el('i', i < step ? 'done' : i === step ? 'now' : '')));
     this.$.readySkip!.style.display = step === null ? '' : 'none'; this.$.barBox.style.display = step === null ? '' : 'none';
   }
+  cues(on: boolean): void { this.$.cues.textContent = on ? 'Sections glow before they come in. ' : 'Sections come in without a glow. '; }
   key(name: string): void { this.$.key.textContent = name; this.$.pKey.textContent = name; }
   way(w: Way): void {
     for (const [k, b] of this.$.ways) b.setAttribute('aria-pressed', String(k === w));

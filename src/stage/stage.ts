@@ -339,6 +339,26 @@ export class Stage {
     this.u.uForce.value.setComponent(i, 0.35 + 0.65 * Math.min(1, strength));
   }
 
+  /** They are pleased, for a moment, and it shows in the light. */
+  beam(k: number): void { this.glad = Math.max(this.glad, k); }
+  /** They look at each other. */
+  glance(secs = 2.4): void { this.glanceTill = this.t + secs; }
+  /** Heads turn from their neighbours to you. */
+  attentive = false;
+  private glad = 0; private glanceTill = -9;
+
+  /** A section you brought in answers with a shower of light. */
+  greet(insts: Inst[]): void {
+    for (const i of insts) for (const p of this.byInst.get(i) ?? []) {
+      p.amp = Math.max(p.amp, 1); p.since = 0; p.until = Math.max(p.until, this.t + 0.5);
+      if (this.quality === 'light' && p.seat.desk % 2) continue;
+      const s = this.spark, k = s.next++ % SPARKS, c = new THREE.Color(COLOR[i]).lerp(new THREE.Color(0xffe2b0), 0.35);
+      s.from.setXYZW(k, p.seat.x + (Math.random() - 0.5) * 0.4, p.seat.y + 1.35, p.seat.z, this.t); s.how.setXYZW(k, 2.4 + Math.random() * 1.6, Math.random(), 1.15, 2 + Math.random() * 1.2); s.color.setXYZ(k, c.r, c.g, c.b);
+      s.from.needsUpdate = s.how.needsUpdate = s.color.needsUpdate = true;
+    }
+    this.beam(0.16);
+  }
+
   /** @param joy 0 a polite hand, 1 a standing ovation */
   curtain(joy: number): void {
     this.standing = 1; this.joyGoal = joy; this.houseGoal = 1.6;
@@ -354,7 +374,7 @@ export class Stage {
 
   reset(): void {
     this.standing = 0; this.joyGoal = 0; this.houseGoal = this.view === 'podium' ? 0.55 : 1; this.rose = []; this.roses.count = 0; this.petals.visible = false;
-    this.queue = []; this.lesson = null; this.replaying = false; this.you.facing = 1; this.you.bow = 0;
+    this.queue = []; this.lesson = null; this.replaying = false; this.attentive = false; this.glad = 0; this.glanceTill = -9; this.you.facing = 1; this.you.bow = 0;
     for (const p of this.players) { p.amp = 0; p.until = 0; }
   }
 
@@ -497,7 +517,9 @@ export class Stage {
     });
 
     this.stand += (this.standing - this.stand) * (1 - Math.exp(-dt * 2.2));
-    this.joy += (this.joyGoal - this.joy) * (1 - Math.exp(-dt * 1.3));
+    this.glad *= Math.exp(-dt * 0.55);
+    this.joy += (Math.max(this.joyGoal, this.glad) - this.joy) * (1 - Math.exp(-dt * 1.3));
+    const chat = this.attentive && t > this.glanceTill ? 0 : this.standing ? 0 : 1; u.uChat.value += (chat - u.uChat.value) * (1 - Math.exp(-dt * (chat ? 2 : 4)));
     this.houseLight += (this.houseGoal - this.houseLight) * (1 - Math.exp(-dt * 0.9));
     u.uIdle.value += ((this.view === 'house' ? 1 : 0) - u.uIdle.value) * (1 - Math.exp(-dt * 1.5));
     u.uTime.value = t; u.uStand.value = this.stand; u.uJoy.value = this.joy; u.uHouse.value = this.houseLight; u.uDim.value = this.light;
