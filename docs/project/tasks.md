@@ -1,29 +1,26 @@
 # Tasks
 
 The one place where the work is tracked. Update it whenever something starts or ends.
-Last updated: 30 December 2026, 17:10 UTC.
+Last updated: 30 December 2026, 17:25 UTC.
 
 ## Now
 
-1. **Calm the lights.** A stray glint can bloom into a white flash, and fast chords flickered over about a sixth of
-   the screen. Both are changed but not merged. Still to check: the bow, stand and wide views, and slower and faster
-   beats, in all three places.
+1. **First visitor test.** Three agents who know nothing about the page: a newcomer, someone impatient, and a viola
+   player. Fix the testing tool first: it must stop drawing before it takes a picture, and run one visitor at a time.
 
 ## Next, in this order
 
-2. **First visitor test.** Three agents who know nothing about the page: a newcomer, someone impatient, and a viola
-   player. Fix the testing tool first: it must stop drawing before it takes a picture, and run one visitor at a time.
-3. **Learn from it.** A short diary for each, a table of what more than one noticed, fixes for plain confusion, then a
+2. **Learn from it.** A short diary for each, a table of what more than one noticed, fixes for plain confusion, then a
    fresh visitor. Changes to the design are suggestions for Vedansh.
-4. **One page of questions** for trying it with real friends.
-5. **Two small experiments.** Practice against no practice, and Beethoven's Fifth first against a free choice.
+3. **One page of questions** for trying it with real friends.
+4. **Two small experiments.** Practice against no practice, and Beethoven's Fifth first against a free choice.
    Write down the measures, and what would count as a difference, before the first run.
-6. **Up to three more rounds.** Agents who come back, new ones after the fixes, and odd approaches: arms only, no
+5. **Up to three more rounds.** Agents who come back, new ones after the fixes, and odd approaches: arms only, no
    goal, trying to break it.
-7. **A question for visitors.** After the first bow: may we count this visit? Off until a yes, yes and no
+6. **A question for visitors.** After the first bow: may we count this visit? Off until a yes, yes and no
    equal, changeable later, Do Not Track counts as no, rough anonymous counts only. If there's nowhere to store the
    counts, the question doesn't appear. Every line that says nothing leaves the device must be corrected with it.
-8. **The research paper.** Fill in the results, then add it to the app once Vedansh has read it.
+7. **The research paper.** Fill in the results, then add it to the app once Vedansh has read it.
 
 ## Vedansh's
 
@@ -62,4 +59,5 @@ Last updated: 30 December 2026, 17:10 UTC.
 - Ready for Cloudflare Pages and Netlify. Credits, link preview, first screen under 1 MB.
 - Renamed to Semiconductor, in the concert programme style.
 - Two trailers, wide and phone.
+- Calm lights: no fast flicker, and no stray white flash.
 - This record: map, rules, goals, decisions, story, findings, tasks, checks, research so far.

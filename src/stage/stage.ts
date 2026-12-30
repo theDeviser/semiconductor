@@ -39,7 +39,9 @@ const STRUCK = new Set<Inst>(['timp', 'bd', 'tri', 'harp', 'hpsi']);
 const SPARKS = 900, ROSES = 44;
 const HUES = [0.085, 0.62, 0.12, 0.7, 0.045, 0.5, 0.8, 0.1, 0.92, 0.03, 0.56, 0.15];
 
-interface Player { seat: Seat; amp: number; until: number; way: number; pace: number; art: string; since: number; from: number }
+/** Lights that would change more often than this many seconds apart are smoothed over. */
+const CALM_GAP = 0.42;
+interface Player { seat: Seat; amp: number; until: number; way: number; pace: number; art: string; since: number; gap: number; from: number }
 
 export class Stage {
   readonly renderer: THREE.WebGLRenderer;
@@ -150,7 +152,12 @@ export class Stage {
         const target = new THREE.WebGLRenderTarget(w * ratio, h * ratio, { type: THREE.HalfFloatType, samples: this.tier.msaa });
         this.composer = new EffectComposer(this.renderer, target);
         this.composer.addPass(new RenderPass(this.scene, this.camera));
-        this.composer.addPass(new UnrealBloomPass(new THREE.Vector2(w / 2, h / 2), 0.42, 0.7, 0.72));
+        const bloom = new UnrealBloomPass(new THREE.Vector2(w / 2, h / 2), 0.42, 0.7, 0.72), sift = bloom.materialHighPassFilter;
+        // one stray glint can be thousands of times brighter than all else, and would bloom into a white flash
+        const tamed = sift.fragmentShader.replace('0.0, 65504.0', '0.0, 6.0');
+        if (tamed === sift.fragmentShader) throw new Error('the bloom shader has changed: the glare limit is gone');
+        sift.fragmentShader = tamed;
+        this.composer.addPass(bloom);
         this.composer.addPass(new OutputPass());
         this.composer.addPass((this.finish = new ShaderPass(FINISH)));
       }
@@ -226,7 +233,7 @@ export class Stage {
     this.queue = [];
     const own = <T extends { dispose(): void }>(x: T): T => { this.bandOwn.push(x); return x; };
 
-    this.players = seats.map((seat) => ({ seat, amp: 0, until: 0, way: seat.desk % 2 ? 1 : -1, pace: 0, art: 'sus', since: 9, from: 0 }));
+    this.players = seats.map((seat) => ({ seat, amp: 0, until: 0, way: seat.desk % 2 ? 1 : -1, pace: 0, art: 'sus', since: 9, gap: 9, from: 0 }));
     this.byInst.clear();
     for (const p of this.players) { if (!this.byInst.has(p.seat.inst)) this.byInst.set(p.seat.inst, []); this.byInst.get(p.seat.inst)!.push(p); }
     this.data = new Float32Array(seats.length * 4);
@@ -335,10 +342,13 @@ export class Stage {
 
   strike(n: Struck, delay: number): void { this.queue.push({ when: this.t + Math.max(0, delay), n }); }
 
+  private beatAt = -9;
   beat(strength: number): void {
     const i = this.beatNo++ % 4;
+    const gap = this.t - this.beatAt; this.beatAt = this.t;
     this.u.uBeats.value.setComponent(i, this.t);
-    this.u.uForce.value.setComponent(i, 0.35 + 0.65 * Math.min(1, strength));
+    // rings that follow each other very fast are fainter
+    this.u.uForce.value.setComponent(i, (0.35 + 0.65 * Math.min(1, strength)) * Math.min(1, Math.max(0.2, gap / CALM_GAP) ** 2));
   }
 
   /** They are pleased, for a moment, and it shows in the light. */
@@ -457,10 +467,10 @@ export class Stage {
     const mine = note.desk === 9 || n.whole ? ps : ps.filter((p) => (bowed ? p.seat.desk % 2 === note.desk % 2 : p.seat.desk === note.desk % ps.length));
     const c = new THREE.Color(COLOR[n.inst]);
     for (const p of mine.length ? mine : ps) {
-      p.amp = 0.42 + 0.68 * n.loud; p.art = note.art; p.since = 0; p.from = this.t;
+      p.amp = 0.42 + 0.68 * n.loud; p.art = note.art; if (p.since > 0.03) p.gap = p.since; p.since = 0; p.from = this.t;
       p.until = this.t + (note.art === 'pizz' || note.art === 'stac' ? 0.09 : Math.min(n.seconds, 6));
       if (!note.slur) p.way = -p.way;
-      p.pace = Math.min(8, 1.7 / Math.max(0.14, n.seconds));
+      p.pace = Math.min(p.gap < CALM_GAP ? 2.6 : 8, 1.7 / Math.max(0.14, n.seconds)); // quick notes take short bows
       if (n.inst === 'tbn') p.way = ((note.pitch * 5) % 7) / 3 - 1;
     }
     // a spark from someone in the section
@@ -488,7 +498,9 @@ export class Stage {
       const p = this.players[i], o = i * 4, inst = p.seat.inst, d = this.data;
       p.since += dt;
       const held = t < p.until, goal = held ? p.amp * (0.74 + 0.26 * Math.exp(-p.since * 3)) : 0;
-      d[o] += (goal - d[o]) * (1 - Math.exp(-dt * (goal > d[o] ? 38 : held ? 5 : 6.5)));
+      // quick repeated notes hold their glow from one to the next: a flicker faster than three a second can harm people with epilepsy
+      const quick = p.gap < CALM_GAP && p.since < p.gap * 1.7;
+      d[o] += (goal - d[o]) * (1 - Math.exp(-dt * (goal > d[o] ? (quick ? 12 : 38) : quick ? 0.9 : held ? 5 : 6.5)));
       if (BOWED.has(inst)) {
         if (p.art === 'pizz') d[o + 1] += (-0.8 - d[o + 1]) * (1 - Math.exp(-dt * 6));
         else if (p.art === 'trem' && held) d[o + 1] = 0.35 + Math.sin(t * 44 + i) * 0.16;
@@ -525,7 +537,7 @@ export class Stage {
     this.houseLight += (this.houseGoal - this.houseLight) * (1 - Math.exp(-dt * 0.9));
     u.uIdle.value += ((this.view === 'house' ? 1 : 0) - u.uIdle.value) * (1 - Math.exp(-dt * 1.5));
     u.uTime.value = t; u.uStand.value = this.stand; u.uJoy.value = this.joy; u.uHouse.value = this.houseLight; u.uDim.value = this.light;
-    u.uLoud.value += (Math.min(1, now.loud) - u.uLoud.value) * (1 - Math.exp(-dt * 5));
+    u.uLoud.value += (Math.min(1, now.loud) - u.uLoud.value) * (1 - Math.exp(-dt * 3));
     u.uAim.value += (now.aim - u.uAim.value) * (1 - Math.exp(-dt * 6)); u.uPull.value += (now.pull - u.uPull.value) * (1 - Math.exp(-dt * 6));
     u.uNext.value = now.next; u.uGuide.value += (now.guide - u.uGuide.value) * (1 - Math.exp(-dt * 4));
     u.uTint.value.lerp(this.tint, 1 - Math.exp(-dt * 1.2));
@@ -535,7 +547,7 @@ export class Stage {
 
     if (this.hall?.pipes) {
       const g = this.hall.pipeGlow, c = new THREE.Color();
-      for (let i = 0; i < g.length; i++) { g[i] *= Math.exp(-dt * 1.7); this.hall.pipes.setColorAt(i, c.setRGB(0.7 + g[i] * 1.2, 0.7 + g[i] * 0.75, 0.7 + g[i] * 0.3)); }
+      for (let i = 0; i < g.length; i++) { g[i] *= Math.exp(-dt * 0.9); this.hall.pipes.setColorAt(i, c.setRGB(0.7 + g[i] * 1.2, 0.7 + g[i] * 0.75, 0.7 + g[i] * 0.3)); }
       this.hall.pipes.instanceColor!.needsUpdate = true;
     }
     this.hall?.tick?.(t, dt, u.uLoud.value, this.joy);

@@ -15,6 +15,9 @@ As of 30 December 2026, for the version named "Name it Semiconductor". Add to it
 | Hosting | Cloudflare's own test tool, and a clean copy built from nothing | Headers, 404 page and camera all right. No request leaves the site |
 | Weight | Measured | First screen 0.94 MB |
 | Scores | The five from uploaders, by comparing players with each other | 44 corrections, a few of them judgement |
+| Flashing lights | The whole orchestra striking 3.6, 5 and 8 chords a second, filmed frame by frame, in all three places. Our rule: no more than three flashes a second over a tenth of the screen | Before, about 17% of the screen flashed at five a second. Now under 1% in every view while the conductor's hands are still |
+| Your own hands, seen through your own eyes | The same, with both arms beating five times a second | 15 to 19% changes that fast, all of it the arms themselves. That's 300 beats a minute with full strokes, more than people can keep up |
+| The white flash | Four stray pixels far too bright, put in on purpose | 16% of the screen went white before, nothing now |
 | The app's own work per frame | Measured without drawing | About 3 ms |
 
 ## Not checked by anyone
@@ -26,9 +29,3 @@ As of 30 December 2026, for the version named "Name it Semiconductor". Add to it
 - **Printed scores.** The corrections haven't been compared with an edition.
 - **The name.** No trademark search has been done, and there's an artist duo called Semiconductor.
 - **Whether it feels the way we hope.** That needs people.
-
-## Being checked now
-
-- Flashes. The rule we use: no more than three flashes a second over a tenth of the screen. Before the change, five
-  chords a second flashed over about 17% of it. After it: none from the podium and gallery, and under 0.1% through your
-  own eyes. Other views and speeds are still open, and so is making the stray white glint happen on purpose.

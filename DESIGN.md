@@ -29,6 +29,13 @@ drawing gives way.
 
 Reduced motion in the system settings turns the flights off.
 
+## No flashing
+
+Flashes faster than three a second can harm people with photosensitive epilepsy, and fast music invites them. So players
+hold their glow through quick repeated notes, bows get shorter, and beat rings that follow each other closely are
+fainter (`CALM_GAP` in `stage/stage.ts`). The glow around bright things has a ceiling, because a single stray pixel
+thousands of times too bright once bloomed into a white flash. Test any new light with five chords a second.
+
 ## Quality
 
 `TIERS` in `stage/stage.ts` has three levels: full (laptops), balanced, and light (phones). If
