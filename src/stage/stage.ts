@@ -432,7 +432,7 @@ export class Stage {
   private land(n: Struck): void {
     const ps = this.byInst.get(n.inst); if (!ps) return;
     const { note } = n, bowed = BOWED.has(n.inst);
-    const mine = note.desk === 9 ? ps : ps.filter((p) => (bowed ? p.seat.desk % 2 === note.desk % 2 : p.seat.desk === note.desk % ps.length));
+    const mine = note.desk === 9 || n.whole ? ps : ps.filter((p) => (bowed ? p.seat.desk % 2 === note.desk % 2 : p.seat.desk === note.desk % ps.length));
     const c = new THREE.Color(COLOR[n.inst]);
     for (const p of mine.length ? mine : ps) {
       p.amp = 0.42 + 0.68 * n.loud; p.art = note.art; p.since = 0; p.from = this.t;

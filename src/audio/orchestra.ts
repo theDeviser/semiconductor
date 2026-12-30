@@ -1,4 +1,5 @@
 import type { Group, Inst, Note, Score, SizeId } from '../types';
+import { GROUP } from '../types';
 import type { Follower } from '../conduct/follower';
 import { applause, ECHO, hallResponse } from './hall';
 import type { Echo } from './hall';
@@ -32,9 +33,9 @@ const PLACE: Record<Inst, { pan: number; far: number; trim: number }> = {
 /** Which way to lean for each group: matches the seats on stage. */
 export const AIM: Record<Group, number> = { 'high strings': -0.7, 'low strings': 0.7, woodwinds: 0, brass: 0.1, percussion: 0, harp: -0.8 };
 
-interface Section { inst: Inst; bus: GainNode; tone: BiquadFilterNode; dry: GainNode; wet: GainNode; players: Player[]; next: number; live: { end: number; voice: Voice }[] }
+interface Section { inst: Inst; bus: GainNode; tone: BiquadFilterNode; dry: GainNode; wet: GainNode; players: Player[]; next: number; live: { end: number; voice: Voice }[]; /** The part is never divided, so the whole section plays it. */ whole: boolean }
 
-export interface Struck { inst: Inst; note: Note; at: number; loud: number; seconds: number }
+export interface Struck { inst: Inst; note: Note; whole?: boolean; at: number; loud: number; seconds: number }
 
 /** Head room, so that the loudest chords never clip. */
 const TOP = 0.84;
@@ -124,7 +125,7 @@ export class Orchestra {
     this.sections.clear();
     this.score = score;
     const c = this.ctx;
-    for (const { inst } of score.parts) {
+    for (const { inst, notes } of score.parts) {
       const bus = c.createGain(), tone = c.createBiquadFilter(), dry = c.createGain(), wet = c.createGain();
       tone.type = 'lowpass';
       tone.Q.value = 0.3;
@@ -132,7 +133,7 @@ export class Orchestra {
       bus.connect(tone);
       tone.connect(dry).connect(this.master);
       tone.connect(wet).connect(this.send);
-      const s: Section = { inst, bus, tone, dry, wet, players: [], next: 0, live: [] };
+      const s: Section = { inst, bus, tone, dry, wet, players: [], next: 0, live: [], whole: GROUP[inst].endsWith('strings') && notes.every((n) => n.desk === 0) };
       this.sections.set(inst, s);
       this.seat(s);
     }
@@ -217,7 +218,7 @@ export class Orchestra {
       const voice = this.sampler.play(s.inst, { pitch, art, slur: n.slur }, loud, at + Math.random() * 0.006, p);
       if (voice) s.live.push({ end: n.t + n.d, voice });
     }
-    this.onNote({ inst: s.inst, note: n, at, loud, seconds });
+    this.onNote({ inst: s.inst, note: n, whole: s.whole, at, loud, seconds });
   }
 
   /** The conductor's hands on the sound that is already in the air. */
