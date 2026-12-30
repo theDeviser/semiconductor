@@ -36,14 +36,37 @@ void main(){
   ${OUT}
 }`;
 
-/** The conductor: the same light, with nothing solid behind it, so the orchestra shows through. */
-export const YOU_V = /* glsl */ `varying vec3 vN, vV; varying float vY; void main(){
-  // keep the ends round however far a bone is stretched
-  float q = length(instanceMatrix[0].xyz)/length(instanceMatrix[1].xyz); vec3 p = position; p.y = p.y<0.?p.y*q:p.y>1.?1.+(p.y-1.)*q:p.y;
-  vY = (instanceMatrix*vec4(p,1.)).y; vec4 mv = modelViewMatrix*instanceMatrix*vec4(p,1.); vN = normalMatrix*mat3(instanceMatrix)*(normal/vec3(dot(instanceMatrix[0].xyz,instanceMatrix[0].xyz),dot(instanceMatrix[1].xyz,instanceMatrix[1].xyz),dot(instanceMatrix[2].xyz,instanceMatrix[2].xyz))); vV = -mv.xyz; gl_Position = projectionMatrix*mv; }`;
+/**
+ * The conductor: one continuous body of light, found by walking along each line of sight.
+ * It has no mesh, so joints never show, and the orchestra stays visible through it.
+ */
+export const RODS = 17;
+export const YOU_V = /* glsl */ `varying vec3 vW; void main(){ vec4 w = modelMatrix*vec4(position,1.); vW = w.xyz; gl_Position = projectionMatrix*viewMatrix*w; }`;
 export const YOU_F = /* glsl */ `
-uniform vec3 uColor; uniform float uGlow; varying vec3 vN, vV; varying float vY;
-void main(){ float f = 1.-abs(dot(normalize(vN),normalize(vV))); gl_FragColor = vec4(uColor*(pow(f,2.4)*1.0+.03)*uGlow*(.12+.88*smoothstep(.45,1.25,vY)),1.); ${OUT} }`;
+uniform vec4 uA[${RODS}], uB[${RODS}]; uniform vec3 uLo, uHi, uColor; uniform float uGlow, uTime; uniform mat4 uVP; varying vec3 vW;
+float sdf(vec3 p){
+  float d = 9.;
+  for(int i=0;i<${RODS};i++){
+    vec3 a = uA[i].xyz, b = uB[i].xyz-a, q = p-a; if(i<4){ q.z *= 1.25; b.z *= 1.25; }
+    float h = clamp(dot(q,b)/max(dot(b,b),1e-6),0.,1.), e = length(q-b*h)-mix(uA[i].w,uB[i].w,h);
+    float k = .034, w = max(k-abs(d-e),0.)/k; d = min(d,e)-w*w*k*.25;
+  }
+  return d;
+}
+void main(){
+  vec3 o = cameraPosition, r = normalize(vW-o), t0 = (uLo-o)/r, t1 = (uHi-o)/r, mn = min(t0,t1), mx = max(t0,t1);
+  float t = max(max(mn.x,mn.y),max(mn.z,.1)), end = min(mx.x,min(mx.y,mx.z)), near = 9.; bool hit = false; vec3 p = o+r*t, close = p;
+  for(int i=0;i<STEPS;i++){ p = o+r*t; float d = sdf(p); if(d<near){ near = d; close = p; } if(d<.0025){ hit = true; break; } t += max(d*.92,.003); if(t>end) break; }
+  vec3 at = hit?p:close; float low = .10+.90*smoothstep(.55,1.2,at.y);
+  float halo = exp(-max(near,0.)*34.)*.16;
+  vec3 c = uColor*halo;
+  if(hit){
+    vec2 e = vec2(.004,0.); vec3 n = normalize(vec3(sdf(p+e.xyy)-sdf(p-e.xyy),sdf(p+e.yxy)-sdf(p-e.yxy),sdf(p+e.yyx)-sdf(p-e.yyx)));
+    float f = 1.-abs(dot(n,r)), thread = pow(.5+.5*sin(p.y*46.+sin(p.x*26.+uTime)*1.5-uTime*4.),9.);
+    c = uColor*(pow(f,2.6)*1.35+f*.14+.035+thread*.09);
+  }
+  gl_FragColor = vec4(c*low*uGlow,1.); vec4 q = uVP*vec4(at,1.); gl_FragDepth = clamp(q.z/q.w*.5+.5,0.,1.); ${OUT}
+}`;
 
 /** Grains of light over each musician. They gather to make a player, and shake loose when the playing is fierce. */
 export const GRAIN_V = /* glsl */ `

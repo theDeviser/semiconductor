@@ -1,9 +1,7 @@
 import * as THREE from 'three';
 import type { Frame } from '../types';
-import { capsule, merge, of, rod, STUFF, turned } from './geometry';
-import { inHall } from './light';
-import type { Uniforms } from './light';
-import { TRAIL_F, TRAIL_V, YOU_F, YOU_V } from './shaders';
+import { merge, of, rod, STUFF, turned } from './geometry';
+import { TRAIL_F, TRAIL_V, RODS, YOU_F, YOU_V } from './shaders';
 
 const UNIT = 0.4, FLOOR = 0.2, SHOULDER = 1.42;
 const V = () => new THREE.Vector3();
@@ -16,33 +14,27 @@ export class ConductorFigure {
   glow = 1;
   bow = 0;
   readonly tip = V();
-  private bones: THREE.InstancedMesh;
-  private under: THREE.InstancedMesh;
+  private body: THREE.Mesh<THREE.BoxGeometry, THREE.ShaderMaterial>;
+  private A = Array.from({ length: RODS }, () => new THREE.Vector4());
+  private B = Array.from({ length: RODS }, () => new THREE.Vector4());
   private baton: THREE.Mesh;
   private trails: Trail[];
   private color = { value: new THREE.Color(0xffd9a0) };
   private power = { value: 1 };
   private pose = new Map<string, THREE.Vector3>();
-  private M = new THREE.Matrix4();
-  private q = new THREE.Quaternion();
   private up = new THREE.Vector3(0, 1, 0);
 
-  constructor(u: Uniforms) {
-    const unit = capsule([0, 0, 0], [0, 1, 0], 1, 1, 18);
-    const m = new THREE.ShaderMaterial({ uniforms: { uColor: this.color, uGlow: this.power }, vertexShader: YOU_V, fragmentShader: YOU_F, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending });
-    this.bones = new THREE.InstancedMesh(unit, m, 18);
-    this.bones.frustumCulled = false;
-    this.bones.renderOrder = 5;
-    // drawn into depth first, so that overlapping limbs read as one body
-    const under = new THREE.InstancedMesh(unit, new THREE.ShaderMaterial({ vertexShader: YOU_V, fragmentShader: 'void main(){ gl_FragColor = vec4(0.); }', colorWrite: false, transparent: true }), 18);
-    under.instanceMatrix = this.bones.instanceMatrix; under.frustumCulled = false; under.renderOrder = 4.5;
-    this.under = under;
+  constructor(steps: number) {
+    this.body = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.ShaderMaterial({
+      uniforms: { uColor: this.color, uGlow: this.power, uA: { value: this.A }, uB: { value: this.B }, uLo: { value: V() }, uHi: { value: V() }, uTime: { value: 0 }, uVP: { value: new THREE.Matrix4() } },
+      vertexShader: YOU_V, fragmentShader: YOU_F, defines: { STEPS: steps }, side: THREE.BackSide, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    }));
+    this.body.frustumCulled = false; this.body.renderOrder = 5;
     const stick = merge([of(rod([0, 0, 0], [0, 0.4, 0], 0.0055, 0.0022, 8), STUFF.hair), of(turned([[0.001, -0.05], [0.013, -0.04], [0.015, -0.015], [0.006, 0.01]], [0, 0, 0], [0, 1, 0], 10), STUFF.maple)]);
     stick.setAttribute('aSeat', new THREE.BufferAttribute(new Float32Array(stick.attributes.position.count * 2), 2));
     this.baton = new THREE.Mesh(stick, new THREE.MeshBasicMaterial({ vertexColors: true, color: new THREE.Color(2.2, 1.9, 1.4) }));
-    void inHall; void u;
     this.trails = [new Trail(0xffc983, 0.02), new Trail(0xff9d5c, 0.013)];
-    this.group.add(under, this.bones, this.baton, ...this.trails.map((t) => t.mesh));
+    this.group.add(this.body, this.baton, ...this.trails.map((t) => t.mesh));
     this.group.visible = false;
   }
 
@@ -67,8 +59,8 @@ export class ConductorFigure {
     };
     const J = (i: number, z: number, name: string, dx = 0, dy = 0, need = 0.35): THREE.Vector3 | null =>
       j && j[i * 3 + 2] > need ? place(name, j[i * 3] * UNIT + dx, cy + j[i * 3 + 1] * UNIT + dy, z) : null;
-    const sides = [-1, 1] as const, bones: [THREE.Vector3, THREE.Vector3, number][] = [];
-    const neck = place('neck', 0, cy + 0.06, 0), hip = place('hip', 0, cy - 0.54, 0);
+    const sides = [-1, 1] as const, limbs: [THREE.Vector3, THREE.Vector3, number, number][] = [], trunk: typeof limbs = [];
+    const neck = place('neck', 0, cy + 0.075, -0.005), hip = place('hip', 0, cy - 0.5, 0);
     const head = J(0, 0.03, 'head', 0, 0.02) ?? place('head', 0, cy + 0.27, 0.02);
     head.y = Math.max(head.y, cy - 0.2);
     const sh: THREE.Vector3[] = [], hands: THREE.Vector3[] = [];
@@ -81,26 +73,23 @@ export class ConductorFigure {
       const H = place(`h${i}`, s * 0.5 * UNIT + (hx - s * 0.5 * UNIT) * sc, cy + hy * sc, far, seen ? 1 - Math.exp(-dt * 45) : k * 0.3);
       const E = J(5 + i, far * 0.45, `e${i}`, 0, 0, 0.5) ?? place(`e${i}`, (S.x - lean + H.x - lean) / 2 + s * 0.12, (S.y + H.y) / 2 - 0.12, far * 0.4);
       sh.push(S); hands.push(H);
-      bones.push([S, E, 0.047], [E, H, 0.036]);
-      const hx2 = hip.x + s * 0.09;
+      const wrist = V().subVectors(H, E); const wl = wrist.length() || 1; wrist.divideScalar(wl);
+      limbs.push([S, E, 0.05, 0.036], [E, H, 0.038, 0.021], [H, V().copy(H).addScaledVector(wrist, 0.055), 0.026, 0.028]);
+      const hx2 = hip.x + s * 0.06;
       const knee = place(`k${i}`, s * 0.13, (cy - 0.54 + FLOOR) / 2 + sink * 0.1, 0.02 + sink * 0.5);
       const foot = this.at(`f${i}`, s * 0.15, FLOOR + 0.04, 0, 1);
-      bones.push([new THREE.Vector3(hx2, hip.y, hip.z), knee, 0.075], [knee, foot, 0.05]);
+      limbs.push([new THREE.Vector3(hx2, hip.y - 0.03, hip.z), knee, 0.086, 0.052], [knee, foot, 0.052, 0.032]);
     });
-    const chest = V().lerpVectors(hip, neck, 0.72);
-    bones.push([hip, chest, 0.112], [V().lerpVectors(sh[0], chest, 0.45), V().lerpVectors(sh[1], chest, 0.45), 0.1], [sh[0], sh[1], 0.058], [neck, head, 0.042]);
-    let n = 0;
-    const d = V(), scale = V();
-    for (const [a, b, r] of bones) {
-      d.subVectors(b, a); const l = Math.max(0.02, d.length());
-      this.M.compose(a, this.q.setFromUnitVectors(this.up, d.divideScalar(l)), scale.set(r, l, r));
-      this.bones.setMatrixAt(n++, this.M);
-    }
-    // head
-    this.M.compose(V().copy(head).add(new THREE.Vector3(0, -0.01, 0)), this.q.identity(), scale.set(0.094, 0.06, 0.1));
-    this.bones.setMatrixAt(n++, this.M);
-    this.bones.count = this.under.count = n;
-    this.bones.instanceMatrix.needsUpdate = true;
+    const mix = (a: THREE.Vector3, b: THREE.Vector3, t: number) => V().lerpVectors(a, b, t);
+    const waist = mix(hip, neck, 0.38), chest = mix(hip, neck, 0.74), top = V().copy(neck).add(new THREE.Vector3(0, 0.02, 0));
+    trunk.push([hip, waist, 0.112, 0.098], [waist, chest, 0.1, 0.13], [mix(chest, sh[0], 0.45), mix(chest, sh[1], 0.45), 0.09, 0.09], [mix(top, sh[0], 0.92), top, 0.05, 0.05], [top, mix(top, sh[1], 0.92), 0.05, 0.05], [neck, mix(neck, head, 0.7), 0.048, 0.042]);
+    trunk.push([V().copy(head).add(new THREE.Vector3(0, -0.05, -0.02 * face)), V().copy(head).add(new THREE.Vector3(0, 0.035, 0)), 0.06, 0.086]);
+    const lo = new THREE.Vector3(9, 9, 9), hi = new THREE.Vector3(-9, -9, -9);
+    [...trunk, ...limbs].slice(0, RODS).forEach(([a, b, r0, r1], i) => { this.A[i].set(a.x, a.y, a.z, r0); this.B[i].set(b.x, b.y, b.z, r1); lo.min(a).min(b); hi.max(a).max(b); });
+    lo.subScalar(0.22); hi.addScalar(0.22);
+    const m = this.body.material.uniforms;
+    m.uLo.value.copy(lo); m.uHi.value.copy(hi); m.uTime.value = now; m.uVP.value.multiplyMatrices((cam as THREE.PerspectiveCamera).projectionMatrix, cam.matrixWorldInverse);
+    this.body.position.addVectors(lo, hi).multiplyScalar(0.5); this.body.scale.subVectors(hi, lo);
 
     const H = hands[1], E = this.pose.get('e1')!;
     const dir = V().subVectors(H, E).normalize().multiplyScalar(0.55).add(new THREE.Vector3(-0.22, 0.42, -0.55 * face)).normalize();

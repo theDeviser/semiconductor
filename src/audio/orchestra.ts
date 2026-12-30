@@ -35,6 +35,9 @@ interface Section { inst: Inst; bus: GainNode; tone: BiquadFilterNode; dry: Gain
 
 export interface Struck { inst: Inst; note: Note; at: number; loud: number; seconds: number }
 
+/** Head room, so that the loudest chords never clip. */
+const TOP = 0.84;
+
 const db = (x: number) => 10 ** (x / 20);
 
 export class Orchestra {
@@ -78,6 +81,7 @@ export class Orchestra {
     this.limiter.attack.value = 0.004;
     this.limiter.release.value = 0.22;
     this.out = c.createGain();
+    this.out.gain.value = TOP;
     this.meter = c.createAnalyser();
     this.meter.fftSize = 1024;
     this.send.connect(this.room).connect(this.master);
@@ -271,5 +275,5 @@ export class Orchestra {
   /** Makes the applause ahead of time, so that it never interrupts the music. */
   prepareApplause(): void { this.clap ??= applause(this.ctx, 11, 210); }
 
-  setMuted(m: boolean): void { this.out.gain.setTargetAtTime(m ? 0 : 1, this.now, 0.03); }
+  setMuted(m: boolean): void { this.out.gain.setTargetAtTime(m ? 0 : TOP, this.now, 0.03); }
 }

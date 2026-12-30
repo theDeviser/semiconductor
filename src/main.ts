@@ -25,7 +25,7 @@ let pieces: PieceInfo[] = [], piece: PieceInfo, score: Score, ui: Ui;
 let band: Orchestra | null = null, follower: Follower | null = null, auto: AutoConductor | null = null, take = new Take(), encore: Encore | null = null;
 let phase: Phase = 'house', way: Way = touch ? 'pointer' : 'camera', size: SizeId = 2, key = 0, muted = false;
 let frame: Frame | null = null, listening = false, run = 0;
-let scenic = true, armed = false, calmSince = 0, readySince = 0, startedAt = 0, endedAt = 0, bows = 0, bowing = false, nextView = 0, viewNo = 0;
+let scenic = true, armed = false, calmSince = 0, startedAt = 0, endedAt = 0, bows = 0, bowing = false, nextView = 0, viewNo = 0;
 let hints: { when: (t: number) => boolean; text: string }[] = [], lastSay = 0, strange = 0, lastCue = -99;
 
 const clock = () => band?.now ?? 0;
@@ -128,7 +128,7 @@ async function begin(listen: boolean): Promise<void> {
   gestures.latency = !listen && way === 'camera' ? 0.07 : 0;
   hints = coaching();
   phase = 'setup';
-  readySince = clock(); calmSince = 0;
+  calmSince = 0; inFrame = 0; lastSeen = -9; wasNow = clock();
   navigator.wakeLock?.request('screen').catch(() => {});
   if (listen) auto = new AutoConductor(score, follower);
   else if (way === 'pointer') baton.open();
@@ -152,17 +152,22 @@ function toPodium(): void {
 }
 
 /** Camera only: into the frame, arms wide, hands up, silence. */
+let lastSeen = -9, inFrame = 0, wasNow = 0;
 function prepare(now: number): void {
   if (way !== 'camera' || listening || armed) return;
-  if (!camera.present) {
-    readySince = now;
-    ui.ready('Step back until the camera sees you.', 'Head, shoulders and both hands. Good light helps.', touch ? 'Use touch instead' : 'Use the mouse instead');
+  const dt = Math.min(0.2, Math.max(0, now - wasNow)), other = touch ? 'Use touch instead' : 'Use the mouse instead';
+  wasNow = now;
+  if (camera.present) { lastSeen = now; inFrame += dt; }
+  if (now - lastSeen > 1) { // a blink of the tracker is not a person leaving
+    inFrame = 0;
+    ui.ready('Step back until the camera sees you.', 'Head, shoulders and both hands. Good light helps.', other);
   } else if (!calmSince) {
-    ui.ready('Stretch your arms out wide.', 'The figure of light is you.', touch ? 'Use touch instead' : 'Use the mouse instead');
-    if (camera.spread || now - readySince > 14) { calmSince = now; stage.beat(1); stage.you.glow = 2.4; }
+    ui.ready('Stretch your arms out wide.', 'The figure of light is you.', other);
+    // people who go straight to raised hands are ready too
+    if (camera.spread || inFrame > 8 || (inFrame > 2 && gestures.reading.raised)) { calmSince = now; stage.beat(1); stage.you.glow = 2.4; }
   } else {
     ui.ready('Now raise your hands.', 'The players will fall silent.');
-    if (now - calmSince > 0.9 && (gestures.reading.raised || now - calmSince > 9)) toPodium();
+    if (now - calmSince > 0.9 && (gestures.reading.raised || now - calmSince > 7)) toPodium();
   }
 }
 

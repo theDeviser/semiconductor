@@ -1,7 +1,9 @@
 import * as THREE from 'three';
 import type { Inst, SizeId } from '../types';
 import { SEATS } from '../audio/orchestra';
-import { block, capsule, merge, of, rod, STUFF, tube, turned, v3 } from './geometry';
+import { flesh } from './flesh';
+import type { Limb } from './flesh';
+import { block, merge, of, rod, STUFF, tube, turned, v3 } from './geometry';
 import type { P3, Stuff } from './geometry';
 
 /**
@@ -10,7 +12,6 @@ import type { P3, Stuff } from './geometry';
  */
 
 export interface Seat { inst: Inst; desk: number; x: number; y: number; z: number; turn: number }
-interface Limb { a: P3; b: P3; r0: number; r1: number; move?: P3; /** The same limb once the player has stood up. */ up?: [P3, P3] }
 export interface Figure { body: THREE.BufferGeometry; gear: THREE.BufferGeometry; standing: boolean }
 
 export const COLOR: Record<Inst, number> = {
@@ -20,6 +21,7 @@ export const COLOR: Record<Inst, number> = {
   timp: 0xb39cff, cym: 0xe0d6ff, bd: 0x9580f5, tri: 0xf0eaff, harp: 0xffb4dc, hpsi: 0xffcf98,
 };
 
+const NO: P3 = [0, 0, 0];
 const S = STUFF;
 type G = THREE.BufferGeometry;
 
@@ -75,10 +77,18 @@ const bell = (at: P3, dir: P3, r: number, len: number, s = S.brass): G => of(tur
 const ring = (c: P3, r: number, n: number, u: P3, v: P3, a0 = 0, a1 = Math.PI * 2): P3[] =>
   Array.from({ length: n + 1 }, (_, i) => { const a = a0 + ((a1 - a0) * i) / n, x = Math.cos(a) * r, y = Math.sin(a) * r; return [c[0] + u[0] * x + v[0] * y, c[1] + u[1] * x + v[1] * y, c[2] + u[2] * x + v[2] * y]; });
 
-const arm = (side: 1 | -1, elbow: P3, hand: P3, lift = 0, move?: P3): Limb[] => [
-  { a: [0.17 * side, 1.09 + lift, 0], b: elbow, r0: 0.052, r1: 0.04, move: move && [move[0] * 0.4, move[1] * 0.4, move[2] * 0.4] },
-  { a: elbow, b: hand, r0: 0.04, r1: 0.03, move },
-];
+/** Shoulder, elbow, wrist and a closed hand, tapering all the way down. */
+const arm = (side: 1 | -1, elbow: P3, hand: P3, lift = 0, move: P3 = NO): Limb[] => {
+  const S: P3 = [0.158 * side, 1.095 + lift, -0.005], part = (k: number): P3 => [move[0] * k, move[1] * k, move[2] * k];
+  const d: P3 = [hand[0] - elbow[0], hand[1] - elbow[1], hand[2] - elbow[2]], l = Math.hypot(...d) || 1, on = (k: number): P3 => [hand[0] + (d[0] / l) * k, hand[1] + (d[1] / l) * k, hand[2] + (d[2] / l) * k];
+  const belly: P3 = [elbow[0] + d[0] * 0.3, elbow[1] + d[1] * 0.3, elbow[2] + d[2] * 0.3];
+  return [
+    { a: S, b: elbow, r0: 0.05, r1: 0.034, m0: NO, m1: part(0.42) },
+    { a: elbow, b: belly, r0: 0.034, r1: 0.037, m0: part(0.42), m1: part(0.6) },
+    { a: belly, b: on(-0.045), r0: 0.037, r1: 0.0205, m0: part(0.6), m1: part(0.95) },
+    { a: on(-0.02), b: on(0.038), r0: 0.024, r1: 0.029, flat: 1, m0: move, m1: move },
+  ];
+};
 
 function gearOf(inst: Inst): { arms: Limb[]; gear: G[]; standing?: boolean } {
   switch (inst) {
@@ -163,44 +173,52 @@ function gearOf(inst: Inst): { arms: Limb[]; gear: G[]; standing?: boolean } {
   }
 }
 
-const NO: P3 = [0, 0, 0];
-/** How far a player steps forward of the chair to stand. */
-export const RISE = 0.28;
+
+/** Where the head goes: violinists tuck the chin in, wind players bring the mouth to the reed. */
+const HEAD: Partial<Record<Inst, P3>> = { vn1: [0.035, -0.012, 0.03], vn2: [0.035, -0.012, 0.03], svn: [0.035, -0.012, 0.03], va: [0.035, -0.012, 0.03], vc: [-0.03, -0.015, 0.03], db: [-0.04, -0.03, 0.05], fl: [0.012, 0, 0.012], picc: [0.012, 0, 0.012], harp: [-0.055, 0, 0.02], timp: [0, -0.02, 0.04], hpsi: [0, -0.03, 0.05] };
+const cache = new Map<string, Figure>();
 
 /** Body and instrument for one kind of player, ready to be drawn many times over. */
-export function figure(inst: Inst): Figure {
+export function figure(inst: Inst, cell: number): Figure {
+  const known = cache.get(inst + cell);
+  if (known) return { body: known.body.clone(), gear: known.gear.clone(), standing: known.standing };
   const { arms, gear, standing = false } = gearOf(inst), u = standing ? 0.3 : 0, y = (h: number) => h + u;
   const fwd = inst === 'vc' || inst === 'harp' || inst === 'hpsi' ? 0 : RISE;
+  const [hx, hy, hz] = HEAD[inst] ?? [0, 0, 0];
   const limbs: Limb[] = [
-    { a: [0, y(0.6), -0.01], b: [0, y(0.86), 0], r0: 0.125, r1: 0.12 },
-    { a: [0, y(0.86), 0], b: [0, y(1.02), 0], r0: 0.12, r1: 0.142 },
-    { a: [-0.12, y(1.08), 0], b: [0.12, y(1.08), 0], r0: 0.068, r1: 0.068 },
-    { a: [0, y(1.1), 0], b: [0, y(1.2), 0.01], r0: 0.045, r1: 0.04 },
-    { a: [0, y(1.29), 0.015], b: [0, y(1.325), 0.02], r0: 0.092, r1: 0.1 },
+    { a: [-0.045, y(0.63), -0.02], b: [0.045, y(0.63), -0.02], r0: 0.1, r1: 0.1, flat: 0.86 }, // hips
+    { a: [0, y(0.66), -0.015], b: [0, y(0.82), -0.005], r0: 0.112, r1: 0.097, flat: 0.8 }, // waist
+    { a: [0, y(0.84), 0], b: [0, y(0.99), 0.005], r0: 0.103, r1: 0.128, flat: 0.74 }, // ribs
+    { a: [-0.07, y(1.02), 0], b: [0.07, y(1.02), 0], r0: 0.085, r1: 0.085, flat: 0.82 }, // chest
+    { a: [-0.145, y(1.088), -0.008], b: [0, y(1.135), -0.01], r0: 0.05, r1: 0.052 }, // shoulders slope up to the neck
+    { a: [0.145, y(1.088), -0.008], b: [0, y(1.135), -0.01], r0: 0.05, r1: 0.052 },
+    { a: [0, y(1.13), -0.005], b: [hx * 0.7, y(1.225) + hy, 0.005 + hz * 0.6], r0: 0.045, r1: 0.04 }, // neck
+    { a: [hx, y(1.255) + hy, 0.036 + hz], b: [hx, y(1.33) + hy, 0.008 + hz], r0: 0.054, r1: 0.082 }, // jaw to crown
+    { a: [hx, y(1.32) + hy, -0.018 + hz], b: [hx, y(1.345) + hy, -0.006 + hz], r0: 0.078, r1: 0.076 },
     ...arms,
   ];
+  const legs: Limb[] = [];
   for (const s of [1, -1]) {
-    if (standing) limbs.push({ a: [0.075 * s, 0.86, 0], b: [0.1 * s, 0.45, 0.01], r0: 0.085, r1: 0.055 }, { a: [0.1 * s, 0.45, 0.01], b: [0.11 * s, 0.06, 0], r0: 0.055, r1: 0.042 }, { a: [0.11 * s, 0.04, 0], b: [0.13 * s, 0.04, 0.14], r0: 0.04, r1: 0.032 });
-    else { const w = inst === 'vc' ? 0.26 : 0.15; limbs.push({ a: [0.08 * s, 0.55, 0], b: [w * s, 0.52, 0.42], r0: 0.085, r1: 0.062, up: [[0.075 * s, 0.86, fwd], [0.1 * s, 0.45, fwd]] }, { a: [w * s, 0.5, 0.42], b: [w * 1.05 * s, 0.07, 0.4], r0: 0.058, r1: 0.04, up: [[0.1 * s, 0.45, fwd], [0.11 * s, 0.06, fwd]] }, { a: [w * 1.05 * s, 0.04, 0.39], b: [w * 1.15 * s, 0.04, 0.53], r0: 0.04, r1: 0.032, up: [[0.11 * s, 0.04, fwd], [0.13 * s, 0.04, fwd + 0.14]] }); }
-  }
-  const body = merge(limbs.map((l) => {
-    const g = capsule(l.a, l.b, l.r0, l.r1), n = g.attributes.position.count, mv = new Float32Array(n * 3), m = l.move ?? NO;
-    for (let i = 0; i < n; i++) mv.set(m, i * 3);
-    g.setAttribute('aMove', new THREE.BufferAttribute(mv, 3));
-    const up = new Float32Array(n * 3);
-    if (!standing) {
-      const h = l.up && capsule(l.up[0], l.up[1], l.r0, l.r1);
-      for (let i = 0; i < n * 3; i++) up[i] = h ? h.attributes.position.array[i] - g.attributes.position.array[i] : [0, 0.3, fwd][i % 3];
-      h?.dispose();
+    if (standing) legs.push({ a: [0.062 * s, 0.9, -0.015], b: [0.085 * s, 0.5, 0.005], r0: 0.083, r1: 0.05 }, { a: [0.085 * s, 0.5, 0.005], b: [0.092 * s, 0.34, -0.012], r0: 0.05, r1: 0.05 }, { a: [0.092 * s, 0.34, -0.012], b: [0.1 * s, 0.08, 0], r0: 0.05, r1: 0.03 }, { a: [0.1 * s, 0.035, 0.0], b: [0.125 * s, 0.03, 0.15], r0: 0.035, r1: 0.026 });
+    else {
+      const w = inst === 'vc' ? 0.27 : inst === 'harp' ? 0.2 : 0.14;
+      legs.push(
+        { a: [0.07 * s, 0.565, 0.0], b: [w * s, 0.525, 0.4], r0: 0.08, r1: 0.054, up: [[0.062 * s, 0.9, fwd - 0.015], [0.085 * s, 0.5, fwd]] },
+        { a: [w * s, 0.525, 0.4], b: [w * 1.03 * s, 0.34, 0.4], r0: 0.052, r1: 0.05, up: [[0.085 * s, 0.5, fwd], [0.092 * s, 0.34, fwd - 0.01]] },
+        { a: [w * 1.03 * s, 0.34, 0.4], b: [w * 1.05 * s, 0.08, 0.41], r0: 0.049, r1: 0.03, up: [[0.092 * s, 0.34, fwd - 0.01], [0.1 * s, 0.08, fwd]] },
+        { a: [w * 1.05 * s, 0.035, 0.4], b: [w * 1.15 * s, 0.03, 0.55], r0: 0.034, r1: 0.026, up: [[0.1 * s, 0.035, fwd], [0.125 * s, 0.03, fwd + 0.15]] },
+      );
     }
-    g.setAttribute('aStand', new THREE.BufferAttribute(up, 3));
-    g.deleteAttribute('uv');
-    return g;
-  }));
+  }
+  if (!standing) for (const l of limbs) { const up = (p: P3): P3 => [p[0], p[1] + 0.3, p[2] + fwd]; l.up = [up(l.a), up(l.b)]; }
   const all = merge(gear);
   if (fwd === 0) { const a = all.attributes.aMove; for (let i = 0; i < a.count; i++) a.setW(i, 0); }
-  return { body, gear: all, standing };
+  const f = { body: flesh([...limbs, ...legs], cell), gear: all, standing };
+  cache.set(inst + cell, f);
+  return { body: f.body.clone(), gear: f.gear.clone(), standing };
 }
+/** How far a player steps forward of the chair to stand. */
+export const RISE = 0.28;
 
 const RAD = Math.PI / 180;
 

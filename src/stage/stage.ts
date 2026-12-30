@@ -18,12 +18,12 @@ import type { Seat } from './players';
 import { BEAM_F, BEAM_V, BODY_F, BODY_V, DOT_F, DUST_V, FINISH, GRAIN_V, PETAL_F, PETAL_V, SPARK_V } from './shaders';
 
 export type Quality = 'full' | 'balanced' | 'light';
-interface Tier { pixels: number; bloom: boolean; shadows: boolean; haze: boolean; mirror: boolean; grains: number; people: number; dust: number; petals: number; msaa: number }
+interface Tier { pixels: number; bloom: boolean; shadows: boolean; haze: boolean; mirror: boolean; grains: number; people: number; dust: number; petals: number; msaa: number; /** Fineness of the bodies, in metres. */ cell: number }
 /** What each kind of machine is asked to draw. */
 export const TIERS: Record<Quality, Tier> = {
-  full: { pixels: 2, bloom: true, shadows: true, haze: true, mirror: true, grains: 300, people: 620, dust: 900, petals: 420, msaa: 4 },
-  balanced: { pixels: 1.25, bloom: true, shadows: true, haze: false, mirror: true, grains: 160, people: 380, dust: 400, petals: 260, msaa: 0 },
-  light: { pixels: 1.25, bloom: false, shadows: false, haze: false, mirror: true, grains: 90, people: 200, dust: 160, petals: 160, msaa: 0 },
+  full: { pixels: 2, bloom: true, shadows: true, haze: true, mirror: true, grains: 300, people: 620, dust: 900, petals: 420, msaa: 4, cell: 0.024 },
+  balanced: { pixels: 1.25, bloom: true, shadows: true, haze: false, mirror: true, grains: 160, people: 380, dust: 400, petals: 260, msaa: 0, cell: 0.028 },
+  light: { pixels: 1.25, bloom: false, shadows: false, haze: false, mirror: true, grains: 90, people: 200, dust: 160, petals: 160, msaa: 0, cell: 0.036 },
 };
 
 export type View = 'house' | 'setup' | 'podium' | 'curtain' | 'desk' | 'wing' | 'gallery';
@@ -110,7 +110,7 @@ export class Stage {
     this.key.shadow.camera.near = 3; this.key.shadow.camera.far = 40;
     this.scene.add(this.key, this.key.target, new THREE.HemisphereLight(0x55638f, 0x3a1a0c, 0.16), this.band);
 
-    this.you = new ConductorFigure(this.u);
+    this.you = new ConductorFigure(this.quality === 'light' ? 30 : 48);
     this.scene.add(this.you.group);
     this.makeAir();
     this.resize();
@@ -218,7 +218,7 @@ export class Stage {
     const order = new Map(this.players.map((p, i) => [p, i]));
     void index;
     for (const [inst, ps] of this.byInst) {
-      const f = figure(inst), n = ps.length;
+      const f = figure(inst, this.tier.cell), n = ps.length;
       own(f.body); own(f.gear);
       const seat = new Float32Array(n * 2), col = new Float32Array(n * 3);
       const body = own(new THREE.InstancedMesh(f.body, bodyM, n)), gear = own(new THREE.InstancedMesh(f.gear, gearM, n));
@@ -449,7 +449,7 @@ export class Stage {
     this.lamps.forEach((l, i) => {
       const goal = l.n ? (sum[i] / l.n) * Math.min(3, Math.sqrt(l.n)) : 0;
       l.e += (goal - l.e) * (1 - Math.exp(-dt * 9));
-      const k = l.e * 2.1 + (l.n ? 0.1 + u.uIdle.value * (0.35 + 0.25 * Math.sin(t * 0.8 - i)) : 0);
+      const k = l.e * 1.7 + (l.n ? 0.1 + u.uIdle.value * (0.35 + 0.25 * Math.sin(t * 0.8 - i)) : 0);
       u.uLampC.value[i].set(l.c.r * k, l.c.g * k, l.c.b * k);
     });
     const groupE = [this.lamps[0].e + this.lamps[1].e, this.lamps[2].e + this.lamps[3].e, this.lamps[4].e, this.lamps[5].e, this.lamps[6].e, 0];
@@ -481,6 +481,7 @@ export class Stage {
     this.throwRoses(dt);
     this.moveCamera(dt, now);
     this.you.tint(u.uTint.value);
+    this.camera.updateMatrixWorld();
     this.you.update(now.frame, dt, t, this.camera, now.level);
     if (this.finish) { this.finish.uniforms.uTime.value = t; }
     if (this.composer) this.composer.render(dt); else this.renderer.render(this.scene, this.camera);

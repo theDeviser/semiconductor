@@ -77,13 +77,13 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .play .now b { display: block; font: 400 24px/1.1 var(--serif); }
 .play .now span { font-size: 13.5px; color: var(--soft); }
 .play .mark { position: absolute; left: max(28px, env(safe-area-inset-left)); bottom: calc(max(22px, env(safe-area-inset-bottom)) + 58px); font: italic 400 58px/1 var(--serif); text-shadow: 0 0 30px rgba(255, 180, 90, 0.65), 0 1px 10px #000; }
-.play .tools { position: absolute; right: max(22px, env(safe-area-inset-right)); bottom: max(18px, env(safe-area-inset-bottom)); display: flex; gap: 6px; align-items: center; opacity: 0.6; transition: opacity 0.3s; }
+.play .tools { position: absolute; right: max(22px, env(safe-area-inset-right)); top: max(20px, env(safe-area-inset-top)); display: flex; gap: 6px; align-items: center; opacity: 0.6; transition: opacity 0.3s; }
 .play .tools:hover, .play .tools:focus-within { opacity: 1; }
 .tool { min-height: 44px; padding: 0 14px; border-radius: 22px; background: rgba(16, 8, 6, 0.55); border: 1px solid var(--line); font-size: 14px; display: flex; align-items: center; gap: 4px; white-space: nowrap; }
 .tool button { width: 34px; height: 42px; font-size: 19px; color: var(--soft); }
 .tool button:hover { color: var(--brass); }
 .tool span { min-width: 66px; text-align: center; }
-.say { position: absolute; left: 50%; top: 11%; transform: translate(-50%, -8px); font: italic 400 clamp(24px, 3vw, 38px)/1.15 var(--serif); text-align: center; width: min(90vw, 24ch); text-wrap: balance; opacity: 0; transition: opacity 0.6s, transform 0.6s; text-shadow: 0 0 24px #000, 0 2px 14px #000; pointer-events: none; }
+.say { position: absolute; left: 50%; top: 13%; transform: translate(-50%, -8px); font: italic 400 clamp(24px, 3vw, 38px)/1.15 var(--serif); text-align: center; width: min(90vw, 24ch); text-wrap: balance; opacity: 0; transition: opacity 0.6s, transform 0.6s; text-shadow: 0 0 24px #000, 0 2px 14px #000; pointer-events: none; }
 .say.on { opacity: 1; transform: translate(-50%, 0); }
 
 /* after the last note */
@@ -116,7 +116,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   .sizes input { margin-top: 4px; }
   .play .now { bottom: calc(74px + env(safe-area-inset-bottom)); left: 20px; } .play .now b { font-size: 21px; }
   .play .mark { left: 20px; font-size: 48px; bottom: calc(126px + env(safe-area-inset-bottom)); }
-  .play .tools { left: 14px; right: 14px; justify-content: space-between; gap: 4px; opacity: 0.85; } .tool { padding: 0 8px; } .tool span { min-width: 50px; font-size: 13px; } .tool button { width: 32px; } .tool.text { padding: 0 14px; }
+  .play .tools { left: 14px; right: 14px; top: auto; bottom: max(14px, env(safe-area-inset-bottom)); justify-content: space-between; gap: 4px; opacity: 0.85; } .tool { padding: 0 8px; } .tool span { min-width: 50px; font-size: 13px; } .tool button { width: 32px; } .tool.text { padding: 0 14px; }
 }
 @media (max-height: 700px) and (min-width: 861px) { .title h1 { font-size: 70px; } .title p { margin: 8px 0 10px; } .house .panel { gap: 14px; padding: 18px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before { transition-duration: 0.01s !important; } }
