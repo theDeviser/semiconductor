@@ -158,7 +158,7 @@ export class Orchestra {
   }
 
   /** Plays everything due in the next moment. Call often. */
-  tick(f: Follower, ahead = 0.1): void {
+  tick(f: Pick<Follower, 'state' | 'rate' | 'waitingAt' | 'pos' | 'limit'>, ahead = 0.1): void {
     if (!this.score) return;
     const now = this.now;
     this.shape(now);
@@ -202,7 +202,7 @@ export class Orchestra {
 
   /** The conductor's hands on the sound that is already in the air. */
   private shape(now: number): void {
-    const base = -13 + 17 * this.level;
+    const base = -4.5 + 10 * this.level;
     for (const s of this.sections.values()) {
       const away = Math.abs(PLACE[s.inst].pan * 1.25 - this.aim);
       const near = Math.exp(-(away * away) / 0.26);

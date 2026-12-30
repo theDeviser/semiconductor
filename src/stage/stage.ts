@@ -26,7 +26,7 @@ export const TIERS: Record<Quality, Tier> = {
   light: { pixels: 1.25, bloom: false, shadows: false, haze: false, mirror: true, grains: 90, people: 200, dust: 160, petals: 160, msaa: 0 },
 };
 
-export type View = 'house' | 'setup' | 'podium' | 'curtain';
+export type View = 'house' | 'setup' | 'podium' | 'curtain' | 'desk' | 'wing' | 'gallery';
 export interface Now { level: number; aim: number; pull: number; next: number; guide: number; loud: number; frame: Frame | null }
 
 type Lamp = 0 | 1 | 2 | 3 | 4 | 5 | 6;
@@ -95,7 +95,7 @@ export class Stage {
     this.tier = { ...TIERS[this.quality] };
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: !this.tier.bloom, powerPreference: 'high-performance' });
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.05;
+    this.renderer.toneMappingExposure = 1.22;
     this.renderer.shadowMap.enabled = this.tier.shadows;
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.renderer.shadowMap.autoUpdate = false;
@@ -268,7 +268,7 @@ export class Stage {
     this.lift.value = this.hall.lampTop;
     this.key.position.set(this.hall.radius * 0.28, this.hall.high * 1.05, 5.5);
     this.key.target.position.set(0, 0, -this.hall.radius * 0.42);
-    this.keyPower = 9 * this.key.position.distanceTo(this.key.target.position) ** 1.02;
+    this.keyPower = 13 * this.key.position.distanceTo(this.key.target.position) ** 1.02;
     this.key.angle = Math.min(0.95, Math.atan2(this.hall.radius * 1.05, this.key.position.distanceTo(this.key.target.position)) + 0.08);
     this.renderer.shadowMap.needsUpdate = true;
     this.gatherAt = this.t;
@@ -338,10 +338,13 @@ export class Stage {
   private spot(view: View): { pos: THREE.Vector3; look: THREE.Vector3; fov: number } {
     const { radius: R, deep, high } = this.hall, tall = Math.max(0, Math.min(1, (1.25 - this.camera.aspect) / 0.75));
     const L = THREE.MathUtils.lerp, v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
-    if (view === 'house') return { pos: v(0, L(3.1, 3.8, tall), deep * 0.62), look: v(0, L(3.0, 3.6, tall), -R * 0.5), fov: L(50, 66, tall) };
+    if (view === 'house') return { pos: v(0, L(3.1, 3.8, tall), deep * 0.62), look: v(0, L(3.0, -1.4, tall), -R * 0.5), fov: L(50, 62, tall) };
     if (view === 'setup') return { pos: v(0, 2.0, L(3.3, 4.2, tall)), look: v(0, 1.45, -2), fov: L(44, 58, tall) };
     if (view === 'curtain') return { pos: v(0, L(2.5, 3.4, tall), L(10.5, 12, tall)), look: v(0, L(1.55, 1.9, tall), -R * 0.4), fov: L(42, 62, tall) };
-    void high;
+    // for watching yourself afterwards: from among the players, from the violins' side, and from above
+    if (view === 'desk') return { pos: v(-0.9, 1.75, -Math.min(4.4, R * 0.5)), look: v(0.1, 1.55, 1), fov: L(40, 58, tall) };
+    if (view === 'wing') return { pos: v(-R * 0.72, 2.3, 1.7), look: v(R * 0.05, 1.05, -R * 0.24), fov: L(44, 62, tall) };
+    if (view === 'gallery') return { pos: v(R * 0.6, high * 0.52, 7), look: v(-0.5, 0.6, -R * 0.32), fov: L(42, 60, tall) };
     return { pos: v(0, L(2.95, 4.6, tall), L(4.5, 6.4, tall)), look: v(0, L(0.95, 0.7, tall), -R * L(0.5, 0.42, tall)), fov: L(50, 66, tall) };
   }
 
@@ -351,7 +354,7 @@ export class Stage {
   /** Moves to another place along a curve. The walk to the podium passes between the players. */
   go(view: View, secs = 4, scenic = false): void {
     this.view = view;
-    this.houseGoal = view === 'podium' ? 0.55 : view === 'setup' ? 0.6 : 1;
+    this.houseGoal = ['podium', 'wing', 'gallery', 'desk'].includes(view) ? 0.55 : view === 'setup' ? 0.6 : 1;
     if (this.calm || secs <= 0) { this.flight = null; this.snap(); return; }
     const s = this.spot(view), { radius: R, deep, high } = this.hall, a = this.camera.position.clone(), l = this.look.clone();
     const pos = [a], look = [l];
@@ -396,7 +399,7 @@ export class Stage {
     const mine = note.desk === 9 ? ps : ps.filter((p) => (bowed ? p.seat.desk % 2 === note.desk % 2 : p.seat.desk === note.desk % ps.length));
     const c = new THREE.Color(COLOR[n.inst]);
     for (const p of mine.length ? mine : ps) {
-      p.amp = 0.3 + 0.7 * n.loud; p.art = note.art; p.since = 0; p.from = this.t;
+      p.amp = 0.42 + 0.68 * n.loud; p.art = note.art; p.since = 0; p.from = this.t;
       p.until = this.t + (note.art === 'pizz' || note.art === 'stac' ? 0.09 : Math.min(n.seconds, 6));
       if (!note.slur) p.way = -p.way;
       p.pace = Math.min(8, 1.7 / Math.max(0.14, n.seconds));
@@ -426,7 +429,7 @@ export class Stage {
     for (let i = 0; i < this.players.length; i++) {
       const p = this.players[i], o = i * 4, inst = p.seat.inst, d = this.data;
       p.since += dt;
-      const held = t < p.until, goal = held ? p.amp * (0.62 + 0.38 * Math.exp(-p.since * 3)) : 0;
+      const held = t < p.until, goal = held ? p.amp * (0.74 + 0.26 * Math.exp(-p.since * 3)) : 0;
       d[o] += (goal - d[o]) * (1 - Math.exp(-dt * (goal > d[o] ? 38 : held ? 5 : 6.5)));
       if (BOWED.has(inst)) {
         if (p.art === 'pizz') d[o + 1] += (-0.8 - d[o + 1]) * (1 - Math.exp(-dt * 6));
@@ -446,7 +449,7 @@ export class Stage {
     this.lamps.forEach((l, i) => {
       const goal = l.n ? (sum[i] / l.n) * Math.min(3, Math.sqrt(l.n)) : 0;
       l.e += (goal - l.e) * (1 - Math.exp(-dt * 9));
-      const k = l.e * 1.5 + (l.n ? 0.1 : 0);
+      const k = l.e * 2.1 + (l.n ? 0.1 + u.uIdle.value * (0.35 + 0.25 * Math.sin(t * 0.8 - i)) : 0);
       u.uLampC.value[i].set(l.c.r * k, l.c.g * k, l.c.b * k);
     });
     const groupE = [this.lamps[0].e + this.lamps[1].e, this.lamps[2].e + this.lamps[3].e, this.lamps[4].e, this.lamps[5].e, this.lamps[6].e, 0];
@@ -460,12 +463,13 @@ export class Stage {
     this.stand += (this.standing - this.stand) * (1 - Math.exp(-dt * 2.2));
     this.joy += (this.joyGoal - this.joy) * (1 - Math.exp(-dt * 1.3));
     this.houseLight += (this.houseGoal - this.houseLight) * (1 - Math.exp(-dt * 0.9));
+    u.uIdle.value += ((this.view === 'house' ? 1 : 0) - u.uIdle.value) * (1 - Math.exp(-dt * 1.5));
     u.uTime.value = t; u.uStand.value = this.stand; u.uJoy.value = this.joy; u.uHouse.value = this.houseLight; u.uDim.value = this.light;
     u.uLoud.value += (Math.min(1, now.loud) - u.uLoud.value) * (1 - Math.exp(-dt * 5));
     u.uAim.value += (now.aim - u.uAim.value) * (1 - Math.exp(-dt * 6)); u.uPull.value += (now.pull - u.uPull.value) * (1 - Math.exp(-dt * 6));
     u.uNext.value = now.next; u.uGuide.value += (now.guide - u.uGuide.value) * (1 - Math.exp(-dt * 4));
     u.uTint.value.lerp(this.tint, 1 - Math.exp(-dt * 1.2));
-    this.scene.environmentIntensity = (0.12 + 0.2 * this.houseLight) * this.light;
+    this.scene.environmentIntensity = (0.2 + 0.16 * this.houseLight) * this.light;
     this.key.intensity = this.keyPower * (1 + this.joy * 1.6) * this.light;
     this.key.color.set(0xffd2a0).lerp(u.uTint.value, 0.18);
 

@@ -6,19 +6,19 @@ const OUT = '\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n
 export const BODY_V = /* glsl */ `
 uniform sampler2D uSeats; uniform float uTime, uStand, uCount;
 attribute vec3 aMove, aColor, aStand; attribute vec2 aSeat;
-varying vec3 vN, vV, vC, vP; varying vec4 vS;
+varying vec3 vN, vV, vC, vP, vW; varying vec4 vS;
 void main(){
   vS = texture2D(uSeats, vec2((aSeat.x+.5)/uCount,.5));
   vec3 p = position + aMove*vS.g;
   p += uStand*aStand;
   p.x += (sin(uTime*1.1+aSeat.x*2.3)*.012 + vS.g*.018*vS.r)*smoothstep(.5,1.3,position.y);
   vP = position+uStand*aStand*.6;
-  vec4 mv = modelViewMatrix*instanceMatrix*vec4(p,1.);
+  vec4 w = instanceMatrix*vec4(p,1.), mv = modelViewMatrix*w; vW = w.xyz;
   vN = normalMatrix*mat3(instanceMatrix)*normal; vV = -mv.xyz; vC = aColor;
   gl_Position = projectionMatrix*mv;
 }`;
 export const BODY_F = /* glsl */ `
-uniform float uDim, uTime, uJoy; varying vec3 vN, vV, vC, vP; varying vec4 vS;
+uniform float uDim, uTime, uJoy, uIdle; varying vec3 vN, vV, vC, vP, vW; varying vec4 vS;
 float h(vec3 p){ return fract(sin(dot(floor(p*46.),vec3(12.9,78.2,37.7)))*43758.5453); }
 void main(){
   if(h(vP) > vS.a*1.05) discard;
@@ -29,8 +29,9 @@ void main(){
   // threads of light run up through the body while it plays
   float thread = pow(.5+.5*sin(vP.y*34.+sin(vP.x*21.+uTime*1.3)*1.6+sin(vP.z*17.-uTime)*1.4-uTime*5.),7.);
   vec3 deep = mix(vC*vC, vC, .45), hot = mix(vC, vec3(1.,.93,.80), clamp(e*.5-.15,0.,.5));
+  e = max(e, uIdle*(.12+.42*pow(.5+.5*sin(uTime*.8-length(vW.xz)*.55+atan(vW.x,-vW.z)*1.5),3.)));
   e = max(e, uJoy*(.30+.10*sin(uTime*2.+vP.y*3.)));
-  vec3 c = deep*(.008+.07*e*(1.-f)) + hot*rim*(.30+e*2.9+ask*.7) + vC*thread*e*e*.24 + deep*f*f*(.06+.34*e);
+  vec3 c = deep*(.014+.12*e*(1.-f)) + hot*rim*(.62+e*3.4+ask*.8) + vC*thread*e*e*.24 + deep*f*f*(.14+.6*e);
   gl_FragColor = vec4(c*low*quiet*uDim,1.);
   ${OUT}
 }`;
@@ -68,7 +69,7 @@ void main(){
   vec4 mv = modelViewMatrix*vec4(p+aHome,1.);
   gl_Position = projectionMatrix*mv;
   float tw = .7+.3*sin(uTime*3.+aInfo.y*50.);
-  float light = .16+e*1.5+max(0.,s.b)*.25+g*.9;
+  float light = .20+e*1.7+max(0.,s.b)*.25+g*.9;
   vGlow = light*tw*(1.-life*.85)*(1.+min(0.,s.b)*.6)*smoothstep(0.,.12,s.a);
   vGlow *= mix(1., .34*exp(-high*1.3), uMirror);
   vColor = mix(aColor, vec3(1.,.96,.88), clamp(e*.4-.05,0.,.5));

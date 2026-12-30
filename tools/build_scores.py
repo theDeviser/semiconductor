@@ -209,7 +209,7 @@ PIECES = [
          levels=[(1, .7), (10, .55), (11, .7), (17, .55), (18, .7), (22, .55), (23, .7), (39, .5), (41, .75), (47, .85)]),
     dict(id='nachtmusik', src='ekn.midi', composer='Wolfgang Amadeus Mozart', title='Eine kleine Nachtmusik', part='First movement', year=1787,
          bpm=132, pulse=2, inbar=2, spans=[(1, 55), (76, 137)], tonic='G', mode='major', mood='Playful',
-         note='The piece Google chose in 2018. Light hands: it is a serenade, not a march.', credit=MUTOPIA, licence='CC0 1.0', fit=(.36, .82),
+         note='Light hands: it is a serenade, not a march.', credit=MUTOPIA, licence='CC0 1.0', fit=(.36, .82),
          parts={1: 'vn1', 2: 'vn2', 3: 'va', 4: 'vc'}, bass_from='vc'),
     dict(id='figaro', src='figaro.mid', composer='Wolfgang Amadeus Mozart', title='The Marriage of Figaro', part='Overture', year=1786,
          bpm=280, pulse=4, inbar=1, spans=[(139, 294)], tonic='D', mode='major', mood='Mischief',

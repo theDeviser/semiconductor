@@ -29,6 +29,8 @@ export class Camera {
   private lastSeen = 0;
   private skip = 0;
   private cost = 0;
+  private looked = 0;
+  private engine: 'GPU' | 'CPU' = 'GPU';
 
   constructor(private clock: () => number) {
     this.video.playsInline = true;
@@ -46,7 +48,7 @@ export class Camera {
     this.video.srcObject = this.stream;
     await this.video.play().catch(() => {});
     try {
-      this.pose ??= await this.build('GPU').catch(() => this.build('CPU'));
+      this.pose ??= await this.build('GPU').catch(() => { this.engine = 'CPU'; return this.build('CPU'); });
     } catch (e) {
       console.warn('Body tracking could not start', e);
       this.close();
@@ -92,6 +94,12 @@ export class Camera {
     try { seen = this.pose!.detectForVideo(v, this.stamp).landmarks[0]; } catch { return; }
     const ms = performance.now() - t0;
     this.cost += (ms - this.cost) * 0.1;
+    // some graphics drivers are slower than the processor: change over once if so
+    if (this.engine === 'GPU' && ++this.looked > 6 && this.cost > 70) {
+      this.engine = 'CPU';
+      const old = this.pose;
+      void this.build('CPU').then((p) => { this.pose = p; this.cost = 0; old?.close(); }).catch(() => {});
+    }
     this.read(seen, this.clock());
   };
 
