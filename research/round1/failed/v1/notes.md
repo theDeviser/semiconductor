@@ -1,0 +1,1 @@
+- [0 s in] Oh. It's a dark theatre with people sitting and a stage. 'Who's conducting tonight?' So conducting is the person with the stick, isn't it. I think it's a game where I'm that person? I've no idea how you do that, I hope it tells me. Nice that it says my name stays on this device, I'll put just my first name. (pics/002.jpg)

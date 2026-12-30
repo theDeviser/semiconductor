@@ -1,0 +1,20 @@
+<!doctype html><meta charset=utf8><style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style><canvas id=c></canvas>
+<script type=module>
+import { Stage, TIERS } from '@app/stage/stage.ts';
+const q=new URLSearchParams(location.search); const W=+(q.get('w')||1920),H=+(q.get('h')||1080);
+if(q.get('msaa')) TIERS.full.msaa=+q.get('msaa');
+const A='vn1,vn2,va,vc,db,fl,ob,cl,bn,hn,tpt,timp'.split(',');
+const s=new Stage(document.getElementById('c'),'full'); s.locked=true; s.film=[W,H]; s.resize(); s.calm=false; window.s=s;
+s.setKey(0,true);
+window.build=async(p,size)=>{await s.setPlace(p); s.setOrchestra(A,size);};
+window.run=(view,o={})=>{ s.view=view; s.eyes=o.eyes||'behind'; s.go(view,0); const comp=s.composer; 
+ const real=comp.render.bind(comp); comp.render=()=>{}; const n=o.n||90;
+ for(let k=0;k<n;k++){ const t=s.t, y=Math.cos(t*6); const f={t,left:{x:-.9,y:y*.6+.4,seen:true},right:{x:.9,y:y*.8+.4,seen:true},crouch:0,lean:0};
+  if(k%9==0) for(const i of A) if(Math.random()<.7) s.strike({inst:i,note:{t:0,d:1,pitch:50+Math.random()*35,v:.7,art:'sus',slur:false,desk:9},loud:.9,seconds:.5,at:0},0);
+  if(k%15==0) s.beat(.8);
+  if(k==n-1) comp.render=real; const t0=performance.now();
+  s.update(1/30,{level:.8,aim:0,pull:0,next:.4,guide:.3,loud:.8,frame:f},()=>0);
+  if(k==n-1){ const px=new Uint8Array(4); const g=s.renderer.getContext(); g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,px); console.log(view,'frame ms',Math.round(performance.now()-t0)); } }
+};
+window.ready=1;
+</script>

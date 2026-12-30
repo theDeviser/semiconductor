@@ -1,0 +1,1 @@
+- [0 s in] Oh, a concert hall. Who's conducting tonight... so it wants me on the podium, not in the violas. I think I'll wave at a cartoon orchestra and it'll play some warhorse whatever I do. Nice that it says they're warming up, but I can't hear any warming up. I expect my hand will turn out to be a volume knob. (pics/002.jpg)

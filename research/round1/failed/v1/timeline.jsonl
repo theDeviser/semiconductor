@@ -1,0 +1,28 @@
+{"s":0,"k":"cmd","a":["look"]}
+{"s":0,"k":"cmd","a":["note","Oh. It's a dark theatre with people sitting and a stage. 'Who's conducting tonight?' So conducting is the person with the stick, isn't it. I think it's a game where I'm that person? I've no idea how you do that, I hope it tells me. Nice that it says my name stays on this device, I'll put just my first name."]}
+{"s":0,"k":"note","text":"Oh. It's a dark theatre with people sitting and a stage. 'Who's conducting tonight?' So conducting is the person with the stick, isn't it. I think it's a game where I'm that person? I've no idea how you do that, I hope it tells me. Nice that it says my name stays on this device, I'll put just my first name.","pic":"pics/002.jpg"}
+{"s":0,"k":"cmd","a":["click","550","350"]}
+{"s":0.1,"on":["door on"]}
+{"s":0.5,"on":["door on"]}
+{"s":0.9,"on":["door on"]}
+{"s":1.2,"on":["door on"]}
+{"s":0,"k":"cmd","a":["type","Mina"]}
+{"s":0.1,"on":["door on"]}
+{"s":0.5,"on":["door on"]}
+{"s":0,"k":"cmd","a":["type","Mina"]}
+{"s":0.1,"on":["door on"]}
+{"s":0.5,"on":["door on"]}
+{"s":0,"k":"cmd","a":["look"]}
+{"s":0,"k":"cmd","a":["look"]}
+{"s":0,"k":"cmd","a":["wait","2"]}
+{"s":0.1,"on":["door on"]}
+{"s":0.5,"on":["door on"]}
+{"s":0,"k":"cmd","a":["look"]}
+{"s":0,"k":"cmd","a":["click","550","350"]}
+{"s":0.1,"on":["door on"]}
+{"s":0.5,"on":["door on"]}
+{"s":0.9,"on":["door on"]}
+{"s":1.2,"on":["door on"]}
+{"s":0,"k":"cmd","a":["look"]}
+{"s":0,"k":"cmd","a":["note","I pressed on the name box and it's gone quiet. Is it stuck?"]}
+{"s":0,"k":"cmd","a":["look"]}

@@ -1,0 +1,27 @@
+{"s":0,"k":"cmd","a":["look"]}
+{"s":0,"k":"cmd","a":["note","Okay, some orchestra thing, you're the conductor I guess. Looks fancy. I'm betting I wave the mouse and music happens. Not typing my name, just hitting the big button."]}
+{"s":0,"k":"note","text":"Okay, some orchestra thing, you're the conductor I guess. Looks fancy. I'm betting I wave the mouse and music happens. Not typing my name, just hitting the big button.","pic":"pics/002.jpg"}
+{"s":0,"k":"cmd","a":["click","550","425"]}
+{"s":0.1,"on":["house on"]}
+{"s":0.5,"on":["house on"]}
+{"s":0.9,"on":["house on"]}
+{"s":1.1,"on":["house on"]}
+{"s":1.4,"on":["house on"]}
+{"s":0,"k":"cmd","a":["look"]}
+{"s":0,"k":"cmd","a":["look"]}
+{"s":0,"k":"cmd","a":["wait","3"]}
+{"s":0.1,"on":["house on"]}
+{"s":0.5,"on":["house on"]}
+{"s":0.8,"on":["house on"]}
+{"s":0,"k":"cmd","a":["look"]}
+{"s":0,"k":"cmd","a":["key","Enter"]}
+{"s":0.3,"on":["house on"]}
+{"s":0.4,"on":["house on"]}
+{"s":0.8,"on":["house on"]}
+{"s":0,"k":"cmd","a":["look"]}
+{"s":0,"k":"cmd","a":["click","550","516"]}
+{"s":0.1,"on":["house on"]}
+{"s":0.5,"on":["house on"]}
+{"s":0.9,"on":["house on"]}
+{"s":1.2,"on":["house on"]}
+{"s":0,"k":"cmd","a":["look"]}

@@ -20,7 +20,8 @@ This file is the map of the repository. How to work in it, and the rules, are in
 - [Look](docs/brand/README.md): name, type, colours, and the styles that were turned down
 - [CREDITS.md](CREDITS.md): the original makers, and the licence of every sound, score, font and library
 - [README.md](README.md): the front page for visitors
-- [Trailer](media/trailer/README.md): both finished films, their story, and what was checked
+- [Trailer](media/trailer/README.md): both finished films, their story, what was checked, and how to make them again
+- [Research](research/README.md): unfinished. The paper draft, reading notes, and tests with AI visitors
 
 ## The app, in src/
 
@@ -58,5 +59,6 @@ This file is the map of the repository. How to work in it, and the rules, are in
 - [scripts/](scripts/): copies the tracking library in before a build
 - [tools/](tools/README.md): rebuilds sounds, scores, model and font from their sources
 - [docs/](docs/): the pictures in the README, `docs/project/` and `docs/brand/`
-- [media/](media/): the trailers, kept out of the website
+- [media/](media/): the trailers and [the film's source](media/trailer/source/), kept out of the website
+- [research/](research/): `paper/` and one folder for each round of tests
 - [vite.config.ts](vite.config.ts), [netlify.toml](netlify.toml): build and host settings

@@ -1,0 +1,29 @@
+{"s":0,"k":"cmd","a":["look"]}
+{"s":0,"k":"cmd","a":["note","Oh, a concert hall. Who's conducting tonight... so it wants me on the podium, not in the violas. I think I'll wave at a cartoon orchestra and it'll play some warhorse whatever I do. Nice that it says they're warming up, but I can't hear any warming up. I expect my hand will turn out to be a volume knob."]}
+{"s":0,"k":"note","text":"Oh, a concert hall. Who's conducting tonight... so it wants me on the podium, not in the violas. I think I'll wave at a cartoon orchestra and it'll play some warhorse whatever I do. Nice that it says they're warming up, but I can't hear any warming up. I expect my hand will turn out to be a volume knob.","pic":"pics/002.jpg"}
+{"s":0,"k":"cmd","a":["click","550","350"]}
+{"s":0.1,"on":["door on"]}
+{"s":0.5,"on":["door on"]}
+{"s":0.9,"on":["door on"]}
+{"s":1.1,"on":["door on"]}
+{"s":1.4,"on":["door on"]}
+{"s":0,"k":"cmd","a":["type","Ilse"]}
+{"s":0.1,"on":["door on"]}
+{"s":0.5,"on":["door on"]}
+{"s":0,"k":"cmd","a":["click","550","425"]}
+{"s":0.1,"on":["house on"]}
+{"s":0.5,"on":["house on"]}
+{"s":0.8,"on":["house on"]}
+{"s":1.2,"on":["house on"]}
+{"s":0,"k":"cmd","a":["look"]}
+{"s":0,"k":"cmd","a":["look"]}
+{"s":0,"k":"cmd","a":["wait","3"]}
+{"s":0.1,"on":["house on"]}
+{"s":0.5,"on":["house on"]}
+{"s":0.8,"on":["house on"]}
+{"s":0,"k":"cmd","a":["look"]}
+{"s":0,"k":"cmd","a":["key","Escape"]}
+{"s":0.1,"on":["house on"]}
+{"s":0.5,"on":["house on"]}
+{"s":0.9,"on":["house on"]}
+{"s":0,"k":"cmd","a":["look"]}

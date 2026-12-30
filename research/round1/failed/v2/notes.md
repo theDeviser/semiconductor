@@ -1,0 +1,1 @@
+- [0 s in] Okay, some orchestra thing, you're the conductor I guess. Looks fancy. I'm betting I wave the mouse and music happens. Not typing my name, just hitting the big button. (pics/002.jpg)

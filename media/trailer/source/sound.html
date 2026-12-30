@@ -1,0 +1,41 @@
+<!doctype html><meta charset=utf8><script type=module>
+import * as C from './cut.js';
+import { loadScore } from '@app/score.ts';
+import { Orchestra } from '@app/audio/orchestra.ts';
+let seed=7; Math.random=()=>{ seed=(seed*16807)%2147483647; return seed/2147483647; };
+const SR=48000; let LEN=10;
+window.AudioContext=class extends OfflineAudioContext{ constructor(){ super(2,Math.ceil(SR*LEN),SR); } };
+/** Joins pieces of a score end to end. Notes already sounding at a join are picked up there. */
+export function splice(s,cuts){ const parts=s.parts.map(p=>({inst:p.inst,notes:[]})); let at=0; const map=[];
+ for(const [a,b] of cuts){ map.push([a,b,at-a]); s.parts.forEach((p,i)=>{ for(const n of p.notes){ const e=n.t+n.d; if(e<=a+1e-6||n.t>=b-1e-6) continue; const f=Math.max(a,n.t), g=Math.min(b,e); if(n.t<a&&g-f<0.3) continue; parts[i].notes.push({...n,t:f+at-a,d:g-f}); } }); at+=b-a; }
+ parts.forEach(p=>p.notes.sort((x,y)=>x.t-y.t)); return {...s,parts,length:at,holds:[],cues:[],where:(x)=>{ for(const [a,b,o] of map) if(x>=a-1e-6&&x<=b+1e-6) return x+o; }}; }
+/** Stretches of [time, place, time, place]. Between stretches the players hold what they have. */
+function clock(seg){ return t=>{ let c=null; for(const x of seg) if(x[0]<=t+1e-9) c=x; if(!c) return {pos:seg[0][1],before:true}; const r=(c[3]-c[1])/(c[2]-c[0]); return t>=c[2]?{pos:c[3],rate:C.Q,wait:true,limit:c[3]}:{pos:c[1]+r*(t-c[0]),rate:r,wait:false,limit:c[3]}; }; }
+async function render(id,cuts,keysOf,{len,place,size,level,extra}){
+ LEN=len; const band=new Orchestra(), full=await loadScore(id), s=splice(full,cuts), keys=keysOf(s), at=clock(keys), ev=[];
+ band.onNote=n=>ev.push({inst:n.inst,at:+n.at.toFixed(4),pitch:n.note.pitch,d:n.note.d,art:n.note.art,slur:n.note.slur,desk:n.note.desk,whole:n.whole,loud:+n.loud.toFixed(3),seconds:+n.seconds.toFixed(3)});
+ await band.sampler.open(); band.setPlace(place); band.setSize(size); band.setScore(s);
+ if(id==='beethoven5') for(const p of s.parts) for(const n of p.notes) if(n.t>s.where(751.9)&&n.d>=.9) n.d*=n.t>s.where(763.9)?1:.66;
+ const insts=s.parts.map(p=>p.inst); await band.sampler.load(insts,Orchestra.arts(full),()=>{}); await band.sampler.loadMore(insts);
+ if(extra?.load) await extra.load(band);
+ const step=0.01, n=Math.floor(len/step);
+ const tick=t=>{ const c=at(t+0.012); band.level=level(t); if(extra?.tick) extra.tick(band,t); if(c.before) { band.shape(band.now); return; } band.tick({state:'playing',rate:c.rate,waitingAt:c.wait?c.pos:null,pos:c.pos,limit:c.limit},0.03); };
+ for(let k=1;k<n;k++){ const t=k*step; band.ctx.suspend(t).then(()=>{ tick(band.ctx.currentTime); band.ctx.resume(); }); }
+ band.shape(0); if(extra){ const c=band.ctx; band.master.gain.cancelScheduledValues(0); band.master.gain.setValueAtTime(10**(-7/20),0); band.limiter.threshold.value=-8; band.limiter.ratio.value=3; band.limiter.attack.value=.012; band.limiter.release.value=.12; band.send.gain.cancelScheduledValues(0); band.send.gain.setValueAtTime(0.62,0); band.send.gain.setValueAtTime(0.62,C.T.last-.1); band.send.gain.linearRampToValueAtTime(0.42,C.T.last); band.send.gain.setValueAtTime(0.42,C.T.fin-.2); band.send.gain.linearRampToValueAtTime(0.75,C.T.fin); }
+ if(extra?.start) extra.start(band);
+ const buf=await band.ctx.startRendering(); return {buf,ev,s};
+}
+const b64=f=>{ const u=new Uint8Array(f.buffer,f.byteOffset,f.byteLength); let s=''; for(let i=0;i<u.length;i+=32768) s+=String.fromCharCode(...u.subarray(i,i+32768)); return btoa(s); };
+const pack=r=>({l:b64(r.buf.getChannelData(0)),r:b64(r.buf.getChannelData(1)),ev:r.ev});
+const mix=(a,b,k)=>a+(b-a)*Math.max(0,Math.min(1,k)), ramp=(t,rows)=>{ for(let i=0;i<rows.length-1;i++) if(t<rows[i+1][0]) return mix(rows[i][1],rows[i+1][1],(t-rows[i][0])/(rows[i+1][0]-rows[i][0])); return rows[rows.length-1][1]; };
+window.old=async()=>pack(await render('nachtmusik',[[0,16]],()=>[[0.1,0,0.1+16/C.OLD.q,16]],{len:9,place:'wooden',size:0,level:()=>0.55}));
+window.fresh=async()=>{ const T=C.T, h=0.5/C.Q;
+ return pack(await render('beethoven5',C.SLICES,s=>{ const w=s.where; const run=(t,p,q)=>[t,w(p),t+(q-p)/C.Q,w(q)]; return [
+  run(T.g,0.5,3.9), run(T.f-h,4.0,9.9), run(T.run-h,10,18.49), [T.runB,18,T.runB+15.4/C.Q,18+15.4], run(T.last,750.5,761.4), run(T.pen-.02,762-.02*C.Q,763.3), run(T.fin-.02,764-.02*C.Q,765.3) ]; },
+ {len:C.END+0.6,place:'golden',size:3,level:t=>ramp(t,[[0,.8],[T.g,.8],[T.run-.1,.8],[T.run,.5],[T.runB,.52],[T.swell,.66],[T.hit1,.88],[T.hit3,.9],[T.last,.9],[T.c[8],.95],[T.fin,1]]),
+ extra:{ load:async b=>{ for(const f of ['vn','va','vc','db','timp']) for(const a of ['trem']) if(b.sampler.manifest[f].clips[a]&&!b.sampler.zones.get(f)?.has(a)) b.sampler.zones.get(f).set(a,(await b.sampler.fetchZones(f,a)).sort((x,y)=>x.key-y.key)); b.prepareApplause(); },
+  start:b=>{ const c=b.ctx, g=c.createGain(), w=c.createGain(), a=C.LIFT, z=T.g-0.2; g.gain.setValueAtTime(0.0001,a); g.gain.exponentialRampToValueAtTime(0.05,a+0.5); g.gain.exponentialRampToValueAtTime(0.75,z-0.03); g.gain.setTargetAtTime(0,z,0.03); g.connect(b.master); g.connect(w); w.gain.value=0.35; w.connect(b.send);
+   for(const [i,p,l] of [['vn1',67,.62],['vn1',79,.5],['vn2',67,.6],['va',55,.6],['vc',43,.7],['db',31,.7],['timp',43,.6]]) { const pan=c.createStereoPanner(); pan.pan.value={vn1:-.5,vn2:-.25,va:.15,vc:.4,db:.6,timp:0}[i]; pan.connect(g); const v=b.sampler.play(i,{pitch:p,art:'trem',slur:false},l,a,{out:pan,cents:0,late:0,gain:1,shift:0}); v?.stop(z+.05,.1); } },
+  tick:(b,t)=>{ if(!b.clapped&&t>=T.bow-0.28){ b.clapped=1; { b.house.gain.value=2.0; b.applaud(1,8); }; } } } })); };
+window.ready=1;
+</script>

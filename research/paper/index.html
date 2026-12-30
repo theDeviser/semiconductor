@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Raise your hands: the Semiconductor study</title>
+<meta name="description" content="What a browser orchestra can, and can't, teach us about how it feels to conduct.">
+<link rel="stylesheet" href="paper.css">
+</head>
+<body>
+<main>
+<header>
+<h1>Raise your hands</h1>
+<p class="sub">What a browser orchestra can, and can’t, teach us about how it feels to conduct</p>
+<p class="by">[Author name to be chosen] · Working draft, 30 December 2026 · Not peer reviewed</p>
+</header>
+
+<section class="plain" aria-labelledby="plain">
+<h2 id="plain">In plain words</h2>
+<p>Semiconductor is a web page where you raise your arms and an orchestra follows you. We think something happens to people who try it: they start out shy and end up performing. This paper explains that idea, what earlier research says about it, and how to find out whether it’s true.</p>
+<p>So far, only a few AI agents have tried the page in our tests. They can show us where it’s confusing. They can’t tell us how it feels, because an AI’s description of a feeling is only text. The last part of the paper is a plan that anyone can use to ask real people.</p>
+</section>
+
+<section class="abstract" aria-labelledby="abstract">
+<h2 id="abstract">Abstract</h2>
+<p><b>Background.</b> Conducting is a kind of control that few people ever get to try. Exhibits that let the public conduct a recorded orchestra have drawn visitors since the early 2000s, and Google’s Semi-Conductor (2018) brought the idea to the webcam. Semiconductor is an independent revival of that experiment.</p>
+<p><b>Idea.</b> We propose that conducting a responsive orchestra moves a person from self-conscious to expressive, and that this depends on feeling in control. Published studies support parts of this chain. None that we read tests all of it, and some point the other way.</p>
+<p><b>Methods.</b> The participants were a small number of AI agents, not people. Each was given a character, a view of the page and ways to move, with no explanation of the app. We recorded what they did, what the app did, and what they wrote.</p>
+<div class="pending"><p><b>Results and conclusions: to be written.</b> The tests are still running. Nothing will be stated here before the data exist.</p></div>
+<p><b>What this can’t show.</b> Agents can reveal unclear steps and slow responses. They can’t show enjoyment, confidence or shyness in people. We give a protocol for testing those with human visitors, including the results that would prove us wrong.</p>
+</section>
+
+<nav aria-label="Contents"><ol>
+<li><a href="#idea">The idea</a></li><li><a href="#before">What others have found</a></li><li><a href="#app">What we built</a></li><li><a href="#claims">Six ideas that could be wrong</a></li><li><a href="#methods">How the agents were tested</a></li><li><a href="#results">What was observed</a></li><li><a href="#can">What these tests can determine</a></li><li><a href="#people">A protocol for real people</a></li><li><a href="#care">Privacy and care</a></li><li><a href="#who">Who made this, and how</a></li><li><a href="#refs">References</a></li>
+</ol></nav>
+
+<h2 id="idea">1. The idea</h2>
+<p>In the film that introduced Google’s Semi-Conductor, people begin with small, careful movements and watch the screen. Later they reach high, crouch, sweep from side to side and laugh. The film ends with a bow under falling roses.</p>
+<p>That change is what Semiconductor is built around. Our working idea is a chain with four links:</p>
+<ol>
+<li>You move, and the orchestra answers.</li>
+<li>Because it answers <em>you</em>, you feel in control.</li>
+<li>Feeling in control, you stop watching yourself and attend to the music.</li>
+<li>Your movements grow, and you begin to perform.</li>
+</ol>
+<p>A promotional film is weak evidence. Its makers chose the best moments, and an AI system watched it for us as silent stills. We use it as the source of a question, not as an answer.</p>
+<p>Three kinds of statement appear in this paper, and we keep them apart:</p>
+<ul>
+<li><span class="tag">Observed here:</span> something recorded in our own tests with AI agents.</li>
+<li><span class="tag">Published:</span> something other researchers found with people, with a link.</li>
+<li><span class="tag">Guess:</span> something we expect, which still has to be tested with people.</li>
+</ul>
+
+<h2 id="before">2. What others have found</h2>
+<p>Everything in this section is published work by other researchers. Percentages are theirs.</p>
+
+<h3>Letting the public conduct</h3>
+<p>The closest study to ours took place at the House of Music in Vienna, where visitors conducted a recorded orchestra with an electronic baton (<a href="#r-borchers">Borchers et al., 2004</a>). The team observed and interviewed 30 visitors aged 9 to 67. They conducted 2.4 pieces and stayed 5.9 minutes on average. Most noticed that they controlled the tempo, but few noticed that they could bring out a section (Figure 1).</p>
+<figure>
+<svg viewBox="0 0 640 214" role="img" aria-labelledby="f1t f1d"><title id="f1t">What 30 Vienna visitors noticed they could control</title><desc id="f1d">Tempo 93 percent, volume 77 percent, emphasis of instrument sections 37 percent.</desc>
+<line class="rule" x1="170" y1="22" x2="170" y2="176"/><line class="rule" x1="380" y1="22" x2="380" y2="176"/>
+<g font-size="15"><text x="158" y="51" text-anchor="end">Tempo</text><text x="158" y="103" text-anchor="end">Volume</text><text x="158" y="155" text-anchor="end">Sections</text></g>
+<path class="bar" d="M170 34h386.6a4 4 0 0 1 4 4v16a4 4 0 0 1-4 4H170z"><title>Tempo: 93%</title></path><path class="bar" d="M170 86h319.4a4 4 0 0 1 4 4v16a4 4 0 0 1-4 4H170z"><title>Volume: 77%</title></path><path class="bar" d="M170 138h151.4a4 4 0 0 1 4 4v16a4 4 0 0 1-4 4H170z"><title>Sections: 37%</title></path>
+<g font-size="15" font-weight="600"><text x="570" y="51">93%</text><text x="503" y="103">77%</text><text x="335" y="155">37%</text></g>
+<g font-size="13" class="s"><text class="s" x="170" y="198" text-anchor="middle">0</text><text class="s" x="380" y="198" text-anchor="middle">50</text><text class="s" x="590" y="198" text-anchor="middle">100% of visitors</text></g></svg>
+<figcaption><b>Figure 1.</b> What visitors to the Vienna exhibit realised they could control. Published data from 30 people, <a href="#r-borchers">Borchers et al. (2004)</a>. Not our data.</figcaption>
+</figure>
+<p>Two of that team’s design lessons shaped ours. Early visitors were interrupted by a complaining orchestra while they were still learning, so the team made the start and end of each piece safe. Many people also didn’t read the signs, so the team put a single sentence on the waiting screen.</p>
+<p>A children’s version in Boston was watched for one hour (<a href="#r-lee04">Lee et al., 2004</a>). It had 66 users, who stayed 33 seconds on average, and all but one worked out that their movements controlled the orchestra. A touring kiosk later reached thousands of concertgoers, but its report offers only anecdotes about how they felt (<a href="#r-nakra">Marrin Nakra et al., 2009</a>).</p>
+<p>People who have never conducted beat time differently from conductors. In a study of 6 conductors and 17 non-conductors, conductors moved about 150 milliseconds ahead of the music, and the others about 50 (<a href="#r-lee05">Lee et al., 2005</a>). The non-conductors were also less even, and some followed the rhythm of the tune instead of the beat.</p>
+<p>Real ensembles don’t follow at once either. Across six school and advanced ensembles, the gap between gesture and sound varied widely with the group and the music (<a href="#r-meals">Meals, 2020</a>). So an instant response isn’t the obvious goal. In a recent museum installation, though, one professional conductor who found the virtual orchestra slow to change tempo said “they are not listening” (<a href="#r-mermerci">Mermerci et al., 2026</a>).</p>
+<p>Accuracy is also harder than it looks. A student project reported finding 97.8% of beats, yet only 5 of 32 run-throughs of one piece were free of mistakes (<a href="#r-ly">Ly, undated</a>). A system that learned from each person’s own movements helped non-musicians most, in a study of 24 people (<a href="#r-sarasua">Sarasúa et al., 2019</a>).</p>
+
+<h3>Feeling in control</h3>
+<p>Psychologists call the feeling of control over our actions and their effects the <em>sense of agency</em> (<a href="#r-moore">Moore, 2016</a>). In one leading account, it arises when what happens matches what we predicted. It draws on several clues at once, and it can go wrong: people sometimes credit their own action to something else (<a href="#r-limerick">Limerick et al., 2014</a>).</p>
+<p>Help from a computer can weaken it. When software pulled a mouse pointer toward its target, a measure of agency held up with mild help and dropped with medium help (<a href="#r-coyle">Coyle et al., 2012</a>; 24 people). That matters to us, because our orchestra quietly helps. There may be a point where help turns a conductor into a spectator.</p>
+<p>The feeling is also awkward to measure. A later study found only a partial link between agency and how good an experience was, and advised against relying on either kind of measure alone (<a href="#r-bergstrom">Bergström et al., 2022</a>).</p>
+
+<h3>Moving with music</h3>
+<p>Music that makes people want to move also tends to be easier to tap along with, and people describe the state as pleasant (<a href="#r-janata">Janata et al., 2012</a>, abstract read). Music whose instruments enter one after another was enjoyed more and moved to more than music where all start together (<a href="#r-hurley">Hurley et al., 2014</a>). An orchestra that wakes section by section uses the same effect.</p>
+<p>Making the music may matter as well as hearing it. When gym machines were wired so that a workout produced the music, 53 of 61 people rated the same kind of workout as less tiring than when they only listened (<a href="#r-fritz">Fritz et al., 2013</a>). They exercised in groups of three, and enjoyment wasn’t measured directly.</p>
+
+<h3>Being watched</h3>
+<p>This is where our idea is on its weakest ground. We expected studies to show that people move less when others are there. The ones we found don’t say that:</p>
+<ul>
+<li>People moved their hands more when dancing in pairs than alone, with no clear change for the whole body (<a href="#r-carlson">Carlson et al., 2018</a>).</li>
+<li>Experienced dancers were rated better overall with spectators, and never worse (<a href="#r-engler">Engler et al., 2024</a>; 15 dancers).</li>
+<li>Among dance students on stage, worry about how others see them went with less absorption, while attention to their own feelings went with more (<a href="#r-liu">Liu et al., 2023</a>). That was a survey, so it can’t show which causes which.</li>
+</ul>
+<p>None of these studied beginners alone with a webcam. They do warn us that “shy” may not mean “small”.</p>
+<p>Seeing yourself on the screen helps in another way. In a field study of shop windows, a mirror image or silhouette told passers-by that a display responded to them better than an abstract figure did, and people already playing drew others in (<a href="#r-muller">Müller et al., 2012</a>).</p>
+
+<h3>The first minutes</h3>
+<p>Teaching doesn’t always help. Across three games and more than 45,000 players, tutorials raised play time by up to 29% in the most complex game and made no significant difference to play time in the two simpler ones (<a href="#r-andersen">Andersen et al., 2012</a>). Conducting could be either kind: the beat is easy to find, but Vienna suggests the sections aren’t.</p>
+<p>It’s often said that too much choice puts people off. A review of 50 experiments found an average effect close to zero, with large differences between studies (<a href="#r-scheib">Scheibehenne et al., 2010</a>). Familiar music, on the other hand, brought stronger activity in the brain’s emotion and reward areas in a small imaging study (<a href="#r-pereira">Pereira et al., 2011</a>).</p>
+<p>Whose eyes you see through matters in virtual reality. In a study of 28 young men, a first-person view made an avatar’s body feel more like their own, and a third-person view gave a better sense of the space. The feeling of control was much the same (<a href="#r-gorisse">Gorisse et al., 2017</a>).</p>
+
+<h3>AI agents standing in for people</h3>
+<p>Some researchers now send AI agents through websites before, or in place of, human testers. In one evaluation, 16 user researchers found such a system useful, but most disagreed that it could replace people (<a href="#r-lu">Lu et al., 2025</a>). There are good reasons for that caution:</p>
+<ul>
+<li><b>They choose differently.</b> In 12 tests with 3,431 people, an AI’s clicks differed significantly from the human pattern in 53% of tasks. They were less varied, and its comments were too positive. Giving it a character made it more believable, not more accurate (<a href="#r-kuric">Kuric et al., 2026</a>).</li>
+<li><b>They don’t stand in equally well for everyone.</b> Simulated users were a worse match for some groups of speakers, including Indian English speakers (<a href="#r-seshadri">Seshadri et al., 2026</a>).</li>
+<li><b>They lack a life to draw on.</b> Nineteen qualitative researchers found AI interviews thin on real detail, and unclear about whose view they gave (<a href="#r-kapania">Kapania et al., 2024</a>).</li>
+</ul>
+<p>When a chatbot says “I felt nervous”, one careful way to read it is as role-play: it’s producing what such a character would say (<a href="#r-shanahan">Shanahan et al., 2023</a>). We read our agents’ diaries that way.</p>
+<p>Several of the AI papers above are preprints, which means that they may not have been reviewed yet.</p>
+
+<h2 id="app">3. What we built</h2>
+<p>Semiconductor runs in a web browser. A webcam sees the visitor’s arms, and an orchestra of up to 74 glowing musicians plays recorded instruments in time with them. There are thirteen pieces, three halls and three views. A mouse, a finger or a keyboard works too.</p>
+<figure>
+<img src="figures/own-eyes.jpg" width="1000" height="600" alt="A view from the podium: two glowing arms and a baton in front, and an orchestra of light on a round stone stage at night.">
+<figcaption><b>Figure 2.</b> The first-person view. The arms in front are the visitor’s own.</figcaption>
+</figure>
+<figure>
+<svg viewBox="0 0 640 262" role="img" aria-labelledby="f3t f3d"><title id="f3t">The loop between visitor and orchestra</title><desc id="f3d">The visitor moves, the page finds the beat, size and direction, the orchestra predicts the next beat, players sound and light up, and the visitor hears, sees and moves again.</desc>
+<defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L8 4L0 8z" fill="context-stroke"/></marker></defs>
+<g><rect class="box" x="8" y="20" width="176" height="78" rx="12"/><rect class="box" x="232" y="20" width="176" height="78" rx="12"/><rect class="box" x="456" y="20" width="176" height="78" rx="12"/><rect class="box" x="232" y="164" width="400" height="78" rx="12"/><rect class="box" x="8" y="164" width="176" height="78" rx="12"/></g>
+<g font-size="15" font-weight="600"><text x="24" y="50">You move</text><text x="248" y="50">The page reads it</text><text x="472" y="50">Players predict</text><text x="248" y="194">The hall answers</text><text x="24" y="194">You notice</text></g>
+<g font-size="13"><text class="s" x="24" y="74">Up, down, reach, hold</text><text class="s" x="248" y="74">Beat, size, side, rest</text><text class="s" x="472" y="74">Lean toward your beat</text><text class="s" x="248" y="218">Sound, light and gesture from each section</text><text class="s" x="24" y="218">“They’re following me”</text></g>
+<path class="arr" marker-end="url(#a)" d="M186 59h42"/><path class="arr" marker-end="url(#a)" d="M410 59h42"/><path class="arr" marker-end="url(#a)" d="M544 100v60"/><path class="arr" marker-end="url(#a)" d="M230 203h-42"/><path class="arr" marker-end="url(#a)" d="M96 162v-60"/></svg>
+<figcaption><b>Figure 3.</b> The loop. Our idea depends on the step at the lower left: noticing that the orchestra is following.</figcaption>
+</figure>
+<p>These design choices matter for reading the results:</p>
+<ul>
+<li><b>The beat</b> is the lowest point of a downstroke. Players predict the next one from the last few, and lean toward the visitor when the two disagree.</li>
+<li><b>The orchestra helps.</b> In the standard mode it softens extreme speeds and corrects a little under half of each timing error. A stricter mode exists in the code, but visitors can’t choose it yet.</li>
+<li><b>Bigger movements make louder music.</b> So visitors may learn that big works, which is a different thing from feeling braver.</li>
+<li><b>Practice is short and can be skipped.</b> It has seven moves. Each one passes by itself after a while (24 seconds, or 14 for the last), so reaching the end doesn’t prove that every move was made.</li>
+<li><b>The hall is kind.</b> Jokes are about the players, never the visitor, and the applause is always warm. That could lift anyone’s mood, whether or not they felt in control.</li>
+</ul>
+<p>Before any agent used the page, automatic checks conducted every piece as simulated figures: uneven, rushing, one-handed, shy and small, and others. Those checks test the machinery. They say nothing about people.</p>
+
+<h2 id="claims">4. Six ideas that could be wrong</h2>
+<p>All six are guesses about people. An idea is only worth testing if some result would count against it, so each comes with one.</p>
+<div class="wide"><table>
+<thead><tr><th scope="col">Idea</th><th scope="col">What would count against it</th></tr></thead>
+<tbody>
+<tr><td><b>1. Letting go.</b> Movements grow from the start to the end of a visit.</td><td>When the same passage is conducted early and late, movements are no bigger the second time. Or they grow, but self-consciousness doesn’t fall.</td></tr>
+<tr><td><b>2. Control comes first.</b> People who feel in control let go more.</td><td>Growth is the same for people who report little control.</td></tr>
+<tr><td><b>3. A little help is best.</b> Gentle help keeps the feeling of control, and too much loses it.</td><td>The strict mode is rated as giving more control and is just as enjoyable, even for beginners.</td></tr>
+<tr><td><b>4. Practice teaches the hidden parts.</b> People find the beat alone, but not the sections.</td><td>People who skipped practice discover the sections just as often.</td></tr>
+<tr><td><b>5. The view changes the feeling.</b> First person feels more like your own body. Third person invites bigger gestures.</td><td>No difference in either, or the opposite.</td></tr>
+<tr><td><b>6. A famous opening helps.</b> People begin sooner when Beethoven’s Fifth is already chosen.</td><td>People who choose for themselves begin as soon, or go on to more pieces.</td></tr>
+</tbody></table></div>
+<p>We hold the first idea most loosely. The studies in section 2 give no direct support for “shy means small”, and the app itself rewards big movements with loud music.</p>
+
+<h2 id="methods">5. How the agents were tested</h2>
+<h3>Participants</h3>
+<p>The participants were AI agents: separate sessions of Claude, an AI system made by Anthropic. No people took part. All the agents share one underlying model, so ten agents aren’t like ten different visitors. They’re closer to asking one unusual visitor ten times.</p>
+<h3>What each agent was told</h3>
+<p>Each agent got a character and a page that was already open. Nobody told it what the page was. In the first round the characters were:</p>
+<ul>
+<li><b>A newcomer,</b> who has never been to a concert and likes things explained.</li>
+<li><b>Someone impatient,</b> who skips instructions and presses the biggest button.</li>
+<li><b>A viola player,</b> who has sat under many conductors and never been one.</li>
+</ul>
+<p>Agents were asked to be honest instead of polite, to note their thoughts whenever something changed, and to leave when they’d had enough. They saw the questions about their visit only after leaving.</p>
+<h3>How an agent sees, hears and moves</h3>
+<p>A small program stood between the agent and the page. It gave back pictures of the page and a few words about the sound. It could click, type, press keys, and move a mouse or a pair of simulated arms seen by the page’s camera.</p>
+<p>This has consequences that a reader should know:</p>
+<ul>
+<li><b>Agents didn’t hear any music.</b> They read a short description of it.</li>
+<li><b>Time stood still while they thought.</b> Times are the page’s time, so they leave out hesitation, which is one of the things we’d most like to see in people.</li>
+<li><b>The list of commands was a hint.</b> It mentioned that a camera could see the agent’s arms, and that keys could be tapped in time. A real visitor gets no such list.</li>
+<li><b>The computer was slow.</b> It had no graphics card, so agents were told not to judge loading or smoothness.</li>
+</ul>
+<h3>Two kinds of test</h3>
+<p><b>Exploratory rounds.</b> The first-visit round came first, with follow-up rounds planned after it: agents who return, new agents after changes to the page, and agents with other approaches. These look for problems and ideas. They aren’t experiments, and we don’t compare groups in them.</p>
+<p><b>Two small planned experiments.</b> One compares practice with no practice. The other compares starting with Beethoven’s Fifth against a free choice.</p>
+<div class="pending"><p><b>To be added from the test records:</b> app versions, number of runs, what was decided before each experiment and when, how runs were assigned, and what changed between rounds.</p></div>
+<h3>Reading the results</h3>
+<p>We report counts, never percentages, and every run that started, including failed ones. With so few runs, luck can look like a finding. If two groups of three split perfectly, three against none, chance alone would do that 1 time in 10. With four in each group it’s 1 in 35. The runs also come from one model, so even those figures are too generous.</p>
+
+<h2 id="results">6. What was observed</h2>
+<h3>Runs that failed</h3>
+<p>The first attempt at the first round, on 30 December 2026, was stopped. All three agents saw the opening screen and wrote a first note. After that, the program that takes pictures of the page repeatedly gave up after waiting 60 seconds, so none of them got past the first screens. These runs say something about the first glance, and nothing about conducting.</p>
+<p>From the opening screen alone, all three wrote that they would be the conductor:</p>
+<ul>
+<li><b>The newcomer:</b> “I think it’s a game where I’m that person? I’ve no idea how you do that, I hope it tells me.”</li>
+<li><b>The impatient one:</b> “I’m betting I wave the mouse and music happens.”</li>
+<li><b>The viola player:</b> “I expect my hand will turn out to be a volume knob.”</li>
+</ul>
+<h3>The first visit, and the rounds after it</h3>
+<div class="pending"><p><b>To be written when the rounds are complete.</b> Planned: one row per run, with the time to the first followed beat, how each practice move ended, whether the piece was finished, and where the visit stopped. Then what more than one agent noticed, what only one did, and what surprised us.</p></div>
+<h3>Practice against no practice</h3>
+<div class="pending"><p><b>To be written when the experiment is complete.</b></p></div>
+<h3>Beethoven’s Fifth against a free choice</h3>
+<div class="pending"><p><b>To be written when the experiment is complete.</b></p></div>
+<h3>What it might mean</h3>
+<div class="pending"><p><b>To be written last,</b> with other explanations for each finding.</p></div>
+
+<h2 id="can">7. What these tests can determine</h2>
+<div class="wide"><table>
+<caption>What each kind of test can and can’t answer.</caption>
+<thead><tr><th scope="col">Question</th><th scope="col">AI agents</th><th scope="col">People</th></tr></thead>
+<tbody>
+<tr><td>Can the page be used from start to finish?</td><td>Yes, for the paths they took</td><td>Yes</td></tr>
+<tr><td>Which words or steps are unclear?</td><td>Some of them. A person may trip elsewhere</td><td>Yes</td></tr>
+<tr><td>Does the orchestra follow the input it gets?</td><td>Yes, from the page’s own records</td><td>Yes, with real and messy movements</td></tr>
+<tr><td>Does practice help?</td><td>Only whether it changes what an agent does</td><td>Yes, with enough people</td></tr>
+<tr><td>Is it fun?</td><td>No</td><td>Yes</td></tr>
+<tr><td>Do people feel in control?</td><td>No</td><td>Yes, by asking and by measuring</td></tr>
+<tr><td>Do people get less shy?</td><td>No</td><td>Yes, with a comparison</td></tr>
+<tr><td>Does it change anyone’s life outside the page?</td><td>No</td><td>Not with this protocol</td></tr>
+</tbody></table></div>
+<p>An agent that gets lost is a good reason to look at that screen. An agent that doesn’t get lost isn’t proof that a person won’t.</p>
+
+<h2 id="people">8. A protocol for real people</h2>
+<p>We haven’t run this. It’s written so that someone else can, with a laptop, a webcam and a quiet room. Write down your main question, your measures and your number of visitors before the first one arrives.</p>
+<h3>One visit, about 20 minutes</h3>
+<ol>
+<li><b>Welcome.</b> Explain that the orchestra is being tested, not the visitor. Ask for consent, say they can stop at any time, and check that there’s room to move. Sitting down is fine.</li>
+<li><b>Before.</b> Ask how self-conscious they feel right now, from 1 to 7. Ask about musical training and whether they know the piece.</li>
+<li><b>First time.</b> They open the page with no help. Note when the orchestra first follows them, and what they say.</li>
+<li><b>Early passage.</b> They conduct a set passage of about a minute.</li>
+<li><b>Free play.</b> They conduct whatever they like, for as long as they like, up to ten minutes.</li>
+<li><b>Late passage.</b> They conduct the same passage again.</li>
+<li><b>After.</b> Ask first, in their own words: “What did you find that you could control?” Then give the ratings below. Then ask what they’d tell a friend.</li>
+</ol>
+<p>Using the same passage twice matters. Many pieces get louder toward the end, so comparing the start of a piece with its end would measure the composer and not the visitor.</p>
+<h3>What to measure</h3>
+<div class="wide"><table>
+<thead><tr><th scope="col">Idea</th><th scope="col">From the page</th><th scope="col">From the visitor</th></tr></thead>
+<tbody>
+<tr><td>Letting go</td><td>Size of strokes compared with the visitor’s own body, early against late passage</td><td>Self-consciousness from 1 to 7, before and after each passage</td></tr>
+<tr><td>Control</td><td>How closely the music’s beat matches theirs</td><td>“It felt like I was in control of the orchestra”, from 1 to 7. The wording is adapted from Bergström et al. (2022), so try it out first</td></tr>
+<tr><td>Discovery</td><td>Which controls they used on purpose</td><td>Which controls they name without being prompted</td></tr>
+<tr><td>Enjoyment</td><td>Whether they start another piece unasked</td><td>The 12-item User Engagement Scale (<a href="#r-obrien">O’Brien et al., 2018</a>)</td></tr>
+</tbody></table></div>
+<p>The Sense of Agency Scale (<a href="#r-tapal">Tapal et al., 2017</a>) isn’t suitable as an after-visit score. It measures how in control people feel in life generally, not in one moment.</p>
+<p>Because the app makes big movements loud, also note movements that it doesn’t reward, such as smiling, talking to the players or bowing. If only stroke size grows, learning the controls is the simpler explanation.</p>
+<h3>Comparisons, one at a time</h3>
+<div class="wide"><table>
+<thead><tr><th scope="col">Comparison</th><th scope="col">How to assign it</th><th scope="col">Visitors needed</th></tr></thead>
+<tbody>
+<tr><td>Practice or none, looking at whether people discover the sections</td><td>Each visitor gets one, drawn at random</td><td>About 35 in each group, to detect a rise from 37% to 70%</td></tr>
+<tr><td>Practice or none, looking at whether people finish a piece</td><td>Each visitor gets one, drawn at random</td><td>About 82 in each group, to detect a rise from 60% to 80%</td></tr>
+<tr><td>Helping mode or strict mode, looking at felt control</td><td>Every visitor tries both, in random order</td><td>About 34, for a medium-sized difference</td></tr>
+<tr><td>First or third person, looking at stroke size</td><td>Every visitor tries both, in random order</td><td>About 34, for a medium-sized difference</td></tr>
+<tr><td>Alone or with two people watching, looking at stroke size</td><td>Each visitor gets one, drawn at random</td><td>About 64 in each group, for a medium-sized difference</td></tr>
+</tbody></table></div>
+<p>These numbers give an 80% chance of finding a difference of that size, at the usual 5% level. The 37% and 60% starting points come from the Vienna exhibit. If the real difference is smaller, more visitors are needed.</p>
+<p>To find confusing steps, far fewer will do. In one study of 60 users, groups of five found anywhere from 55% to 99% of the problems, and every group of ten found at least 80% (<a href="#r-faulkner">Faulkner, 2003</a>, abstract read).</p>
+<h3>Ways to fool yourself</h3>
+<ul>
+<li><b>People are kind to makers.</b> In a study of 450 men in Bangalore, people were about 2.5 times more likely to prefer a video that they linked to the interviewer (<a href="#r-dell">Dell et al., 2012</a>). Have someone other than the maker run the visits.</li>
+<li><b>New things are exciting.</b> Invite some visitors back a week later.</li>
+<li><b>The applause is always warm.</b> Ask about control before the curtain call as well as after it.</li>
+<li><b>Volunteers are braver than most.</b> Say who agreed to take part, and how many didn’t.</li>
+</ul>
+
+<h2 id="care">9. Privacy and care</h2>
+<p>At the time of these tests, the camera picture was read on the visitor’s own device and thrown away, and the page sent nothing to anyone.</p>
+<div class="pending"><p><b>To be checked before this page goes public.</b> An optional question for visitors is being built, which would collect anonymous counts only after a clear yes. This section must match what the live page does.</p></div>
+<p>Anyone running the protocol should ask adults for written consent, store ratings without names, avoid filming unless visitors agree to it separately, and follow the ethics rules where they are. This is an experience with music. It isn’t a treatment for shyness or anxiety, and nothing here suggests that it is.</p>
+
+<h2 id="who">10. Who made this, and how</h2>
+<p><b>The original.</b> <a href="https://experiments.withgoogle.com/semi-conductor">Semi-Conductor</a> was built in 2018 by Rupert Parry, Melissa Lu, Haylie Craig and Samantha Cordingley at Google Creative Lab, Sydney. Google’s page says it’s no longer active. Semiconductor uses none of its code, artwork or branding. Google didn’t make it, doesn’t endorse it, and had no part in this paper.</p>
+<p><b>Use of AI.</b> Claude, an AI system made by Anthropic, wrote the app, ran the tests, acted as the test visitors, searched for and read the published studies, and drafted this paper, under the direction of the author. The same kind of AI that took the tests also interpreted them. That’s a real weakness, and it’s one more reason to test with people.</p>
+<p><b>Reading.</b> Every source listed below was opened. Where only the abstract was read, the text and the list say so. The search wasn’t systematic, so relevant studies are surely missing.</p>
+<p><b>Status.</b> This is a working paper. No journal or independent expert has reviewed it.</p>
+
+<h2 id="refs">References</h2>
+<ul class="refs">
+<li id="r-andersen">Andersen, E., O’Rourke, E., Liu, Y.-E., Snider, R., Lowdermilk, J., Truong, D., Cooper, S., &amp; Popović, Z. (2012). The impact of tutorials on games of varying complexity. <i>CHI 2012</i>. <a href="https://grail.cs.washington.edu/projects/game-abtesting/chi2012/chi2012.pdf">Paper</a></li>
+<li id="r-bergstrom">Bergström, J., Knibbe, J., Pohl, H., &amp; Hornbæk, K. (2022). Sense of agency and user experience: Is there a link? <i>ACM Transactions on Computer-Human Interaction, 29</i>(4), 28. <a href="https://doi.org/10.1145/3490493">doi:10.1145/3490493</a></li>
+<li id="r-borchers">Borchers, J., Lee, E., Samminger, W., &amp; Mühlhäuser, M. (2004). Personal orchestra: A real-time audio/video system for interactive conducting. <i>Multimedia Systems, 9</i>(5), 458–465. <a href="https://doi.org/10.1007/s00530-003-0119-y">doi:10.1007/s00530-003-0119-y</a>. Read as the <a href="https://hci.rwth-aachen.de/borchers/publications/mmsj2003/borchers-orchestra-acm-mmsj.pdf">authors’ manuscript</a>.</li>
+<li id="r-carlson">Carlson, E., Burger, B., &amp; Toiviainen, P. (2018). Dance like someone is watching: A social relations model study of music-induced movement. <i>Music &amp; Science, 1</i>, 1–16. <a href="https://doi.org/10.1177/2059204318807846">doi:10.1177/2059204318807846</a></li>
+<li id="r-coyle">Coyle, D., Moore, J., Kristensson, P. O., Fletcher, P. C., &amp; Blackwell, A. F. (2012). I did that! Measuring users’ experience of agency in their own actions. <i>CHI 2012</i>. <a href="https://doi.org/10.1145/2207676.2208350">doi:10.1145/2207676.2208350</a></li>
+<li id="r-dell">Dell, N., Vaidyanathan, V., Medhi, I., Cutrell, E., &amp; Thies, W. (2012). “Yours is better!” Participant response bias in HCI. <i>CHI 2012</i>. <a href="https://doi.org/10.1145/2207676.2208589">doi:10.1145/2207676.2208589</a></li>
+<li id="r-engler">Engler, C., Pelzer, F., Kaczmarek, C., &amp; Schaefer, S. (2024). Effects of spectators on the performance of a dance routine. <i>German Journal of Exercise and Sport Research, 54</i>(3), 402–407. <a href="https://doi.org/10.1007/s12662-023-00929-z">doi:10.1007/s12662-023-00929-z</a></li>
+<li id="r-faulkner">Faulkner, L. (2003). Beyond the five-user assumption: Benefits of increased sample sizes in usability testing. <i>Behavior Research Methods, Instruments, &amp; Computers, 35</i>, 379–383. <a href="https://doi.org/10.3758/BF03195514">doi:10.3758/BF03195514</a>. Abstract read.</li>
+<li id="r-fritz">Fritz, T. H., Hardikar, S., Demoucron, M., Niessen, M., Demey, M., Giot, O., Li, Y., Haynes, J.-D., Villringer, A., &amp; Leman, M. (2013). Musical agency reduces perceived exertion during strenuous physical performance. <i>PNAS, 110</i>(44), 17784–17789. <a href="https://doi.org/10.1073/pnas.1217252110">doi:10.1073/pnas.1217252110</a></li>
+<li id="r-gorisse">Gorisse, G., Christmann, O., Amato, E. A., &amp; Richir, S. (2017). First- and third-person perspectives in immersive virtual environments. <i>Frontiers in Robotics and AI, 4</i>, 33. <a href="https://doi.org/10.3389/frobt.2017.00033">doi:10.3389/frobt.2017.00033</a></li>
+<li id="r-hurley">Hurley, B. K., Martens, P. A., &amp; Janata, P. (2014). Spontaneous sensorimotor coupling with multipart music. <i>Journal of Experimental Psychology: Human Perception and Performance, 40</i>(4). <a href="https://doi.org/10.1037/a0037154">doi:10.1037/a0037154</a></li>
+<li id="r-janata">Janata, P., Tomic, S. T., &amp; Haberman, J. M. (2012). Sensorimotor coupling in music and the psychology of the groove. <a href="https://doi.org/10.1037/a0024208">doi:10.1037/a0024208</a>. Abstract read.</li>
+<li id="r-kapania">Kapania, S., Agnew, W., Eslami, M., Heidari, H., &amp; Fox, S. (2024). “Simulacrum of stories”: Examining large language models as qualitative research participants. Preprint. <a href="https://arxiv.org/abs/2409.19430">arXiv:2409.19430</a></li>
+<li id="r-kuric">Kuric, E., Demcak, P., &amp; Krajcovic, M. (2026). What would GPT click: Practical effects of human-AI behavioral misalignment and the cost of synthetic participants in user experience. Preprint, from the Slovak University of Technology and UXtweak Research. <a href="https://arxiv.org/abs/2605.18302">arXiv:2605.18302</a></li>
+<li id="r-lee04">Lee, E., Nakra, T. M., &amp; Borchers, J. (2004). You’re the conductor: A realistic interactive conducting system for children. <i>NIME 2004</i>, 68–73. <a href="https://doi.org/10.5281/zenodo.1176629">doi:10.5281/zenodo.1176629</a></li>
+<li id="r-lee05">Lee, E., Wolf, M., &amp; Borchers, J. (2005). Improving orchestral conducting systems in public spaces. <i>CHI 2005</i>. <a href="https://hci.rwth-aachen.de/publications/lee2005a.pdf">Paper</a></li>
+<li id="r-limerick">Limerick, H., Coyle, D., &amp; Moore, J. W. (2014). The experience of agency in human-computer interactions: A review. <i>Frontiers in Human Neuroscience, 8</i>, 643. <a href="https://doi.org/10.3389/fnhum.2014.00643">doi:10.3389/fnhum.2014.00643</a></li>
+<li id="r-liu">Liu, X., Liao, Y., Tan, J., Duan, J., &amp; Gao, R. (2023). Emotional labor mediates the associations between self-consciousness and flow in dancers. <i>Scientific Reports, 13</i>, 17382. <a href="https://doi.org/10.1038/s41598-023-44730-2">doi:10.1038/s41598-023-44730-2</a></li>
+<li id="r-lu">Lu, Y., Yao, B., Gu, H., Huang, J., Wang, Z., Li, Y., Gesi, J., He, Q., Li, T. J.-J., &amp; Wang, D. (2025). UXAgent: A system for simulating usability testing of web design with LLM agents. Preprint. <a href="https://arxiv.org/abs/2504.09407">arXiv:2504.09407</a></li>
+<li id="r-ly">Ly, E. (undated). Open-source gesture recognition for virtual orchestra conducting using the Kinect. Student paper, Earlham College. <a href="https://portfolios.cs.earlham.edu/wp-content/uploads/2016/12/Paper.pdf">Paper</a></li>
+<li id="r-nakra">Marrin Nakra, T., Ivanov, Y., Smaragdis, P., &amp; Ault, C. (2009). The UBS Virtual Maestro: An interactive conducting system. <i>NIME 2009</i>. <a href="https://www.mit.edu/~paris/pubs/nakra-nime09.pdf">Paper</a></li>
+<li id="r-meals">Meals, C. D. (2020). The question of lag: An exploration of the relationship between conductor gesture and sonic response in instrumental ensembles. <i>Frontiers in Psychology, 11</i>, 573030. <a href="https://doi.org/10.3389/fpsyg.2020.573030">doi:10.3389/fpsyg.2020.573030</a></li>
+<li id="r-mermerci">Mermerci, M., Edström, F., Pascoe, E., &amp; Kjellström, H. (2026). Real-time control of a virtual orchestra by recognition of conducting gestures. Preprint. <a href="https://arxiv.org/abs/2604.27957">arXiv:2604.27957</a></li>
+<li id="r-moore">Moore, J. W. (2016). What is the sense of agency and why does it matter? <i>Frontiers in Psychology, 7</i>, 1272. <a href="https://doi.org/10.3389/fpsyg.2016.01272">doi:10.3389/fpsyg.2016.01272</a></li>
+<li id="r-muller">Müller, J., Walter, R., Bailly, G., Nischt, M., &amp; Alt, F. (2012). Looking glass: A field study on noticing interactivity of a shop window. <i>CHI 2012</i>. <a href="https://www.medien.ifi.lmu.de/pubdb/publications/pub/mueller2012chi/mueller2012chi.pdf">Paper</a></li>
+<li id="r-obrien">O’Brien, H. L., Cairns, P., &amp; Hall, M. (2018). A practical approach to measuring user engagement with the refined user engagement scale (UES) and new UES short form. <i>International Journal of Human-Computer Studies, 112</i>, 28–39. <a href="https://doi.org/10.1016/j.ijhcs.2018.01.004">doi:10.1016/j.ijhcs.2018.01.004</a></li>
+<li id="r-pereira">Pereira, C. S., Teixeira, J., Figueiredo, P., Xavier, J., Castro, S. L., &amp; Brattico, E. (2011). Music and emotions in the brain: Familiarity matters. <i>PLoS ONE, 6</i>(11), e27241. <a href="https://doi.org/10.1371/journal.pone.0027241">doi:10.1371/journal.pone.0027241</a></li>
+<li id="r-sarasua">Sarasúa, Á., Urbano, J., &amp; Gómez, E. (2019). Mapping by observation: Building a user-tailored conducting system from spontaneous movements. <i>Frontiers in Digital Humanities, 6</i>, 3. <a href="https://doi.org/10.3389/fdigh.2019.00003">doi:10.3389/fdigh.2019.00003</a></li>
+<li id="r-scheib">Scheibehenne, B., Greifeneder, R., &amp; Todd, P. M. (2010). Can there ever be too many options? A meta-analytic review of choice overload. <i>Journal of Consumer Research, 37</i>(3), 409–425. <a href="https://doi.org/10.1086/651235">doi:10.1086/651235</a></li>
+<li id="r-seshadri">Seshadri, P., Cahyawijaya, S., Odumakinde, A., Singh, S., &amp; Goldfarb-Tarrant, S. (2026). Lost in simulation: LLM-simulated users are unreliable proxies for human users in agentic evaluations. Preprint. <a href="https://arxiv.org/abs/2601.17087">arXiv:2601.17087</a></li>
+<li id="r-shanahan">Shanahan, M., McDonell, K., &amp; Reynolds, L. (2023). Role-play with large language models. Read as a preprint. <a href="https://arxiv.org/abs/2305.16367">arXiv:2305.16367</a></li>
+<li id="r-tapal">Tapal, A., Oren, E., Dar, R., &amp; Eitam, B. (2017). The sense of agency scale: A measure of consciously perceived control over one’s mind, body, and the immediate environment. <i>Frontiers in Psychology, 8</i>, 1552. <a href="https://doi.org/10.3389/fpsyg.2017.01552">doi:10.3389/fpsyg.2017.01552</a></li>
+</ul>
+</main>
+</body>
+</html>
