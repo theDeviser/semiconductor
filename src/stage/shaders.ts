@@ -1,102 +1,181 @@
-/** Musicians: points along glowing lines, breathing with their own notes. */
-export const PLAYER_V = /* glsl */ `
-precision highp float;
-uniform sampler2D uSeats; uniform float uTime, uPix, uStand, uDim, uCount;
-attribute vec3 aAxis, aColor; attribute vec4 aInfo; // seat, random, weight, along
+/** The parts of the picture that are light rather than matter. */
+
+const OUT = '\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n';
+
+/** Musicians: dark bodies with a bright edge that burns with their own notes. */
+export const BODY_V = /* glsl */ `
+uniform sampler2D uSeats; uniform float uTime, uStand, uCount;
+attribute vec3 aMove, aColor, aStand; attribute vec2 aSeat;
+varying vec3 vN, vV, vC, vP; varying vec4 vS;
+void main(){
+  vS = texture2D(uSeats, vec2((aSeat.x+.5)/uCount,.5));
+  vec3 p = position + aMove*vS.g;
+  p += uStand*aStand;
+  p.x += (sin(uTime*1.1+aSeat.x*2.3)*.012 + vS.g*.018*vS.r)*smoothstep(.5,1.3,position.y);
+  vP = position+uStand*aStand*.6;
+  vec4 mv = modelViewMatrix*instanceMatrix*vec4(p,1.);
+  vN = normalMatrix*mat3(instanceMatrix)*normal; vV = -mv.xyz; vC = aColor;
+  gl_Position = projectionMatrix*mv;
+}`;
+export const BODY_F = /* glsl */ `
+uniform float uDim, uTime, uJoy; varying vec3 vN, vV, vC, vP; varying vec4 vS;
+float h(vec3 p){ return fract(sin(dot(floor(p*46.),vec3(12.9,78.2,37.7)))*43758.5453); }
+void main(){
+  if(h(vP) > vS.a*1.05) discard;
+  float e = vS.r, f = 1.-abs(dot(normalize(vN),normalize(vV)));
+  float rim = pow(f,3.2), ask = max(0.,vS.b), quiet = 1.+min(0.,vS.b)*.62;
+  // the light lives in the chest, arms and head, and fades out toward the floor
+  float low = .10+.90*smoothstep(.35,1.05,vP.y);
+  // threads of light run up through the body while it plays
+  float thread = pow(.5+.5*sin(vP.y*34.+sin(vP.x*21.+uTime*1.3)*1.6+sin(vP.z*17.-uTime)*1.4-uTime*5.),7.);
+  vec3 deep = mix(vC*vC, vC, .45), hot = mix(vC, vec3(1.,.93,.80), clamp(e*.5-.15,0.,.5));
+  e = max(e, uJoy*(.30+.10*sin(uTime*2.+vP.y*3.)));
+  vec3 c = deep*(.008+.07*e*(1.-f)) + hot*rim*(.30+e*2.9+ask*.7) + vC*thread*e*e*.24 + deep*f*f*(.06+.34*e);
+  gl_FragColor = vec4(c*low*quiet*uDim,1.);
+  ${OUT}
+}`;
+
+/** The conductor: the same light, with nothing solid behind it, so the orchestra shows through. */
+export const YOU_V = /* glsl */ `varying vec3 vN, vV; varying float vY; void main(){
+  // keep the ends round however far a bone is stretched
+  float q = length(instanceMatrix[0].xyz)/length(instanceMatrix[1].xyz); vec3 p = position; p.y = p.y<0.?p.y*q:p.y>1.?1.+(p.y-1.)*q:p.y;
+  vY = (instanceMatrix*vec4(p,1.)).y; vec4 mv = modelViewMatrix*instanceMatrix*vec4(p,1.); vN = normalMatrix*mat3(instanceMatrix)*(normal/vec3(dot(instanceMatrix[0].xyz,instanceMatrix[0].xyz),dot(instanceMatrix[1].xyz,instanceMatrix[1].xyz),dot(instanceMatrix[2].xyz,instanceMatrix[2].xyz))); vV = -mv.xyz; gl_Position = projectionMatrix*mv; }`;
+export const YOU_F = /* glsl */ `
+uniform vec3 uColor; uniform float uGlow; varying vec3 vN, vV; varying float vY;
+void main(){ float f = 1.-abs(dot(normalize(vN),normalize(vV))); gl_FragColor = vec4(uColor*(pow(f,2.4)*1.0+.03)*uGlow*(.12+.88*smoothstep(.45,1.25,vY)),1.); ${OUT} }`;
+
+/** Grains of light over each musician. They gather to make a player, and shake loose when the playing is fierce. */
+export const GRAIN_V = /* glsl */ `
+uniform sampler2D uSeats; uniform float uTime, uPix, uStand, uCount, uMirror;
+attribute vec3 aAxis, aColor, aNormal; attribute vec4 aInfo; attribute vec3 aHome; // seat, random, turn, stands; home = seat place
 varying vec3 vColor; varying float vGlow;
 float h(float n){ return fract(sin(n*127.1)*43758.5453); }
 void main(){
-  vec4 s = texture2D(uSeats, vec2((aInfo.x+.5)/uCount, .5)); // energy, bow, favour, here
-  float e = s.r, here = s.a;
-  vec3 p = position + aAxis * s.g;
-  float sway = sin(uTime*1.1 + aInfo.x*2.3)*.012 + s.g*.02*e;
-  p.x += sway * smoothstep(.4, 1.4, p.y);
-  p.y += uStand*.27*smoothstep(.25,.6, fract(position.y*.0+1.)*position.y);
-  p += (vec3(h(aInfo.y*91.), h(aInfo.y*37.), h(aInfo.y*13.))-.5) * .022 * e;
-  // players gather out of loose light
-  float g = 1.-here; g = g*g;
-  p += (vec3(h(aInfo.y*7.)-.5, h(aInfo.y*11.)*1.4, h(aInfo.y*17.)-.5)) * g * 7.;
-  vec4 mv = modelViewMatrix * vec4(p,1.);
-  gl_Position = projectionMatrix * mv;
-  float tw = .82 + .18*sin(uTime*3. + aInfo.y*50.);
-  float light = (.30 + e*1.55 + max(0.,s.b)*.42) * (1.+min(0.,s.b)*.6);
-  vGlow = light * tw * aInfo.z * smoothstep(0.,.25,here) * uDim;
-  vColor = mix(aColor, vec3(1.,.97,.9), clamp(e*.42-.05,0.,.5));
-  gl_PointSize = clamp(uPix * (.0105 + .0085*e) * (.75+.35*aInfo.z) / -mv.z, 1.1, 16.);
+  vec4 s = texture2D(uSeats, vec2((aInfo.x+.5)/uCount,.5));
+  float e = s.r;
+  vec3 p = position + aAxis*s.g;
+  p += uStand*aInfo.w*vec3(0.,.3,.28)*smoothstep(.3,.62,position.y);
+  p.x += (sin(uTime*1.1+aInfo.x*2.3)*.012+s.g*.018*e)*smoothstep(.5,1.3,position.y);
+  float life = fract(aInfo.y*13.7+uTime*(.25+aInfo.y*.35));
+  p += aNormal*(.012+life*(.03+.20*e*e));
+  p.y += life*.16*e;
+  float c = cos(aInfo.z), n = sin(aInfo.z);
+  p = vec3(p.x*c+p.z*n, p.y, -p.x*n+p.z*c);
+  float g = 1.-s.a; g *= g;
+  p += vec3(h(aInfo.y*7.)-.5, h(aInfo.y*11.)*1.2, h(aInfo.y*17.)-.5)*g*8.;
+  float high = p.y;
+  p.y = mix(p.y, -p.y, uMirror);
+  vec4 mv = modelViewMatrix*vec4(p+aHome,1.);
+  gl_Position = projectionMatrix*mv;
+  float tw = .7+.3*sin(uTime*3.+aInfo.y*50.);
+  float light = .16+e*1.5+max(0.,s.b)*.25+g*.9;
+  vGlow = light*tw*(1.-life*.85)*(1.+min(0.,s.b)*.6)*smoothstep(0.,.12,s.a);
+  vGlow *= mix(1., .34*exp(-high*1.3), uMirror);
+  vColor = mix(aColor, vec3(1.,.96,.88), clamp(e*.4-.05,0.,.5));
+  gl_PointSize = clamp(uPix*(.0085+.008*e)*(1.+uMirror*1.6)/-mv.z, 1., 14.);
 }`;
 export const DOT_F = /* glsl */ `
-precision highp float;
-varying vec3 vColor; varying float vGlow;
-void main(){
-  vec2 q = gl_PointCoord*2.-1.; float d = dot(q,q); if(d>1.) discard;
-  float a = exp(-d*2.6);
-  gl_FragColor = vec4(vColor * vGlow * a, 1.);
-}`;
+uniform float uDim; varying vec3 vColor; varying float vGlow;
+void main(){ vec2 q = gl_PointCoord*2.-1.; float d = dot(q,q); if(d>1.||vGlow<.004) discard; gl_FragColor = vec4(vColor*vGlow*exp(-d*2.6)*uDim,1.); ${OUT} }`;
 
-/** Sparks: every note lets one go. High notes climb higher. */
+/** Sparks: every note lets one go, and high notes climb higher. */
 export const SPARK_V = /* glsl */ `
-precision highp float;
-uniform float uTime, uPix;
-attribute vec4 aFrom, aHow; attribute vec3 aColor; // from+birth, height, spin, size, life
+uniform float uTime, uPix; attribute vec4 aFrom, aHow; attribute vec3 aColor;
 varying vec3 vColor; varying float vGlow;
 void main(){
-  float age = (uTime-aFrom.w)/aHow.w;
-  vec3 p = aFrom.xyz; float a = clamp(age,0.,1.);
-  float up = 1.-pow(1.-a,2.2);
-  p.y += up*aHow.x;
-  float sp = aHow.y*6.283 + a*2.4;
-  p.x += sin(sp)*.28*a - p.x*.10*a; p.z += cos(sp)*.28*a;
+  float age = (uTime-aFrom.w)/aHow.w, a = clamp(age,0.,1.); vec3 p = aFrom.xyz;
+  p.y += (1.-pow(1.-a,2.2))*aHow.x;
+  float sp = aHow.y*6.283+a*2.6;
+  p.x += sin(sp)*.34*a-p.x*.12*a; p.z += cos(sp)*.34*a;
   vec4 mv = modelViewMatrix*vec4(p,1.); gl_Position = projectionMatrix*mv;
-  vGlow = (age<0.||age>1.) ? 0. : aHow.z*pow(1.-a,1.4)*smoothstep(0.,.04,a)*1.25;
-  vColor = aColor;
-  gl_PointSize = vGlow<=0. ? 0. : clamp(uPix*(.026*aHow.z)*(1.-.5*a)/-mv.z,1.,22.);
+  vGlow = (age<0.||age>=1.)?0.:aHow.z*pow(1.-a,1.5)*smoothstep(0.,.05,a)*1.3; vColor = aColor;
+  gl_PointSize = vGlow<=0.?0.:clamp(uPix*(.026*aHow.z)*(1.-.5*a)/-mv.z,1.,20.);
 }`;
 
-/** The hall and the audience. */
-export const HALL_V = /* glsl */ `
-precision highp float;
-uniform float uTime, uPix, uLoud, uJoy, uDim; uniform vec3 uTint;
-attribute vec4 aInfo; attribute vec3 aColor; // kind (0 wall, 1 star, 2 person), random, weight, person
+/** Dust that only shows where a beam crosses it. */
+export const DUST_V = /* glsl */ `
+uniform float uTime, uPix, uLoud; uniform vec3 uTint; attribute vec4 aInfo; uniform vec4 uBeam[6]; uniform vec3 uBeamC[6]; uniform float uTop;
 varying vec3 vColor; varying float vGlow;
 void main(){
-  vec3 p = position; float r = aInfo.y; float b = 1.;
-  if(aInfo.x>1.5){
-    float beat = uTime*(7.+3.*fract(aInfo.w*7.31)) + aInfo.w*9.;
-    p.y += abs(sin(beat*.5))*.07*uJoy + uJoy*.18*step(.35,fract(aInfo.w*3.17));
-    b = .55+uJoy*(.8+.5*sin(beat));
-  } else if(aInfo.x>.5) { b = .5+.5*sin(uTime*(.4+r)+r*40.); }
-  else b = .62+uLoud*1.15;
-  vec4 mv = modelViewMatrix*vec4(p,1.); gl_Position = projectionMatrix*mv;
-  vColor = aInfo.x>1.5 ? aColor : mix(aColor, uTint, .75);
-  vGlow = b*aInfo.z*uDim;
-  gl_PointSize = clamp(uPix*.013*(.7+.5*aInfo.z)/-mv.z,1.,9.);
-}`;
-
-/** The platform: quiet rings, a ripple for every beat, and light on whoever is asked for. */
-export const FLOOR_V = /* glsl */ `varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }`;
-export const FLOOR_F = /* glsl */ `
-precision highp float;
-uniform float uTime, uAim, uPull, uNext, uLoud, uDim, uGuide; uniform vec4 uBeats, uForce; uniform vec3 uTint;
-varying vec3 vP;
-float line(float d, float w){ return exp(-d*d/(w*w)); }
-void main(){
-  float r = length(vP.xz), a = atan(vP.x, -vP.z);
+  vec3 p = position; float t = uTime*.05;
+  p += vec3(sin(t*3.+aInfo.y*40.), sin(t*2.+aInfo.x*31.)*.6, cos(t*2.6+aInfo.z*23.))*.5;
   vec3 c = vec3(0.);
-  float edge = smoothstep(15.,6.,r);
-  for(int i=0;i<9;i++) c += uTint*.05*line(r-(1.2+float(i)*1.15), .018)*edge;
-  c += uTint*(.035+.10*uLoud)*exp(-r*r/60.);
-  for(int i=0;i<4;i++){
-    float age = uTime-uBeats[i]; if(age<0.||age>1.9) continue;
-    float R = .5+age*8.5;
-    c += (uTint*.6+vec3(.55,.42,.25))*uForce[i]*line(r-R,.10+age*.35)*pow(1.-age/1.9,2.)*.62;
-  }
-  float d = a-uAim*.92; 
-  c += vec3(1.,.78,.46)*uPull*exp(-d*d/.09)*smoothstep(1.,3.,r)*smoothstep(13.,5.,r)*.17;
-  // the ring that closes on the next beat
-  float R2 = .55+uNext*.95;
-  c += vec3(1.,.86,.6)*uGuide*line(r-R2,.022)*(1.-uNext*.75)*.9;
-  c += vec3(1.,.86,.6)*uGuide*line(r-.55,.016)*.35;
-  gl_FragColor = vec4(c*uDim,1.);
+  for(int i=0;i<6;i++){ vec3 a = vec3(uBeam[i].x*.35, uTop, uBeam[i].z*.35+1.); float k = clamp((uTop-p.y)/uTop,0.,1.); vec2 m = mix(a.xz,uBeam[i].xz,k); float d = length(p.xz-m)/(.25+k*uBeam[i].w); c += uBeamC[i]*exp(-d*d*1.6); }
+  vec4 mv = modelViewMatrix*vec4(p,1.); gl_Position = projectionMatrix*mv;
+  vColor = c+uTint*.05; vGlow = (.5+.5*sin(uTime*.7+aInfo.x*60.))*.9;
+  gl_PointSize = clamp(uPix*.007*(.5+aInfo.w)/-mv.z,1.,6.);
 }`;
-export const TRAIL_V = /* glsl */ `attribute float aAge; varying float vA; void main(){ vA=aAge; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`;
-export const TRAIL_F = /* glsl */ `precision highp float; uniform vec3 uColor; varying float vA; void main(){ gl_FragColor=vec4(uColor*pow(1.-vA,2.2)*.95,1.); }`;
+
+/** Beams through haze: a cone drawn once, bright where you look along it, with drifting smoke. */
+export const BEAM_V = /* glsl */ `
+attribute vec4 aBeam; attribute float aWhich; uniform float uTop; uniform vec3 uBeamC[6];
+varying float vK; varying vec3 vN, vV, vC, vW; 
+void main(){
+  float k = position.y; // 0 at the lamp, 1 on the floor
+  vec3 a = vec3(aBeam.x*.35, uTop, aBeam.z*.35+1.), b = vec3(aBeam.x, aBeam.y, aBeam.z);
+  float r = mix(.12, aBeam.w, k);
+  vec3 p = mix(a,b,k) + vec3(position.x,0.,position.z)*r;
+  vK = k; vW = p; vC = uBeamC[int(aWhich+.5)];
+  vec4 mv = viewMatrix*vec4(p,1.); vN = mat3(viewMatrix)*vec3(position.x,0.,position.z); vV = -mv.xyz;
+  gl_Position = projectionMatrix*mv;
+}`;
+export const BEAM_F = /* glsl */ `
+uniform float uTime, uDim; varying float vK; varying vec3 vN, vV, vC, vW;
+#ifdef HAZE
+float h(vec3 p){ p=fract(p*.3183+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
+float ns(vec3 x){ vec3 i=floor(x), f=fract(x); f=f*f*(3.-2.*f); return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z); }
+#endif
+void main(){
+  float edge = pow(abs(dot(normalize(vN),normalize(vV))),2.6);
+  float smoke = 1.;
+  #ifdef HAZE
+  vec3 q = vW*vec3(.7,.5,.7)+vec3(uTime*.10,-uTime*.05,uTime*.04); smoke = .45+1.1*ns(q)*(.6+.8*ns(q*2.7+4.));
+  #endif
+  float fade = smoothstep(0.,.05,vK)*pow(1.-vK,.9)*(1.+2.2*exp(-vK*7.));
+  gl_FragColor = vec4(vC*edge*fade*smoke*.24*uDim,1.); ${OUT}
+}`;
+
+/** The people listening. */
+export const CROWD_V = /* glsl */ `
+uniform float uTime, uJoy; attribute vec2 aSeat; attribute vec3 aColor;
+varying vec3 vN, vV, vC; varying float vR;
+void main(){
+  vec3 p = position; float r = aSeat.y;
+  float beat = uTime*(8.+3.*fract(r*7.31))+r*40., up = uJoy*step(.25,fract(r*3.17));
+  p.y += up*(.34+abs(sin(beat*.5))*.05);
+  if(position.z<-.12){ p.x += sign(position.x)*-.035*uJoy*(1.+sin(beat*1.4)); p.y += uJoy*.25; }
+  p.x += sin(uTime*.5+r*20.)*.015;
+  vec4 mv = modelViewMatrix*instanceMatrix*vec4(p,1.); vN = normalMatrix*mat3(instanceMatrix)*normal; vV=-mv.xyz; vC=aColor; vR=r;
+  gl_Position = projectionMatrix*mv;
+}`;
+export const CROWD_F = /* glsl */ `
+uniform float uDim, uJoy, uLoud, uHouse; uniform vec3 uTint; varying vec3 vN, vV, vC; varying float vR;
+void main(){ vec3 n = normalize(vN); float f = 1.-abs(dot(n,normalize(vV)));
+  vec3 c = vC*vC*(.008+.020*uJoy*uHouse)+mix(vC,uTint,.6)*pow(f,3.4)*(.07+.26*uLoud+.55*uJoy)+uTint*.006*(1.-f);
+  gl_FragColor = vec4(c*uDim,1.); ${OUT} }`;
+
+/** Petals turning over as they fall. */
+export const PETAL_V = /* glsl */ `
+uniform float uTime, uFall; attribute vec4 aSeat; attribute vec3 aColor; varying vec3 vC; varying float vL;
+mat3 rot(float a, float b){ float c=cos(a),s=sin(a),d=cos(b),t=sin(b); return mat3(c,s*t,s*d, 0.,d,-t, -s,c*t,c*d); }
+void main(){
+  float t = uTime-uFall-aSeat.w*5.; float show = step(0.,t);
+  float y = 8.5+aSeat.y*3.-t*(.85+aSeat.z*.5); float land = step(y,.02); y = max(y,.02+aSeat.z*.01);
+  float s = (1.-land)*t+land*aSeat.x*9.;
+  vec3 p = position*.075; p.y += dot(position.xz,position.xz)*.03; p = rot(s*2.2+aSeat.x*6.,mix(sin(s*1.7+aSeat.y*9.)*1.2,0.,land))*p;
+  float w = min(t,9.); p += vec3((aSeat.x-.5)*13.+sin(w*1.1+aSeat.z*20.)*.5, y, (aSeat.z-.5)*8.-1.+cos(w*.9+aSeat.x*20.)*.5);
+  vC = aColor; vL = .5+.5*abs(sin(s*2.2+aSeat.x*6.));
+  gl_Position = projectionMatrix*viewMatrix*vec4(p,1.)*show;
+}`;
+export const PETAL_F = /* glsl */ `uniform float uDim; varying vec3 vC; varying float vL; void main(){ gl_FragColor = vec4(vC*(.25+.75*vL)*uDim,1.); ${OUT} }`;
+
+export const TRAIL_V = /* glsl */ `attribute float aAge, aSide; varying float vA, vS; void main(){ vA=aAge; vS=aSide; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`;
+export const TRAIL_F = /* glsl */ `uniform vec3 uColor; uniform float uGlow; varying float vA, vS; void main(){ float e = 1.-vS*vS; gl_FragColor=vec4(uColor*pow(max(0.,1.-vA),2.2)*(e*.55+pow(e,6.)*1.1)*uGlow,1.); ${OUT} }`;
+
+/** Last touch on the picture: a soft vignette and a breath of film grain. */
+export const FINISH = {
+  uniforms: { tDiffuse: { value: null }, uTime: { value: 0 }, uFade: { value: 1 } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+  fragmentShader: /* glsl */ `uniform sampler2D tDiffuse; uniform float uTime, uFade; varying vec2 vUv;
+void main(){ vec3 c = texture2D(tDiffuse,vUv).rgb; vec2 q = vUv-.5; float v = 1.-dot(q,q)*.95; float g = fract(sin(dot(vUv*vec2(1291.,733.)+fract(uTime)*13.,vec2(12.9898,78.233)))*43758.5453)-.5; gl_FragColor = vec4((c*v+g*.018)*uFade,1.); }`,
+};
