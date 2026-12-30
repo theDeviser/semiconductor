@@ -19,7 +19,7 @@ The music itself is in the public domain. These are the editions our cuts and ar
 | Beethoven: Symphony No. 5, Ode to Joy, Symphony No. 7. Bach: Brandenburg Concerto No. 3 | OpenScore Orchestra, Mark Gotham and contributors, https://github.com/MarkGotham/Hauptstimme | CC0 1.0 |
 | Mozart: Eine kleine Nachtmusik. Handel: Hallelujah | Mutopia Project, https://github.com/MutopiaProject/MutopiaProject | CC0 1.0 |
 | Vivaldi: Spring | Mutopia Project, Mutopia-2010/02/08-301, typeset by "Anonymous", https://www.mutopiaproject.org | **CC BY-SA 4.0**. Our cut, `public/scores/spring.json`, is cut and arranged by us and shared under the same licence, https://creativecommons.org/licenses/by-sa/4.0/ |
-| Mozart: Figaro overture (MuseScore 6288887). Rossini: William Tell (2522981). Tchaikovsky: Swan Lake (5969235, rescored here from a wind band version). Bizet: Carmen (1251626). Dvořák: New World Symphony (1509896). Grieg: Mountain King (5606916, orchestrated here from a reduction) | PDMX, a dataset of public domain scores | CC0 1.0 or Public Domain Mark |
+| Mozart: Figaro overture (MuseScore 6288887). Rossini: William Tell (2522981). Tchaikovsky: Swan Lake (5969235, rescored here from a wind band version). Bizet: Carmen (1251626). Dvořák: New World Symphony (1509896). Grieg: Mountain King (5606916, orchestrated here from a reduction). Forty-odd wrong notes in Carmen, William Tell and New World are corrected here; the list is `FIXES` in `tools/build_scores.py` | PDMX, a dataset of public domain scores | CC0 1.0 or Public Domain Mark |
 
 The practice music was written for this project.
 

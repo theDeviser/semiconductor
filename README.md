@@ -3,7 +3,7 @@
 # Tutti
 
 **Raise your hands, and a full orchestra follows them.** Tutti runs in the browser. Your webcam sees
-your arms, and up to 72 musicians made of light play real recorded instruments at your speed, as
+your arms, and up to 74 musicians made of light play real recorded instruments at your speed, as
 loudly or as softly as you ask. At the end they stand, the audience throws roses, and you take a bow.
 
 ![The orchestra playing under the conductor's hands](docs/moving.webp)

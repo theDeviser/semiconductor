@@ -250,6 +250,43 @@ GROUP = dict(vn1='high strings', vn2='high strings', svn='high strings', va='low
              timp='percussion', cym='percussion', bd='percussion', tri='percussion', harp='harp', hpsi='low strings')
 
 
+# Slips in the uploaded scores, found by setting the parts against each other: a player a step or a
+# semitone away from everyone else's chord, or from their own line when the bar comes back.
+# (bar, beat from 0, instrument, note written, note played)
+FIXES = dict(
+    carmen=[(94, .25, 'ob', 'C#5', 'C5'), (94, .25, 'cl', 'C#5', 'C5'), (107, 1, 'db', 'C#3', 'C3'),
+            (116, 1, 'va', 'C#4', 'D4'), (116, 1, 'bn', 'C#3', 'D3'), (116, 1, 'bn', 'C#4', 'D4')]
+           + [(b, t, 'bn', 'G#2', 'G2') for b in (131, 132) for t in (.5, 1.5)],
+    williamtell=[(37, 1.5, 'ob', 'B4', 'D#5')]
+                + [(b, 1.5, i, 'C#' + o, 'D#' + o) for b in (45, 145) for i, o in (('fl', '6'), ('vn2', '5'))]
+                + [(49, 0, 'fl', 'B5', 'E6'), (49, .5, 'fl', 'E6', 'C#6'), (58, 0, 'cl', 'E4', 'D#4'), (58, 0, 'cl', 'G#4', 'F#4'),
+                   (102, 0, 'va', 'D#3', 'E3'), (102, 0, 'va', 'A3', 'G#3'), (104, 0, 'va', 'F#3', 'E3'), (104, 0, 'va', 'A3', 'G#3'),
+                   (133, 1, 'bn', 'A2', 'B2'), (133, 1, 'bn', 'A3', 'B3'), (149, 1, 'cl', 'E5', 'D#5'), (149, 1, 'cl', 'G#5', 'F#5'),
+                   (236, 0, 'tbn', 'D#3', 'E3'), (236, 0, 'tbn', 'D#4', 'E4')],
+    newworld=[(16, 2, 'tbn', 'G2', 'F#2'), (21, 0, 'tbn', 'C3', 'E3'), (22, 0, 'tbn', 'C3', 'E3'), (40, 2, 'fl', 'D6', 'C6'), (40, 2, 'ob', 'D5', 'C5'),
+              (41, 0, 'bn', 'G3', 'A3'), (44, 0, 'fl', 'F#6', 'E6'), (44, 2, 'vn2', 'D5', 'E5'), (45, 0, 'vn2', 'D5', 'E5'), (45, 3, 'cl', 'G4', 'F#4'),
+              (47, 0, 'vn1', 'D5', 'E5'), (47, 2, 'vn2', 'D5', 'E5'), (48, 1, 'fl', 'G5', 'A5'), (61, 3, 'hn', 'F4', 'F#4'), (92, 0, 'vc', 'B2', 'A2')],
+)
+
+
+def pitch(name):
+    return 12 * (int(name[-1]) + 1) + 'C C# D D# E F F# G G# A A# B'.split().index(name[:-1])
+
+
+def mend(parts, bars, fixes):
+    for bar, beat, inst, wrong, right in fixes:
+        at = round((bars[bar - 1][0] + beat) * 1000)
+        rows = next(p['notes'] for p in parts if p['inst'] == inst)
+        hit = [r for r in rows if abs(r[0] - at) < 5 and r[2] == pitch(wrong)]
+        if not hit:
+            raise SystemExit(f'nothing to mend: bar {bar} beat {beat} {inst} {wrong}')
+        for r in hit:
+            r[2] = pitch(right)
+            for x in [x for x in rows if x is not r and x[0] == r[0] and x[2] == r[2]]:
+                rows.remove(x)
+        rows.sort()
+
+
 def build(spec, src):
     path = os.path.join(src, spec['src'])
     S = read_musicxml(path) if path.endswith('.xml') else read_midi(path)
@@ -301,6 +338,7 @@ def build(spec, src):
         parts.append(dict(inst=inst, notes=rows))
     parts = [p for p in parts if p['notes']]
     parts.sort(key=lambda p: list(GROUP).index(p['inst']))
+    mend(parts, bars, FIXES.get(spec['id'], ()))
     pulse = spec['pulse']
     # entries worth cueing: a group that comes back after a real silence
     cues = []
