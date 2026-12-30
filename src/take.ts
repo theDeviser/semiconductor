@@ -43,7 +43,12 @@ export class Take {
 export class Encore {
   pos = 0; rate = 1; limit = 0; state: Follower['state'] = 'waiting'; waitingAt: number | null = null; now!: Moment;
   private i = 0; private b = 0; private from: number;
-  constructor(private take: Take, private t0: number) { this.from = Math.max(take.moments[0].t, (take.beats[0]?.t ?? take.moments[0].t) - 1.6); this.now = take.moments[0]; }
+  /** @param from where to begin; just before the first beat if left out. */
+  constructor(private take: Take, private t0: number, from?: number) {
+    this.from = from ?? Math.max(take.moments[0].t, (take.beats[0]?.t ?? take.moments[0].t) - 1.6);
+    while (this.i < take.moments.length - 1 && take.moments[this.i + 1].t <= this.from) this.i++;
+    this.now = take.moments[this.i]; this.pos = this.now.pos;
+  }
   /** @returns the beats that fell since the last call, or null when it is over. */
   step(clock: number): number[] | null {
     const t = this.from + clock - this.t0, m = this.take.moments;

@@ -10,13 +10,15 @@ import { Keys, PointerBaton } from './conduct/pointer';
 import { Stage } from './stage/stage';
 import type { Quality } from './stage/stage';
 import { Encore, Take } from './take';
+import { BOW, canFilm, FRAME, highlight, MUSIC, Reel } from './clip';
+import type { Shape } from './clip';
 import { loadPlace, PLACES } from './places';
 import type { PlaceId } from './places';
 import { Practice } from './practice';
-import { keyName, toneOf, Ui } from './ui/ui';
+import { keyName, NAME, toneOf, Ui } from './ui/ui';
 import type { Way } from './ui/ui';
 
-type Phase = 'house' | 'loading' | 'setup' | 'practice' | 'playing' | 'curtain' | 'encore';
+type Phase = 'house' | 'loading' | 'setup' | 'practice' | 'playing' | 'curtain' | 'encore' | 'clip';
 
 const ask = new URLSearchParams(location.search);
 const touch = matchMedia('(pointer: coarse)').matches;
@@ -142,7 +144,7 @@ async function begin(listen: boolean): Promise<void> {
   band ??= new Orchestra();
   const resumed = band.ctx.resume();
   if (first) band.onNote = (n) => { stage.strike(n, n.at - band!.now); if (phase === 'playing') take.notes++; };
-  if (ask.has('debug')) (window as any).tutti = { band, stage, get follower() { return follower; }, get phase() { return phase; }, gestures, camera, get take() { return take; }, get practice() { return practice; } };
+  if (ask.has('debug')) (window as any).tutti = { band, stage, get follower() { return follower; }, get phase() { return phase; }, gestures, camera, get take() { return take; }, clip: makeClip, FRAME, get practice() { return practice; } };
   stage.reset();
   practice = null; stage.lesson = null; ui.practice(null);
   ui.show('ready'); ui.ready(name && !listen ? `Welcome, ${name}.` : 'The players are taking their seats.', name && !listen ? 'The players are taking their seats.' : piece.title); ui.load(0);
@@ -348,7 +350,7 @@ function applause(now: number): void {
   if (curtainStep === 1 && t > 2.6) { curtainStep = 2; }
   if (curtainStep === 2 && t > 5) {
     curtainStep = 3;
-    ui.bravo('Bravo.', name && !listening ? name : '', listening ? 'Now it’s your turn. They’re still in their seats.' : s.line, listening ? [] : s.facts, !listening && take.moments.length > 300);
+    ui.bravo('Bravo.', name && !listening ? name : '', listening ? 'Now it’s your turn. They’re still in their seats.' : s.line, listening ? [] : s.facts, !listening && take.moments.length > 300, !listening && take.moments.length > 600 && canFilm());
     ui.show('after');
     if (!listening) ui.say('', 0.01);
   }
@@ -380,6 +382,49 @@ function watchBack(): void {
 }
 const VIEWS = ['desk', 'wing', 'podium', 'gallery'] as const;
 
+// --- the clip ---------------------------------------------------------------
+
+let reel: Reel | null = null, clipAt = 0, clipStep = 0, clipShape: Shape = touch ? 'tall' : 'wide';
+function makeClip(shape: Shape = clipShape): void {
+  if (!band || take.moments.length < 600) return;
+  endClip();
+  run++; clipShape = shape;
+  baton.close(); band.silence(0.3); band.setScore(score);
+  stage.reset(); stage.replaying = true; stage.film = FRAME[shape]; stage.resize();
+  encore = new Encore(take, band.now + 0.6, highlight(take));
+  band.seek(encore.pos);
+  clipAt = band.now + 0.6; clipStep = 0;
+  reel = new Reel(stage.canvas, band.out, shape, { app: NAME, piece: piece.title, by: piece.composer, name });
+  ui.filming(reel.canvas, shape);
+  phase = 'clip';
+  stage.cut('podium');
+}
+/** What the camera and the figures do at each second of the clip. */
+const SHOTS: [number, () => void][] = [
+  [0, () => reel!.start()],
+  [4.6, () => stage.cut('desk')],
+  [8.8, () => stage.cut('gallery')],
+  [10.9, () => stage.cut('podium')],
+  [MUSIC, () => { band!.silence(1.1); encore = null; stage.replaying = false; frame = null; stage.cut('bow'); band!.applaud(1, BOW + 1); stage.curtain(1); }],
+];
+function filming(now: number): void {
+  const t = now - clipAt;
+  while (clipStep < SHOTS.length && t >= SHOTS[clipStep][0]) SHOTS[clipStep++][1]();
+  if (t > MUSIC) {
+    stage.you.facing += (-1 - stage.you.facing) * 0.08;
+    stage.you.bow = Math.sin(clamp((t - MUSIC - 1.5) / 2.6) * Math.PI);
+  }
+  if (t > MUSIC + BOW) void finishClip();
+}
+async function finishClip(): Promise<void> {
+  const r = reel!, mine = run; reel = null; phase = 'curtain'; curtainStep = 3;
+  backToWindow();
+  try { const file = await r.stop(); if (mine === run) ui.clipReady(file, r.shape); }
+  catch (e) { console.warn(e); if (mine === run) ui.clipFailed(); }
+}
+function backToWindow(): void { stage.film = null; stage.resize(); stage.reset(); stage.cut('curtain'); }
+function endClip(): void { if (reel) { reel.cancel(); reel = null; encore = null; backToWindow(); } ui.dropClip(); }
+
 // --- leaving ----------------------------------------------------------------
 
 function home(): void {
@@ -392,7 +437,11 @@ function home(): void {
   stage.reset(); stage.go('house', 4);
   ui.show('house'); ui.quiet();
 }
-function stop(): void { if (phase === 'encore') { phase = 'curtain'; curtainStep = 3; band!.silence(0.5); encore = null; stage.reset(); stage.go('curtain', 3); stage.curtain(0.3); ui.show('after'); return; } home(); }
+function stop(): void {
+  if (phase === 'clip' || ui.on === 'clip') { run++; endClip(); band!.silence(0.4); phase = 'curtain'; curtainStep = 3; stage.curtain(0.3); ui.show('after'); return; }
+  if (phase === 'encore') { phase = 'curtain'; curtainStep = 3; band!.silence(0.5); encore = null; stage.reset(); stage.go('curtain', 3); stage.curtain(0.3); ui.show('after'); return; }
+  home();
+}
 
 // --- every frame ------------------------------------------------------------
 
@@ -435,15 +484,16 @@ function loop(ms: number): void {
       } else { next = 1; guide = armed ? 0.6 + 0.4 * Math.sin(now * 3) : 0; }
     }
     if (phase === 'curtain') applause(now);
-    if (phase === 'encore' && encore) {
+    if (phase === 'clip') filming(now);
+    if ((phase === 'encore' || phase === 'clip') && encore) {
       const hit = encore.step(now);
-      if (!hit) stop();
+      if (!hit) { if (phase === 'encore') stop(); }
       else {
         const m = encore.now; hit.forEach((s) => stage.beat(s));
         frame = m.frame ?? keyed(m.next, m.level); ({ level, aim, pull, next } = m);
         band.level = level; band.aim = aim; band.pull = pull; band.key = m.key;
         band.tick(encore, 0.11);
-        if (now > nextView) { stage.go(VIEWS[viewNo++ % VIEWS.length], 3.6); nextView = now + 13; }
+        if (phase === 'encore' && now > nextView) { stage.go(VIEWS[viewNo++ % VIEWS.length], 3.6); nextView = now + 13; }
       }
     }
     if (way === 'keys' && !listening && (phase === 'setup' || phase === 'playing' || phase === 'practice')) frame = keyed(next, level);
@@ -451,6 +501,10 @@ function loop(ms: number): void {
   stage.you.glow += (1 - stage.you.glow) * (1 - Math.exp(-dt * 1.6));
   const shown = phase === 'house' || phase === 'loading' ? null : frame ?? REST;
   stage.update(dt, { level, aim, pull, next, guide, loud, frame: shown }, (i) => (band && (phase === 'playing' || phase === 'practice') ? band.favour(i) : 0));
+  if (reel && phase === 'clip') {
+    const t = now - clipAt; if (t >= 0) reel.frame(t);
+    ui.filmed(clamp(t / (MUSIC + BOW)));
+  }
 }
 const REST: Frame = { t: 0, left: { x: 0, y: 0, seen: false }, right: { x: 0, y: 0, seen: false }, crouch: 0, lean: 0 };
 /** With the keyboard there are no hands to copy, so the figure beats time by itself. */
@@ -469,7 +523,7 @@ ui = null as unknown as Ui;
     place: (p) => void setPlace(p), name: setName, practise: () => { wantPractice = true; void begin(false); }, skipPractice: () => practised(),
     view: nextLook, start: () => { wantPractice = false; void begin(false); }, listen: () => void begin(true), stop, home,
     mute: () => { muted = !muted; band?.setMuted(muted); ui.muted(muted); },
-    again: () => { baton.close(); band?.silence(0.6); void begin(listening); }, watch: watchBack,
+    again: () => { baton.close(); band?.silence(0.6); void begin(listening); }, watch: watchBack, clip: (s) => makeClip(s),
     skip: () => { if (phase === 'house') { home(); return; } way = 'pointer'; ui.way(way); camera.close(); frame = null; gestures.reset(); gestures.latency = 0; baton.open(); toPodium(); },
   }, touch);
   const w = ask.get('way') as Way | null;
@@ -489,5 +543,5 @@ addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && phase !== 'house') stop();
   if (e.key.toLowerCase() === 'v' && !e.repeat && !e.metaKey && !e.ctrlKey) nextLook();
 });
-document.addEventListener('visibilitychange', () => { if (!band) return; if (document.hidden) void band.ctx.suspend(); else void band.ctx.resume(); });
+document.addEventListener('visibilitychange', () => { if (!band) return; if (document.hidden) { if (phase === 'clip') { stop(); } void band.ctx.suspend(); } else void band.ctx.resume(); });
 void GROUP;

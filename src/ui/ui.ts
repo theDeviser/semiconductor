@@ -6,10 +6,11 @@ import type { PieceInfo, SizeId } from '../types';
 import { SIZES } from '../types';
 import { PLACES } from '../places';
 import type { PlaceId } from '../places';
+import type { Shape } from '../clip';
 
 export const NAME = 'Tutti';
 export type Way = 'camera' | 'pointer' | 'keys';
-export type Screen = 'door' | 'house' | 'ready' | 'play' | 'after' | 'watch' | 'none';
+export type Screen = 'door' | 'house' | 'ready' | 'play' | 'after' | 'watch' | 'clip' | 'none';
 
 const TONES = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
 export const toneOf = (tonic: string): number => ({ C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 })[tonic[0] as 'C']! + (/[♯#]/.test(tonic) ? 1 : /[♭b]/.test(tonic.slice(1)) ? -1 : 0);
@@ -29,7 +30,7 @@ const btn = (cls: string, text: string, f: () => void, label = ''): HTMLButtonEl
 export interface Hooks {
   pick(id: string): void; size(s: SizeId): void; key(by: number): void; way(w: Way): void;
   place(p: PlaceId): void; name(n: string): void; practise(): void; skipPractice(): void;
-  view(): void; start(): void; listen(): void; stop(): void; mute(): void; again(): void; watch(): void; home(): void; skip(): void;
+  view(): void; start(): void; listen(): void; stop(): void; mute(): void; again(): void; watch(): void; clip(s?: Shape): void; home(): void; skip(): void;
 }
 
 /** Everything on screen that isn't the hall. */
@@ -40,15 +41,19 @@ export class Ui {
     players: el('span'), sizeName: el('b'), slider: el('input'), key: el('b'), ways: new Map<Way, HTMLButtonElement>(), private: el('p', 'fine'),
     head: el('h2'), sub: el('p'), bar: el('i'), barBox: el('div', 'bar'), readySkip: null as HTMLButtonElement | null,
     through: el('i'), piece: el('b'), feel: el('span'), mark: el('div', 'mark'), say: el('div', 'say'), pKey: el('span'), pSize: el('span'), mute: null as HTMLButtonElement | null, view: null as HTMLButtonElement | null,
-    bravo: el('h2'), line: el('p', 'line'), facts: el('div', 'facts num'), acts: el('div', 'acts'), replay: null as HTMLButtonElement | null,
+    bravo: el('h2'), line: el('p', 'line'), facts: el('div', 'facts num'), acts: el('div', 'acts'), replay: null as HTMLButtonElement | null, clip: null as HTMLButtonElement | null,
   };
+  private film = { frame: el('div', 'frame'), head: el('h3'), sub: el('p', 'fine'), bar: el('i'), acts: el('div', 'acts') };
+  private url = '';
   private who = { input: el('input'), row: el('p', 'who-row'), name: el('b'), change: null as HTMLButtonElement | null };
   private where = { ways: new Map<PlaceId, HTMLButtonElement>(), line: el('p', 'fine') };
   private learn = { dots: el('div', 'dots'), skip: null as HTMLButtonElement | null };
   private by = el('p', 'by');
   private hush = 0;
 
+  private hooks: Hooks;
   constructor(root: HTMLElement, pieces: PieceInfo[], h: Hooks, touch: boolean) {
+    this.hooks = h;
     const $ = this.$;
     // the door
     const { who, where, learn } = this;
@@ -94,15 +99,20 @@ export class Ui {
     const play = el('section', 'play', '', el('div', 'through', '', $.through), el('div', 'now', '', $.piece, $.feel), $.mark, tools);
     // curtain
     $.replay = btn('go', 'Watch yourself', () => h.watch());
-    $.acts.append($.replay, btn('pill', 'Conduct again', () => h.again()), btn('pill', 'Back to the programme', () => h.home()));
+    $.clip = btn('pill', 'Make a clip', () => h.clip());
+    $.acts.append($.replay, $.clip, btn('pill', 'Conduct again', () => h.again()), btn('pill', 'Back to the programme', () => h.home()));
     const after = el('section', 'after', '', el('div', 'card', '', $.bravo, this.by, $.line, $.facts), $.acts);
     const watch = el('section', 'watch', '', el('div', 'cap', '', el('b', '', 'You, as the hall saw you'), btn('pill', 'Done', () => h.stop())));
+    const fm = this.film, clip = el('section', 'clip', '', fm.frame, el('div', 'side', '', fm.head, fm.sub, el('div', 'bar', '', fm.bar), fm.acts));
+    fm.head.setAttribute('aria-live', 'polite');
     $.say.setAttribute('role', 'status');
-    this.at = { door, house, ready, play, after, watch };
+    this.at = { door, house, ready, play, after, watch, clip };
     root.append(...Object.values(this.at), $.say);
   }
 
-  show(s: Screen): void { for (const [k, e] of Object.entries(this.at)) { e.classList.toggle('on', k === s); (e as any).inert = k !== s; } if (s !== 'play' && s !== 'after') this.quiet(); (document.activeElement as HTMLElement | null)?.blur?.(); }
+  /** The screen that is up. */
+  on: Screen = 'none';
+  show(s: Screen): void { this.on = s; for (const [k, e] of Object.entries(this.at)) { e.classList.toggle('on', k === s); (e as any).inert = k !== s; } if (s !== 'play' && s !== 'after') this.quiet(); (document.activeElement as HTMLElement | null)?.blur?.(); }
 
   pick(p: PieceInfo): void {
     for (const [id, b] of this.rows) b.setAttribute('aria-pressed', String(id === p.id));
@@ -136,7 +146,28 @@ export class Ui {
   muted(m: boolean): void { this.$.mute!.textContent = m ? 'Unmute' : 'Mute'; }
   say(text: string, secs = 4.2): void { clearTimeout(this.hush); this.$.say.textContent = text; this.$.say.classList.add('on'); this.hush = window.setTimeout(() => this.quiet(), secs * 1000); }
   quiet(): void { this.$.say.classList.remove('on'); }
-  bravo(head: string, by: string, line: string, facts: [string, string][], replay: boolean): void {
-    const $ = this.$; $.bravo.textContent = head; this.by.textContent = by; this.by.style.display = by ? '' : 'none'; $.line.textContent = line; $.facts.replaceChildren(...facts.map(([k, v]) => el('span', '', `${k} `, el('b', '', v)))); $.replay!.style.display = replay ? '' : 'none';
+  /** Filming, with the picture as it is being made. */
+  filming(canvas: HTMLCanvasElement, shape: Shape): void {
+    const f = this.film; this.dropClip();
+    f.frame.className = `frame ${shape}`; f.frame.replaceChildren(canvas);
+    f.head.textContent = 'Making your clip.'; f.sub.textContent = 'The best moments of your performance, then your bow. It is made here, on this device.';
+    f.bar.parentElement!.style.display = ''; f.bar.style.transform = 'scaleX(0)';
+    f.acts.replaceChildren(btn('pill', 'Cancel', () => this.hooks.stop())); this.show('clip');
+  }
+  filmed(k: number): void { this.film.bar.style.transform = `scaleX(${k})`; }
+  clipReady(file: File, shape: Shape): void {
+    const f = this.film, v = el('video'); this.url = URL.createObjectURL(file);
+    Object.assign(v, { src: this.url, controls: true, loop: true, playsInline: true }); v.setAttribute('aria-label', 'Your clip');
+    f.frame.replaceChildren(v); void v.play().catch(() => {});
+    f.head.textContent = 'Your clip is ready.'; f.sub.textContent = 'Only you have it. It goes nowhere unless you share it.'; f.bar.parentElement!.style.display = 'none';
+    const save = el('a', 'go', 'Save it'); save.href = this.url; save.download = file.name;
+    const share = navigator.canShare?.({ files: [file] }) ? btn('pill', 'Share', () => { v.pause(); void navigator.share({ files: [file] }).catch(() => {}); }) : null;
+    const other: Shape = shape === 'tall' ? 'wide' : 'tall';
+    f.acts.replaceChildren(save, ...(share ? [share] : []), btn('pill', `Make a ${other} one`, () => this.hooks.clip(other)), btn('pill', 'Back', () => this.hooks.stop()));
+  }
+  clipFailed(): void { const f = this.film; f.frame.replaceChildren(); f.head.textContent = 'The clip didn’t work this time.'; f.sub.textContent = 'This browser stopped recording. Trying again often helps.'; f.bar.parentElement!.style.display = 'none'; f.acts.replaceChildren(btn('pill', 'Try again', () => this.hooks.clip()), btn('pill', 'Back', () => this.hooks.stop())); }
+  dropClip(): void { this.film.frame.replaceChildren(); if (this.url) URL.revokeObjectURL(this.url); this.url = ''; }
+  bravo(head: string, by: string, line: string, facts: [string, string][], replay: boolean, film = false): void {
+    const $ = this.$; $.bravo.textContent = head; this.by.textContent = by; this.by.style.display = by ? '' : 'none'; $.line.textContent = line; $.facts.replaceChildren(...facts.map(([k, v]) => el('span', '', `${k} `, el('b', '', v)))); $.replay!.style.display = replay ? '' : 'none'; $.clip!.style.display = film ? '' : 'none';
   }
 }

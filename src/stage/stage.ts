@@ -28,7 +28,7 @@ export const TIERS: Record<Quality, Tier> = {
   light: { pixels: 1.25, bloom: false, shadows: false, haze: false, mirror: true, grains: 90, people: 200, dust: 160, petals: 160, msaa: 0, cell: 0.036 },
 };
 
-export type View = 'house' | 'setup' | 'podium' | 'curtain' | 'desk' | 'wing' | 'gallery';
+export type View = 'house' | 'setup' | 'podium' | 'curtain' | 'desk' | 'wing' | 'gallery' | 'bow';
 export interface Now { level: number; aim: number; pull: number; next: number; guide: number; loud: number; frame: Frame | null }
 
 type Lamp = 0 | 1 | 2 | 3 | 4 | 5 | 6;
@@ -134,9 +134,11 @@ export class Stage {
     addEventListener('resize', () => this.resize());
   }
 
+  /** While a clip is filmed, the picture has the size of the film and not of the window. */
+  film: [number, number] | null = null;
   resize(): void {
-    const w = this.canvas.clientWidth || innerWidth, h = this.canvas.clientHeight || innerHeight;
-    const ratio = Math.min(devicePixelRatio || 1, this.tier.pixels);
+    const [w, h] = this.film ?? [this.canvas.clientWidth || innerWidth, this.canvas.clientHeight || innerHeight];
+    const ratio = this.film ? 1 : Math.min(devicePixelRatio || 1, this.tier.pixels);
     this.renderer.setPixelRatio(ratio);
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
@@ -368,6 +370,7 @@ export class Stage {
     if (view === 'setup') return { pos: v(0, 2.0, L(3.3, 4.2, tall)), look: v(0, 1.45, -2), fov: L(44, 58, tall) };
     if (view === 'curtain') return { pos: v(0, L(2.5, 3.4, tall), L(10.5, 12, tall)), look: v(0, L(1.55, 1.9, tall), -R * 0.4), fov: L(42, 62, tall) };
     // for watching yourself afterwards: from among the players, from the violins' side, and from above
+    if (view === 'bow') return { pos: v(0, L(2.05, 2.5, tall), L(5.4, 6.6, tall)), look: v(0, L(1.75, 2.0, tall), -R * 0.3), fov: L(40, 54, tall) };
     if (view === 'desk') return { pos: v(-0.9, 1.75, -Math.min(4.4, R * 0.5)), look: v(0.1, 1.55, 1), fov: L(40, 58, tall) };
     if (view === 'wing') return { pos: v(-R * 0.72, 2.3, 1.7), look: v(R * 0.05, 1.05, -R * 0.24), fov: L(44, 62, tall) };
     if (view === 'gallery') return { pos: v(R * 0.6, high * 0.52, 7), look: v(-0.5, 0.6, -R * 0.32), fov: L(42, 60, tall) };
@@ -379,6 +382,9 @@ export class Stage {
 
   /** Steps into the conductor's own eyes, or back out behind. The music never notices. */
   see(eyes: 'behind' | 'own'): void { if (eyes === this.eyes) return; this.eyes = eyes; if (this.view === 'podium') this.go('podium', 1.1); }
+
+  /** A cut, as in a film. */
+  cut(view: View): void { this.go(view, 0); }
 
   /** Moves to another place along a curve. The walk to the podium passes between the players. */
   go(view: View, secs = 4, scenic = false): void {
@@ -512,6 +518,8 @@ export class Stage {
     this.throwRoses(dt);
     this.moveCamera(dt, now);
     this.you.first = this.view === 'podium' && this.eyes === 'own' && !this.replaying && Math.hypot(this.camera.position.x, this.camera.position.z) < 0.75;
+    // the stand is there for your own eyes; from anywhere else it would only hide you
+    this.desk.group.visible = this.view === 'podium' && this.eyes === 'own' && !this.replaying;
     this.desk.update(dt);
     this.you.tint(u.uTint.value);
     this.camera.updateMatrixWorld();

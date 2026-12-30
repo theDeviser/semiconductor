@@ -45,6 +45,8 @@ export class Orchestra {
   readonly ctx: AudioContext;
   readonly sampler: Sampler;
   readonly out: GainNode;
+  /** What reaches the room. Muting stops here, so the figures still glow and a clip still has its sound. */
+  private speaker: GainNode;
   /** What the conductor asks for right now. */
   level = 0.5;
   aim = 0;
@@ -89,7 +91,8 @@ export class Orchestra {
     this.send.connect(this.room).connect(this.master);
     this.master.connect(this.limiter).connect(this.out).connect(this.meter);
     this.house.connect(this.out);
-    this.out.connect(c.destination);
+    this.speaker = c.createGain();
+    this.out.connect(this.speaker).connect(c.destination);
     this.setSize(2);
   }
 
@@ -164,6 +167,14 @@ export class Orchestra {
 
   rewind(): void {
     for (const s of this.sections.values()) { s.next = 0; s.live = []; }
+  }
+
+  /** Goes to a place in the middle of the piece. */
+  seek(pos: number): void {
+    for (const s of this.sections.values()) {
+      const notes = this.score!.parts.find((p) => p.inst === s.inst)!.notes, i = notes.findIndex((n) => n.t >= pos - 1e-3);
+      s.next = i < 0 ? notes.length : i; s.live = [];
+    }
   }
 
   /** Plays everything due in the next moment. Call often. */
@@ -280,5 +291,5 @@ export class Orchestra {
   /** Makes the applause ahead of time, so that it never interrupts the music. */
   prepareApplause(): void { this.clap ??= applause(this.ctx, 11, 210); }
 
-  setMuted(m: boolean): void { this.out.gain.setTargetAtTime(m ? 0 : TOP, this.now, 0.03); }
+  setMuted(m: boolean): void { this.speaker.gain.setTargetAtTime(m ? 0 : 1, this.now, 0.03); }
 }
