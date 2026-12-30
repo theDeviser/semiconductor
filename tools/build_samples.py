@@ -198,14 +198,16 @@ def layers(regs):
 def pack(inst, clips, manifest, rates):
     with ThreadPoolExecutor(4) as ex:
         data = list(ex.map(lambda c: mp3(c['y'], rates.get(c['art'], '80k')), clips))
-    blob, off = b''.join(data), 0
-    entry = {}
+    # one file for each way of playing, so that a piece only fetches what it needs
+    entry, blobs = {}, {}
     for c, d in zip(clips, data):
-        entry.setdefault(c['art'], []).append([off, len(d), c['key'], round(c['cents']), c['layer'], round(c['a'], 4), round(c['b'], 4), c['short']])
-        off += len(d)
-    open(os.path.join(OUT, inst + '.bin'), 'wb').write(blob)
-    manifest[inst] = dict(bytes=len(blob), clips=entry)
-    print(f"{inst:5} {len(clips):4} clips {len(blob) / 1e6:5.2f} MB  worst tuning {max((abs(c['cents']) for c in clips), default=0):.0f} cents")
+        blob = blobs.setdefault(c['art'], bytearray())
+        entry.setdefault(c['art'], []).append([len(blob), len(d), c['key'], round(c['cents']), c['layer'], round(c['a'], 4), round(c['b'], 4), c['short']])
+        blob += d
+    for art, blob in blobs.items():
+        open(os.path.join(OUT, f'{inst}.{art}.bin'), 'wb').write(blob)
+    manifest[inst] = dict(bytes={art: len(b) for art, b in blobs.items()}, clips=entry)
+    print(f"{inst:5} {len(clips):4} clips {sum(map(len, blobs.values())) / 1e6:5.2f} MB  worst tuning {max((abs(c['cents']) for c in clips), default=0):.0f} cents")
 
 
 def one(args):
@@ -271,7 +273,7 @@ def main():
                     clips.append(c)
         pack(inst, clips, manifest, dict(sus='96k'))
     json.dump(manifest, open(mf, 'w'), separators=(',', ':'))
-    print('total %.1f MB' % (sum(m['bytes'] for m in manifest.values()) / 1e6))
+    print('total %.1f MB' % (sum(sum(m['bytes'].values()) for m in manifest.values()) / 1e6))
 
 
 if __name__ == '__main__':

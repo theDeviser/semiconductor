@@ -3,7 +3,7 @@ import type { Inst, Note } from '../types';
 
 /** [offset, bytes, pitch, cents, layer, loopStart, loopEnd, quietness] */
 type Clip = [number, number, number, number, number, number, number, number];
-type Manifest = Record<string, { bytes: number; clips: Record<string, Clip[]> }>;
+type Manifest = Record<string, { bytes: Record<string, number>; clips: Record<string, Clip[]> }>;
 
 interface Zone { key: number; cents: number; layer: number; from: number; to: number; gain: number; buffer: AudioBuffer }
 
@@ -48,45 +48,40 @@ export class Sampler {
     this.manifest ??= await (await fetch(asset('samples/manifest.json'))).json();
   }
 
-  /** Bytes still to fetch for a piece. */
-  size(insts: Inst[]): number {
-    return [...new Set(insts.map(fileOf))].filter((f) => !this.zones.has(f)).reduce((n, f) => n + this.manifest[f].bytes, 0);
+  /** The recordings a piece needs that aren't here yet, by instrument and way of playing. */
+  private missing(insts: Inst[], arts: Map<string, Set<string>>): [string, string][] {
+    const out: [string, string][] = [];
+    for (const f of new Set(insts.map(fileOf))) for (const art of Object.keys(this.manifest[f].clips)) {
+      // short notes are always useful: quick long notes borrow them
+      if (art !== 'sus' && art !== 'stac' && !arts.get(f)?.has(art)) continue;
+      if (!this.zones.get(f)?.has(art)) out.push([f, art]);
+    }
+    return out;
   }
 
   async load(insts: Inst[], arts: Map<string, Set<string>>, light: boolean, progress: (part: number) => void): Promise<void> {
-    const files = [...new Set(insts.map(fileOf))].filter((f) => !this.zones.has(f));
-    const total = files.reduce((n, f) => n + this.manifest[f].bytes, 0) || 1;
+    const queue = this.missing(insts, arts), total = queue.reduce((n, [f, a]) => n + this.manifest[f].bytes[a], 0) || 1;
     let done = 0;
-    const queue = [...files];
     const work = async () => {
-      for (let f = queue.shift(); f; f = queue.shift()) {
-        const raw = await fetchRetry(asset(`samples/${f}.bin`));
-        const kinds = new Map<string, Zone[]>();
-        const jobs: Promise<void>[] = [];
-        for (const [art, clips] of Object.entries(this.manifest[f].clips)) {
-          if (art !== 'sus' && art !== 'stac' && !arts.get(f)?.has(art)) continue;
-          const list: Zone[] = [];
-          kinds.set(art, list);
-          const seen = new Set<string>();
-          for (const [off, len, key, cents, layer, from, to, quiet] of clips) {
-            // phones keep one recording per pitch and strength
-            const id = `${key}/${layer}`;
-            if (light && seen.has(id)) continue;
-            seen.add(id);
-            jobs.push(this.ctx.decodeAudioData(raw.slice(off, off + len)).then((buffer) => {
-              const limit = art === 'sus' ? 60 : 25;
-              list.push({ key, cents: Math.max(-limit, Math.min(limit, cents)), layer, from, to, gain: Math.min(3, quiet), buffer });
-            }));
-          }
-        }
-        await Promise.all(jobs);
-        for (const l of kinds.values()) l.sort((a, b) => a.key - b.key);
-        this.zones.set(f, kinds);
-        done += this.manifest[f].bytes;
+      for (let job = queue.shift(); job; job = queue.shift()) {
+        const [f, art] = job, raw = await fetchRetry(asset(`samples/${f}.${art}.bin`));
+        const list: Zone[] = [], seen = new Set<string>();
+        await Promise.all(this.manifest[f].clips[art].map(async ([off, len, key, cents, layer, from, to, quiet]) => {
+          // phones keep one recording per pitch and strength
+          const id = `${key}/${layer}`;
+          if (light && seen.has(id)) return;
+          seen.add(id);
+          const buffer = await this.ctx.decodeAudioData(raw.slice(off, off + len)), limit = art === 'sus' ? 60 : 25;
+          list.push({ key, cents: Math.max(-limit, Math.min(limit, cents)), layer, from, to, gain: Math.min(3, quiet), buffer });
+        }));
+        list.sort((a, b) => a.key - b.key);
+        if (!this.zones.has(f)) this.zones.set(f, new Map());
+        this.zones.get(f)!.set(art, list);
+        done += this.manifest[f].bytes[art];
         progress(done / total);
       }
     };
-    await Promise.all([work(), work(), work()]);
+    await Promise.all([work(), work(), work(), work()]);
     progress(1);
   }
 
