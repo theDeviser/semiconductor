@@ -29,7 +29,7 @@ const btn = (cls: string, text: string, f: () => void, label = ''): HTMLButtonEl
 export interface Hooks {
   pick(id: string): void; size(s: SizeId): void; key(by: number): void; way(w: Way): void;
   place(p: PlaceId): void; name(n: string): void; practise(): void; skipPractice(): void;
-  start(): void; listen(): void; stop(): void; mute(): void; again(): void; watch(): void; home(): void; skip(): void;
+  view(): void; start(): void; listen(): void; stop(): void; mute(): void; again(): void; watch(): void; home(): void; skip(): void;
 }
 
 /** Everything on screen that isn't the hall. */
@@ -39,7 +39,7 @@ export class Ui {
   private $ = {
     players: el('span'), sizeName: el('b'), slider: el('input'), key: el('b'), ways: new Map<Way, HTMLButtonElement>(), private: el('p', 'fine'),
     head: el('h2'), sub: el('p'), bar: el('i'), barBox: el('div', 'bar'), readySkip: null as HTMLButtonElement | null,
-    through: el('i'), piece: el('b'), feel: el('span'), mark: el('div', 'mark'), say: el('div', 'say'), pKey: el('span'), pSize: el('span'), mute: null as HTMLButtonElement | null,
+    through: el('i'), piece: el('b'), feel: el('span'), mark: el('div', 'mark'), say: el('div', 'say'), pKey: el('span'), pSize: el('span'), mute: null as HTMLButtonElement | null, view: null as HTMLButtonElement | null,
     bravo: el('h2'), line: el('p', 'line'), facts: el('div', 'facts num'), acts: el('div', 'acts'), replay: null as HTMLButtonElement | null,
   };
   private who = { input: el('input'), row: el('p', 'who-row'), name: el('b'), change: null as HTMLButtonElement | null };
@@ -89,7 +89,8 @@ export class Ui {
     $.head.setAttribute('aria-live', 'polite');
     // performance
     $.mute = btn('tool text', 'Mute', () => h.mute());
-    const tools = el('div', 'tools', '', el('div', 'tool num', '', btn('', '−', () => h.key(-1), 'Lower the key'), $.pKey, btn('', '+', () => h.key(1), 'Raise the key')), el('div', 'tool num', '', btn('', '−', () => h.size(-1 as SizeId), 'Fewer players'), $.pSize, btn('', '+', () => h.size(9 as SizeId), 'More players')), $.mute, btn('tool text', 'Stop', () => h.stop()));
+    $.view = btn('tool text view', 'Your eyes', () => h.view(), 'Change the view');
+    const tools = el('div', 'tools', '', $.view, el('div', 'tool num', '', btn('', '−', () => h.key(-1), 'Lower the key'), $.pKey, btn('', '+', () => h.key(1), 'Raise the key')), el('div', 'tool num', '', btn('', '−', () => h.size(-1 as SizeId), 'Fewer players'), $.pSize, btn('', '+', () => h.size(9 as SizeId), 'More players')), $.mute, btn('tool text', 'Stop', () => h.stop()));
     const play = el('section', 'play', '', el('div', 'through', '', $.through), el('div', 'now', '', $.piece, $.feel), $.mark, tools);
     // curtain
     $.replay = btn('go', 'Watch yourself', () => h.watch());
@@ -130,6 +131,8 @@ export class Ui {
   ready(head: string, sub = '', skip = ''): void { const $ = this.$; if ($.head.textContent !== head) $.head.textContent = head; $.sub.textContent = sub; $.readySkip!.textContent = skip; $.readySkip!.style.visibility = skip ? 'visible' : 'hidden'; }
   load(k: number | null): void { this.$.barBox.style.opacity = k === null ? '0' : '1'; if (k !== null) this.$.bar.style.transform = `scaleX(${k})`; }
   playing(through: number, feel: string, mark: string): void { const $ = this.$; $.through.style.transform = `scaleX(${through})`; if ($.feel.textContent !== feel) $.feel.textContent = feel; if ($.mark.textContent !== mark) $.mark.textContent = mark; }
+  /** The button names the view it leads to. */
+  view(next: string): void { this.$.view!.textContent = next; }
   muted(m: boolean): void { this.$.mute!.textContent = m ? 'Unmute' : 'Mute'; }
   say(text: string, secs = 4.2): void { clearTimeout(this.hush); this.$.say.textContent = text; this.$.say.classList.add('on'); this.hush = window.setTimeout(() => this.quiet(), secs * 1000); }
   quiet(): void { this.$.say.classList.remove('on'); }

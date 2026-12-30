@@ -94,6 +94,22 @@ let lightGoal = 1;
 const dim = async (s: number) => { lightGoal = 0; await wait(s); };
 const lightUp = () => { lightGoal = 1; };
 
+// --- the view ---------------------------------------------------------------
+
+type Look = 'behind' | 'own';
+const LOOKS: Look[] = ['behind', 'own'], LABEL: Record<Look, string> = { behind: 'From behind', own: 'Your eyes' };
+let look: Look = LOOKS.includes(recall('look') as Look) ? (recall('look') as Look) : 'behind';
+/** Moves to the next view. The music carries on underneath. */
+function nextLook(): void {
+  if (phase !== 'playing' && phase !== 'setup' && phase !== 'practice') return;
+  setLook(LOOKS[(LOOKS.indexOf(look) + 1) % LOOKS.length]);
+}
+function setLook(l: Look): void {
+  look = l; keep('look', l);
+  stage.see(l);
+  ui.view(LABEL[LOOKS[(LOOKS.indexOf(l) + 1) % LOOKS.length]]);
+}
+
 async function setSize(s: SizeId): Promise<void> {
   const next = clamp((s as number) === 9 ? size + 1 : (s as number) === -1 ? size - 1 : s, 0, 3) as SizeId;
   if (next === size) return;
@@ -269,6 +285,7 @@ gestures.onClose = () => { closed = true; if (follower?.waitingAt != null) follo
 keys.onBeat = (t) => onBeat(t, 0.7);
 const hear = (f: Frame) => { frame = f; gestures.push(f); };
 camera.onFrame = (f) => { hear(f); };
+camera.onHead = nextLook;
 baton.onFrame = (f) => { if (phase !== 'curtain' || f.left.seen || f.right.seen) hear(f); };
 
 // --- during the music -------------------------------------------------------
@@ -281,6 +298,8 @@ function coaching(): typeof hints {
     { when: (t) => t > 9 && r.level < 0.45, text: 'Bigger gestures, bigger sound.' },
     { when: (t) => t > 24 && r.level > 0.62, text: 'Small movements make them whisper.' },
     { when: (t) => t > 26, text: 'Lean toward a section to bring it out.' },
+    { when: (t) => t > 40 && way === 'camera', text: 'Hands on your head switches the view.' },
+    { when: (t) => t > 40 && way !== 'camera' && !touch, text: 'Press V to see through your own eyes.' },
     { when: (t) => t > 52, text: 'Slow down, and they’ll slow down with you.' },
   ];
 }
@@ -353,7 +372,7 @@ function watchBack(): void {
   baton.close();
   band.silence(0.4); band.setScore(score); band.rewind();
   stage.reset();
-  phase = 'encore';
+  phase = 'encore'; stage.replaying = true;
   ui.show('watch');
   encore = new Encore(take, band.now + 1);
   viewNo = 0; nextView = band.now + 11;
@@ -448,7 +467,7 @@ ui = null as unknown as Ui;
   ui = new Ui(document.getElementById('ui')!, pieces, {
     pick: (id) => void pick(id), size: (s) => void setSize(s), key: shiftKey, way: setWay,
     place: (p) => void setPlace(p), name: setName, practise: () => { wantPractice = true; void begin(false); }, skipPractice: () => practised(),
-    start: () => { wantPractice = false; void begin(false); }, listen: () => void begin(true), stop, home,
+    view: nextLook, start: () => { wantPractice = false; void begin(false); }, listen: () => void begin(true), stop, home,
     mute: () => { muted = !muted; band?.setMuted(muted); ui.muted(muted); },
     again: () => { baton.close(); band?.silence(0.6); void begin(listening); }, watch: watchBack,
     skip: () => { if (phase === 'house') { home(); return; } way = 'pointer'; ui.way(way); camera.close(); frame = null; gestures.reset(); gestures.latency = 0; baton.open(); toPodium(); },
@@ -456,7 +475,7 @@ ui = null as unknown as Ui;
   const w = ask.get('way') as Way | null;
   setWay(w ?? way);
   if (PLACES.some((p) => p.id === ask.get('place'))) place = ask.get('place') as PlaceId;
-  ui.place(place); ui.name(name); ui.practice(null);
+  setLook(look); ui.place(place); ui.name(name); ui.practice(null);
   if (ask.has('size')) size = clamp(+ask.get('size')!, 0, 3) as SizeId;
   lightGoal = 0; stage.light = 0;
   await Promise.all([document.fonts.ready, pick(pieces.some((p) => p.id === ask.get('piece')) ? ask.get('piece')! : 'ode')]);
@@ -465,6 +484,10 @@ ui = null as unknown as Ui;
   requestAnimationFrame(loop);
 })();
 
-addEventListener('keydown', (e) => { if (e.key === 'Escape' && phase !== 'house') stop(); });
+addEventListener('keydown', (e) => {
+  if (e.target instanceof HTMLInputElement && e.target.type === 'text') return;
+  if (e.key === 'Escape' && phase !== 'house') stop();
+  if (e.key.toLowerCase() === 'v' && !e.repeat && !e.metaKey && !e.ctrlKey) nextLook();
+});
 document.addEventListener('visibilitychange', () => { if (!band) return; if (document.hidden) void band.ctx.suspend(); else void band.ctx.resume(); });
 void GROUP;

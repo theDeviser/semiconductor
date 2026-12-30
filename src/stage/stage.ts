@@ -51,6 +51,8 @@ export class Stage {
   /** A second figure that shows the moves during practice. */
   readonly teacher: ConductorFigure;
   lesson: Frame | null = null;
+  /** While you watch yourself, the camera stays outside. */
+  replaying = false;
   view: View = 'house';
   /** Fades the whole picture, 0 dark .. 1 lit. */
   light = 1;
@@ -350,7 +352,7 @@ export class Stage {
 
   reset(): void {
     this.standing = 0; this.joyGoal = 0; this.houseGoal = this.view === 'podium' ? 0.55 : 1; this.rose = []; this.roses.count = 0; this.petals.visible = false;
-    this.queue = []; this.lesson = null; this.you.facing = 1; this.you.bow = 0;
+    this.queue = []; this.lesson = null; this.replaying = false; this.you.facing = 1; this.you.bow = 0;
     for (const p of this.players) { p.amp = 0; p.until = 0; }
   }
 
@@ -361,7 +363,7 @@ export class Stage {
     const L = THREE.MathUtils.lerp, v = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
     const own = view === 'house' ? this.hall.spots.house : view === 'curtain' ? this.hall.spots.curtain : view === 'gallery' ? this.hall.spots.gallery : undefined;
     if (own) return { pos: v(...own.pos), look: v(...own.look).add(v(0, view === 'house' ? -3.4 * tall : 0, 0)), fov: own.fov + 15 * tall };
-    if (view === 'podium' && this.eyes === 'own') return { pos: v(0, 1.93, 0.1), look: v(0, L(0.98, 0.86, tall), -R * 0.5), fov: L(62, 80, tall) };
+    if (view === 'podium' && this.eyes === 'own' && !this.replaying) return { pos: v(0, 1.93, 0.1), look: v(0, L(0.98, 0.86, tall), -R * 0.5), fov: L(62, 80, tall) };
     if (view === 'house') return { pos: v(0, L(3.1, 3.8, tall), deep * 0.62), look: v(0, L(3.0, -1.4, tall), -R * 0.5), fov: L(50, 62, tall) };
     if (view === 'setup') return { pos: v(0, 2.0, L(3.3, 4.2, tall)), look: v(0, 1.45, -2), fov: L(44, 58, tall) };
     if (view === 'curtain') return { pos: v(0, L(2.5, 3.4, tall), L(10.5, 12, tall)), look: v(0, L(1.55, 1.9, tall), -R * 0.4), fov: L(42, 62, tall) };
@@ -407,7 +409,7 @@ export class Stage {
       const t = this.t, m = this.calm ? 0 : 1, tall = this.camera.aspect < 0.9 ? 2.6 : 1;
       if (this.view === 'house') { s.pos.x += Math.sin(t * 0.09) * this.hall.radius * 0.3 * m; s.pos.y += Math.sin(t * 0.13) * 0.35 * m; s.look.x += Math.sin(t * 0.09 + 0.5) * 0.8 * m; }
       // your own eyes stay still: no drift, no sweeps
-      if (this.view === 'podium' && this.eyes === 'behind') {
+      if (this.view === 'podium' && (this.eyes === 'behind' || this.replaying)) {
         // long phrases breathe: a slow drift, a little nearer when the music grows. Left stays left.
         s.pos.x += Math.sin(t * 0.11) * 0.22 * m; s.pos.z += (Math.sin(t * 0.083) * 0.2 - this.follow.loud * 0.75) * m; s.pos.y += (Math.sin(t * 0.07) * 0.1 - this.follow.loud * 0.22) * m;
         s.look.x += this.follow.aim * 0.9 * tall;
@@ -509,7 +511,7 @@ export class Stage {
     this.hall?.tick?.(t, dt, u.uLoud.value, this.joy);
     this.throwRoses(dt);
     this.moveCamera(dt, now);
-    this.you.first = this.view === 'podium' && this.eyes === 'own' && Math.hypot(this.camera.position.x, this.camera.position.z) < 0.75;
+    this.you.first = this.view === 'podium' && this.eyes === 'own' && !this.replaying && Math.hypot(this.camera.position.x, this.camera.position.z) < 0.75;
     this.desk.update(dt);
     this.you.tint(u.uTint.value);
     this.camera.updateMatrixWorld();
