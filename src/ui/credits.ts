@@ -2,7 +2,7 @@
 type Line = string | [string, string];
 export const CREDITS: { head: string; lines: Line[][] }[] = [
   { head: 'The idea', lines: [
-    ['Semiconductor is a revival of ', ['Semi-Conductor', 'https://experiments.withgoogle.com/semi-conductor'], ', a 2018 experiment by Rupert Parry, Melissa Lu, Samantha Cordingley, Haylie Craig and the team at Google Creative Lab, Sydney. It let anyone conduct an orchestra through a webcam.'],
+    ['Semiconductor is a revival of ', ['Semi-Conductor', 'https://experiments.withgoogle.com/semi-conductor'], ', built in 2018 by Rupert Parry, Melissa Lu, Haylie Craig and Samantha Cordingley from Google Creative Lab, Sydney. It let anyone conduct an orchestra through a webcam. ', ['Their code', 'https://github.com/googlecreativelab/semi-conductor'], ' is still there to read.'],
     ['Everything here was made from nothing. Google didn’t make it, doesn’t endorse it and has no part in it.'],
   ] },
   { head: 'The players', lines: [

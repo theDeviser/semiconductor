@@ -33,8 +33,10 @@ The practice music was written for this project.
 
 ## Inspiration
 
-*Semi-Conductor* (2018), by Rupert Parry, Melissa Lu, Samantha Cordingley, Haylie Craig and the team at Google
-Creative Lab, Sydney, had the idea of conducting an orchestra through a webcam. None of its code, artwork or
+[*Semi-Conductor*](https://experiments.withgoogle.com/semi-conductor) (2018) was built by **Rupert Parry**, **Melissa
+Lu**, **Haylie Craig** and **Samantha Cordingley** from Google Creative Lab, Sydney. That's Google's own credit line, and
+[their code](https://github.com/googlecreativelab/semi-conductor) is still public. They had the idea of
+conducting an orchestra through a webcam. None of its code, artwork or
 branding is used here, and Google has no part in this project. The golden hall is inspired by the
 Musikverein in Vienna and the stone theatre by Epidaurus. Neither place is connected with this project.
 

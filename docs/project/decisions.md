@@ -1,0 +1,74 @@
+# Decisions
+
+Times are UTC. **V** means Vedansh decided. **A** means that the assistant building it chose, and it stands
+unless Vedansh says otherwise. The newest decision wins. All of these are from 30 December 2026.
+
+## The product
+
+| Time | Decision | Why | Turned down |
+| --- | --- | --- | --- |
+| 11:46 | V: write it fresh, in a new private repository | The original had strings only, one 42 second piece, and read hand speed instead of beats | Patching Google's code |
+| 11:46 | V: size the orchestra in both senses, number of players and musical key | "My answer is both" | One or the other |
+| 11:46 | A: everything runs in the browser | Private, free to host, nothing to install | A server |
+| 12:02 | V asked for eight visual techniques, A placed them. Seven are in, global illumination in a lighter form | Full bounced light is too heavy beside body tracking | See the table in [DESIGN.md](../../DESIGN.md) |
+| 12:02 | TouchDesigner: only a question, nothing changed | It's a desktop tool, and people need a web page | |
+| 12:31 | V: three places, "keep these three" | Wooden hall (invented), golden hall (after Vienna's Musikverein), stone theatre (after Epidaurus) | |
+| 12:31 | V: ask the visitor's name, so they're the conductor | It carries through to the final bow. It stays on the device and can be skipped | |
+| 12:39 | V: a guided practice that can be skipped, ending in "all set" | Seven moves, each passes by itself after a while so nobody gets stuck | |
+| 12:42 | V: "add all five": the clip, players with personality, entry cues, more music, passing the baton | The last two wait until after launch, so that the first version isn't held up | |
+| 12:44 | V: open your own MIDI files, and show the conductor's full score | "With actual music". Every instrument on real staves, following the beat. MusicXML opens too | A single melody line |
+| 12:46 | V: first person and third person views, and the score as a third | | |
+| 12:58 | V: it runs on the web, not as something to install | | |
+| 13:14 | A: the shared clip shows a figure of light, never camera footage | "Your picture never leaves this device" has to stay true | Mixing in the webcam |
+| 13:56 | A: 44 wrong notes mended by comparing players with each other | No printed score could be opened from the build machine | Leaving the scores as uploaded |
+
+## The name and the look
+
+| Time | Decision | Why | Turned down |
+| --- | --- | --- | --- |
+| 14:20 | V: it's called Semiconductor, everywhere | It had been asked for from the start. "Tutti" was only a working name | Tutti, Downbeat, Ictus, Podium |
+| 14:27 | V: "Style 1", the concert programme | See [docs/brand](../brand/README.md) | Warm revival, Modern stage |
+| 14:27 | A: tagline "Raise your hands. Wake the orchestra." | **Not confirmed by Vedansh yet** | "An orchestra that follows your hands." |
+| 14:27 | The byline is "A revival of Google's 2018 experiment, by Vedansh" | Credits the source without claiming a link with Google | |
+| 14:20 | The original makers are credited by name, in Google's own words | Vedansh wants them clearly credited. See [CREDITS.md](../../CREDITS.md) | Listing anyone's email address |
+
+## Hosting
+
+| Time | Decision | Why | Turned down |
+| --- | --- | --- | --- |
+| 12:58 | V: Netlify instead of Vercel | The Vercel account may be full | Vercel |
+| 14:08 | A suggests Cloudflare Pages, and V agreed to try it. The repository is ready for both | Netlify's free plan pauses sites when the month's credits run out, which a busy launch could do | |
+| 16:50 | A suggests `semiconductor.vedansh.cv`, with `vedansh.cv/semiconductor` forwarding to it. **V hasn't chosen** | A busy day can't slow the CV site | Running the app inside the CV site |
+| 12:56 | Search engines are kept out until V says otherwise | Launch is a decision of its own. Two places hold it: `public/_headers` and `index.html` | |
+
+## The trailer
+
+| Time | Decision | Why | Turned down |
+| --- | --- | --- | --- |
+| 14:28 | V: 25 to 30 seconds, in the spirit of the original film, connecting both stories | See [media/trailer](../../media/trailer/README.md) | |
+| 14:29 | A: the 2018 part is drawn new | A tribute, and safe to post | Google's footage |
+
+## Testing with agents and people
+
+| Time | Decision | Why | Turned down |
+| --- | --- | --- | --- |
+| 15:49 | V: let agents who know nothing about it conduct, and record what they went through | The closest thing to watching a stranger walk up to it | |
+| 15:51 | A: their words are used to improve the app, never as reviews | An AI can describe a reaction. That doesn't show it felt one | Quoting them at launch |
+| 15:56 | V: "yes, do both": two agent experiments, and a question to visitors before anything is counted | Practice against none, and Beethoven's Fifth against a free choice, are the two that agents can help with | Counting visitors without asking |
+| 16:02 | V: follow-up rounds are free to run, if each is announced first | At most three, sooner if a round shows nothing new | |
+
+## This repository
+
+| Time | Decision | Why | Turned down |
+| --- | --- | --- | --- |
+| 11:46 | V: commits carry only the owner's name | A wish for this project | |
+| 16:54 | V: the repository holds the whole context, the tasks and the trailers | So that anyone, or any agent, can pick it up | |
+| 16:55 | A: a summary with short quotes, not the raw chat | The chat is long and personal, and the repository may become public one day | |
+| 16:56 | V: an `llms.txt` as the start here file | | |
+
+## Still open
+
+- The tagline, the web address, and the licence for the code (MIT is suggested).
+- Whether to make a Google AI Studio edition. It could please Google's team, but it would be a second version to
+  keep up. Nothing is planned.
+- When to launch, and when to let search engines in.

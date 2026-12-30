@@ -1,0 +1,62 @@
+# Semiconductor
+
+> Start here. Semiconductor is a web page where you raise your hands and an orchestra of light follows you: 21 recorded instruments, 13 famous pieces, three places, by webcam, mouse, finger or keyboard. It revives Google's 2018 experiment Semi-Conductor in Vedansh's own way. TypeScript, three.js, Web Audio and MediaPipe, all in the browser, with no server.
+
+This file is the map of the repository. How to work in it, and the rules, are in AGENTS.md. Read in this order: AGENTS.md, goals, tasks, decisions, then DESIGN.md if you'll touch how it looks or feels. The tests check that every path here exists.
+
+## Read first
+
+- [AGENTS.md](AGENTS.md): how to run, test and release, the working rules, and what waits for Vedansh
+- [Goals](docs/project/goals.md): what this is for, and how to judge an idea
+- [Tasks](docs/project/tasks.md): the only task list: now, next, Vedansh's, after launch, done
+- [Decisions](docs/project/decisions.md): what was decided, when, why, and what was turned down
+- [Checks](docs/project/checks.md): what has been tested, how, and what nobody has checked
+
+## Background
+
+- [Story](docs/project/story.md): the conversations behind it, in short
+- [Findings](docs/project/findings.md): the research done before building, kept as it was
+- [DESIGN.md](DESIGN.md): rules for the feel, visual techniques, places, quality levels, download weight
+- [Look](docs/brand/README.md): name, type, colours, and the styles that were turned down
+- [CREDITS.md](CREDITS.md): the original makers, and the licence of every sound, score, font and library
+- [README.md](README.md): the front page for visitors
+- [Trailer](media/trailer/README.md): both finished films, their story, and what was checked
+
+## The app, in src/
+
+- [src/main.ts](src/main.ts): ties it all together: screens, performance, curtain call, replay
+- [src/boot.ts](src/boot.ts): the first thing that loads
+- [src/brand.ts](src/brand.ts): name, tagline, byline
+- [src/types.ts](src/types.ts): the shapes that the parts share
+- [src/conduct/](src/conduct/): camera, pointer and keys to beats, loudness and direction. `gestures.ts` reads the hands, `follower.ts` decides how the orchestra follows
+- [src/audio/](src/audio/): recordings to sound: sampler, seating and mixing, the echo of each place
+- [src/score.ts](src/score.ts): loads a piece
+- [src/page/](src/page/): writes and turns the pages of the conductor's score
+- [src/open/](src/open/): reads your own MIDI and MusicXML, and hands out the parts
+- [src/stage/](src/stage/): players, instruments, conductor, light and cameras. `stage.ts` holds the views and quality levels
+- [src/places/](src/places/): the wooden hall, golden hall and stone theatre
+- [src/company.ts](src/company.ts): how the players behave: cues, moods, jokes
+- [src/practice.ts](src/practice.ts): the seven practice moves
+- [src/take.ts](src/take.ts): remembers a performance for watching back
+- [src/clip.ts](src/clip.ts): films the short clip to share
+- [src/ui/](src/ui/): screens, styles and the credits page
+
+## Files the website serves, in public/
+
+- [public/samples/](public/samples/): the packed recordings
+- [public/scores/](public/scores/): the 13 pieces
+- [public/models/](public/models/): the body tracking model
+- [public/notes/](public/notes/): the music font
+- [public/_headers](public/_headers): camera, security, caching and search engine rules, for both hosts
+- [public/404.html](public/404.html), [public/preview.jpg](public/preview.jpg): the lost page, and the picture for shared links
+
+## Everything else
+
+- [index.html](index.html): the page itself
+- [tests/](tests/): run with `npm test`. `conducting` and `feel` conduct as many kinds of people
+- [dev/](dev/): `stage.html` shows the stage by itself
+- [scripts/](scripts/): copies the tracking library in before a build
+- [tools/](tools/README.md): rebuilds sounds, scores, model and font from their sources
+- [docs/](docs/): the pictures in the README, `docs/project/` and `docs/brand/`
+- [media/](media/): the trailers, kept out of the website
+- [vite.config.ts](vite.config.ts), [netlify.toml](netlify.toml): build and host settings

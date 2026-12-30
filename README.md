@@ -99,10 +99,17 @@ itself. The name, tagline and byline live in `src/brand.ts`; the two pictures wi
 ## Credits
 
 Semiconductor is a revival of [Semi-Conductor](https://experiments.withgoogle.com/semi-conductor) (2018), by
-Rupert Parry, Melissa Lu, Samantha Cordingley, Haylie Craig and the team at Google Creative Lab, Sydney.
+**Rupert Parry, Melissa Lu, Haylie Craig and Samantha Cordingley** from Google Creative Lab, Sydney.
+Their code is [still public](https://github.com/googlecreativelab/semi-conductor).
 Everything here was written from nothing: it uses none of their code, artwork or branding. Google didn't
 make it, doesn't endorse it and has no part in it.
 
 The instruments are from VSCO 2 Community Edition and the Versilian Community Sample Library (CC0). The
 scores come from OpenScore, the Mutopia Project and PDMX. Our arrangement of Vivaldi's *Spring* is shared
 under CC BY-SA 4.0. The full list, with licences, is in [CREDITS.md](CREDITS.md).
+
+## The story behind it
+
+The goals, decisions, open tasks and what has been checked are in [docs/project](docs/project/goals.md), and
+the trailers in [media/trailer](media/trailer/README.md). If you're picking this up, or you're an agent, start with
+[llms.txt](llms.txt).
