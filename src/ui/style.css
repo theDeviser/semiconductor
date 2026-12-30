@@ -169,10 +169,10 @@ body.drop::after { content: 'Let go, and they’ll play it.'; position: fixed; i
   .piece[aria-pressed='true'] { border-color: rgba(255, 194, 110, 0.6); }
   .house .panel { grid-area: 4 / 1; width: 100%; gap: 14px; padding: 16px; justify-self: stretch; }
   .sizes input { margin-top: 2px; } .halls button { font-size: 13px; min-height: 36px; } .hall-pick .fine { margin-top: 6px; } .house .panel > .fine { margin-top: -8px; }
-  .play .sheet { width: 100%; height: calc(76% - 74px); bottom: calc(68px + env(safe-area-inset-bottom)); border-radius: 10px; transform: translate(-50%, 160%); }
-  .play .now { bottom: calc(74px + env(safe-area-inset-bottom)); left: 20px; } .play .now b { font-size: 21px; }
-  .play .mark { left: 20px; font-size: 48px; bottom: calc(126px + env(safe-area-inset-bottom)); }
-  .play .tools { left: 14px; right: 14px; top: auto; bottom: max(14px, env(safe-area-inset-bottom)); justify-content: space-between; gap: 4px; opacity: 0.85; } .tool { padding: 0 8px; } .tool span { min-width: 50px; font-size: 13px; } .tool button { width: 32px; } .tool.text { padding: 0 14px; }
+  .play .sheet { width: 100%; height: calc(76% - 118px); bottom: calc(114px + env(safe-area-inset-bottom)); border-radius: 10px; transform: translate(-50%, 160%); }
+  .play .now { bottom: calc(122px + env(safe-area-inset-bottom)); left: 20px; } .play .now b { font-size: 21px; }
+  .play .mark { left: 20px; font-size: 48px; bottom: calc(174px + env(safe-area-inset-bottom)); }
+  .play .tools { left: 14px; right: 14px; top: auto; bottom: max(14px, env(safe-area-inset-bottom)); justify-content: center; flex-wrap: wrap; gap: 6px; opacity: 0.9; } .tool.view { order: -3; } .tool.text:not(.view) { order: -2; } .tool { padding: 0 8px; } .tool span { min-width: 50px; font-size: 13px; } .tool button { width: 32px; } .tool.text { padding: 0 14px; }
 }
 @media (max-height: 700px) and (min-width: 861px) { .title h1 { font-size: 70px; } .title p { margin: 8px 0 10px; } .house .panel { gap: 12px; padding: 16px; } .go { min-height: 50px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before { transition-duration: 0.01s !important; } }

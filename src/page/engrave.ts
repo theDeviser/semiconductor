@@ -64,7 +64,7 @@ export function paginate(sheet: Sheet, w: number, h: number, smallest = 4): Leaf
   // a small band leaves room for a second line
   if (h / tallOf(all) > 10.5) { const two = (h / tallOf(all)) / 2; if (two >= 6) sp = Math.min(9.5, two); }
   // room for two or three bars at least
-  sp = Math.max(smallest * 0.8, Math.min(sp, w / 46));
+  sp = Math.max(smallest * 0.8, Math.min(sp, w / (w < 600 ? 66 : 46)));
   const measured = sheet.bars.map((b, i) => columns(b, i, all));
   const lines: System[] = []; const wide = w / sp - LEFT - 1.5;
   for (let a = 0; a < n; ) {
