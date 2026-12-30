@@ -1,36 +1,7 @@
-# Netlify reads everything it needs from here, so importing the repository needs no choices.
+# Importing the repository into Netlify needs no other choices. Headers are in public/_headers.
 [build]
   command = "npm run build"
   publish = "dist"
 
 [build.environment]
   NODE_VERSION = "22"
-
-[[headers]]
-  for = "/*"
-  [headers.values]
-    # Not for search engines until launch. Remove this line and the robots tag in index.html then.
-    X-Robots-Tag = "noindex, nofollow"
-    Permissions-Policy = "camera=(self), microphone=(), geolocation=()"
-    X-Content-Type-Options = "nosniff"
-    Referrer-Policy = "no-referrer"
-
-[[headers]]
-  for = "/samples/*"
-  [headers.values]
-    Cache-Control = "public, max-age=2592000"
-
-[[headers]]
-  for = "/models/*"
-  [headers.values]
-    Cache-Control = "public, max-age=2592000"
-
-[[headers]]
-  for = "/mediapipe/*"
-  [headers.values]
-    Cache-Control = "public, max-age=2592000"
-
-[[headers]]
-  for = "/assets/*"
-  [headers.values]
-    Cache-Control = "public, max-age=31536000, immutable"

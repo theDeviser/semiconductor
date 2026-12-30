@@ -55,8 +55,15 @@ npm run dev
 
 Open the address it prints. Browsers only allow the camera on `localhost` or an `https` address.
 
-`npm run build` makes a plain static site in `dist/` that any host can serve. `netlify.toml` holds the
-settings for Netlify, so importing the repository there is enough.
+`npm run build` makes a plain static site in `dist/` that any host can serve. Two are ready to go, and
+both put every push to `main` live:
+
+- **Cloudflare Pages:** connect the repository, with production branch `main`, build command
+  `npm run build` and output directory `dist`.
+- **Netlify:** import the repository. `netlify.toml` answers the rest.
+
+Both read the camera, caching and search engine rules from `public/_headers`. With a domain of your own,
+set `SITE_URL` to its full `https` address so shared links show their picture.
 
 ## How it works
 
