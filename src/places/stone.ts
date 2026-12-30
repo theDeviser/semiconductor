@@ -124,11 +124,11 @@ export default function stone(ask: Ask): Hall {
   const crowd = k.crowd(folk.map((p) => ({ p, o: rnd() + Math.hypot(p.x, p.z) * 0.03 })).sort((a, b) => a.o - b.o).slice(0, Math.round(people * 1.25)).map((q) => q.p));
   k.shadows(R * 1.25, (rim + 2) * 2);
 
-  const row = Math.round(low * 0.72), hr = first + row * tread, hy = h1 + row * rise;
+  const row = Math.round(low * 0.5), hr = first + row * tread, hy = h1 + row * rise;
   return {
     group: k.group, crowd, pipes: null, pipeGlow: new Float32Array(0), radius: R, deep, high: 14, lampTop: 11,
     mood: { sky: 0x04070f, key: 0xa9c2ff, keyPower: 0.62, keyFrom: [-R * 0.9, 13, -R * 0.2], env: 0.5, hemi: [0x5878c0, 0x3a2414, 0.55], beams: 0.4 },
-    spots: { house: { pos: [0, hy + 2.6, hr], look: [0, 2.0, -R * 0.62], fov: 52 }, curtain: { pos: [0, 2.9, first + 2.2], look: [0, 1.75, -R * 0.4], fov: 42 }, gallery: { pos: [R * 0.85, 6.2, R * 0.62], look: [-1.0, 0.8, -R * 0.35], fov: 46 } },
+    spots: { house: { pos: [0, hy + 2.6, hr], look: [0, 2.2, -R * 0.62], fov: 50 }, curtain: { pos: [0, 2.9, first + 2.2], look: [0, 1.75, -R * 0.4], fov: 42 }, gallery: { pos: [R * 0.85, 6.2, R * 0.62], look: [-1.0, 0.8, -R * 0.35], fov: 46 } },
     way: { pos: [[-R * 0.5, hy + 3.4, hr * 0.72], [-R * 0.86, 2.6, 1.6], [-R * 0.36, 1.9, 1.6]], look: [[0, 5.5, -R * 1.2], [R * 0.1, 1.5, -R * 0.55], [R * 0.05, 1.1, -R * 0.45]] },
     tick(t) { warm.forEach((l, i) => { l.intensity = 58 * (0.86 + 0.1 * Math.sin(t * 9 + i * 2) + 0.08 * Math.sin(t * 23 + i * 5)) * u.uDim.value; }); },
     dispose: k.dispose,

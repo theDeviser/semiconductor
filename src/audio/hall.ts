@@ -4,8 +4,22 @@ function rng(seed: number) {
   return () => { seed = (seed * 16807) % 2147483647; return (seed / 2147483647) * 2 - 1; };
 }
 
-/** A concert hall as an impulse response: a few clear echoes, then a tail that darkens as it fades. */
-export function hallResponse(ctx: BaseAudioContext, seconds: number): AudioBuffer {
+/**
+ * Each place answers in its own way.
+ *  wooden  clear and even
+ *  golden  strong, early sound from the close side walls, then a long warm tail (about two seconds with people in)
+ *  stone   almost no tail: the floor answers at once, then the rows of seats, one after another
+ */
+export type Echo = 'wooden' | 'golden' | 'stone';
+export const ECHO: Record<Echo, { seconds: [number, number, number, number]; wet: number }> = {
+  wooden: { seconds: [1.1, 1.5, 1.9, 2.3], wet: 1 },
+  golden: { seconds: [1.5, 1.75, 2.0, 2.15], wet: 1.18 },
+  stone: { seconds: [0.7, 0.8, 0.9, 1.0], wet: 0.62 },
+};
+
+/** A place as an impulse response: a few clear echoes, then a tail that darkens as it fades. */
+export function hallResponse(ctx: BaseAudioContext, seconds: number, place: Echo = 'wooden'): AudioBuffer {
+  const warm = place === 'golden' ? 1.35 : 1, tail = place === 'stone' ? 0.28 : 1;
   const sr = ctx.sampleRate, n = Math.floor(sr * seconds * 1.25);
   const buf = ctx.createBuffer(2, n, sr);
   for (let c = 0; c < 2; c++) {
@@ -19,10 +33,18 @@ export function hallResponse(ctx: BaseAudioContext, seconds: number): AudioBuffe
       low += (x - low) * 0.035;
       mid += (x - mid) * 0.28;
       const hi = x - mid, md = mid - low;
-      d[i] = build * (low * 3.2 * Math.exp((-6.9 * t) / (seconds * 1.15)) + md * 1.25 * Math.exp((-6.9 * t) / seconds) + hi * 0.42 * Math.exp((-6.9 * t) / (seconds * 0.45)));
+      d[i] = tail * build * (low * 3.2 * warm * Math.exp((-6.9 * t) / (seconds * 1.15)) + md * 1.25 * Math.exp((-6.9 * t) / seconds) + hi * 0.42 * Math.exp((-6.9 * t) / (seconds * 0.45)));
     }
-    const echoes = c ? [0.013, 0.021, 0.034, 0.047, 0.061, 0.083] : [0.011, 0.024, 0.031, 0.052, 0.066, 0.079];
-    echoes.forEach((t, k) => { const at = Math.floor(t * sr * (0.6 + seconds / 5)); for (let j = 0; j < 24; j++) if (at + j < n) d[at + j] += (k % 2 ? -1 : 1) * (0.55 / (k + 1.5)) * Math.exp(-j / 6); });
+    if (place === 'stone') {
+      // sound comes back from each row a little later than from the row before, and only its brighter part
+      let was = 0;
+      for (let row = 0; row < 38; row++) {
+        const at = Math.floor(sr * (0.034 + row * 0.0052 + (c ? 0.0011 : 0))), g = 0.42 * Math.exp(-row / 13) * (0.7 + 0.3 * Math.abs(r()));
+        for (let j = 0; j < 40 && at + j < n; j++) { const x = r() * Math.exp(-j / 9); d[at + j] += g * (x - was * 0.85); was = x; }
+      }
+    }
+    const echoes = place === 'golden' ? (c ? [0.009, 0.017, 0.023, 0.031, 0.044, 0.058] : [0.012, 0.015, 0.027, 0.034, 0.041, 0.063]) : place === 'stone' ? [0.008, 0.0115] : c ? [0.013, 0.021, 0.034, 0.047, 0.061, 0.083] : [0.011, 0.024, 0.031, 0.052, 0.066, 0.079];
+    echoes.forEach((t, k) => { const at = Math.floor(t * sr * (0.6 + seconds / 5)); for (let j = 0; j < 24; j++) if (at + j < n) d[at + j] += (k % 2 ? -1 : 1) * ((place === 'golden' ? 0.8 : 0.55) / (k + 1.5)) * Math.exp(-j / 6); });
   }
   let e = 0;
   for (let c = 0; c < 2; c++) for (const v of buf.getChannelData(c)) e += v * v;

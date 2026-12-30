@@ -42,8 +42,11 @@ interface Player { seat: Seat; amp: number; until: number; way: number; pace: nu
 
 export class Stage {
   readonly renderer: THREE.WebGLRenderer;
-  readonly camera = new THREE.PerspectiveCamera(46, 1, 0.1, 120);
+  readonly camera = new THREE.PerspectiveCamera(46, 1, 0.1, 260);
   readonly you: ConductorFigure;
+  /** A second figure that shows the moves during practice. */
+  readonly teacher: ConductorFigure;
+  lesson: Frame | null = null;
   view: View = 'house';
   /** Fades the whole picture, 0 dark .. 1 lit. */
   light = 1;
@@ -100,7 +103,7 @@ export class Stage {
     this.tier = { ...TIERS[this.quality] };
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: !this.tier.bloom, powerPreference: 'high-performance' });
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.22;
+    this.renderer.toneMappingExposure = this.tier.bloom ? 1.22 : 1.02;
     this.renderer.shadowMap.enabled = this.tier.shadows;
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.renderer.shadowMap.autoUpdate = false;
@@ -116,7 +119,9 @@ export class Stage {
     this.scene.add(this.key, this.key.target, this.sky, this.band);
 
     this.you = new ConductorFigure(this.quality === 'light' ? 30 : 48);
-    this.scene.add(this.you.group);
+    this.teacher = new ConductorFigure(this.quality === 'light' ? 26 : 40);
+    this.teacher.own = new THREE.Color(0x8fc4ff);
+    this.scene.add(this.you.group, this.teacher.group);
     this.makeAir();
     this.resize();
     addEventListener('resize', () => this.resize());
@@ -298,7 +303,7 @@ export class Stage {
     const stand = merge([of(rod([0, 0.02, 0], [0, 0.78, 0], 0.011), STUFF.lacquer), ...[0, 2.1, 4.2].map((a) => of(rod([0, 0.12, 0], [Math.sin(a) * 0.22, 0.01, Math.cos(a) * 0.22], 0.008), STUFF.lacquer)), of(tilt(block([0, 0, 0], [0.44, 0.3, 0.012])), STUFF.lacquer), of(tilt(block([0, -0.15, 0.02], [0.44, 0.012, 0.04])), STUFF.lacquer)]);
     const paper = merge([tilt(page(-0.105)), tilt(page(0.105))]);
     const wood = own(inHall(new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide }), this.u, { prop: true }));
-    const ownPaper = own(inHall(new THREE.MeshStandardMaterial({ color: 0xffe9c4, emissive: 0xffb866, emissiveIntensity: 0.55, side: THREE.DoubleSide }), this.u, { prop: true, glow: 1 }));
+    const ownPaper = own(inHall(new THREE.MeshStandardMaterial({ color: 0xffe9c4, emissive: 0xffb866, emissiveIntensity: 0.24, side: THREE.DoubleSide }), this.u, { prop: true, glow: 1 }));
     const lay = (g: THREE.BufferGeometry, m: THREE.Material, list: { s: Seat; p: P3; turn: number }[], shade: boolean) => {
       const mesh = own(new THREE.InstancedMesh(own(g), m, list.length)), info = new Float32Array(list.length * 2);
       list.forEach((q, i) => { mesh.setMatrixAt(i, M.compose(new THREE.Vector3(...q.p), Q.setFromAxisAngle(Y, q.turn), one)); info.set([order.get(q.s)!, 0], i * 2); });
@@ -340,7 +345,7 @@ export class Stage {
 
   reset(): void {
     this.standing = 0; this.joyGoal = 0; this.houseGoal = this.view === 'podium' ? 0.55 : 1; this.rose = []; this.roses.count = 0; this.petals.visible = false;
-    this.queue = []; this.you.facing = 1; this.you.bow = 0;
+    this.queue = []; this.lesson = null; this.you.facing = 1; this.you.bow = 0;
     for (const p of this.players) { p.amp = 0; p.until = 0; }
   }
 
@@ -496,6 +501,10 @@ export class Stage {
     this.you.tint(u.uTint.value);
     this.camera.updateMatrixWorld();
     this.you.update(now.frame, dt, t, this.camera, now.level);
+    const tall = this.camera.aspect < 0.9;
+    this.teacher.beside.set(tall ? 0.95 : 1.42, -0.2, tall ? -0.4 : 0.55); this.teacher.glow = 0.8;
+    this.teacher.tint(u.uTint.value);
+    this.teacher.update(this.lesson, dt, t, this.camera, 0.4);
     if (this.finish) { this.finish.uniforms.uTime.value = t; }
     if (this.composer) this.composer.render(dt); else this.renderer.render(this.scene, this.camera);
     this.pace(dt);

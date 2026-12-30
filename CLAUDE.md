@@ -9,4 +9,5 @@
 - Every sound and score needs a licence that allows redistribution. Record it in CREDITS.md
   in the same commit that adds the file.
 - Camera frames never leave the browser. Don't add uploads, analytics or remote models.
+- Read DESIGN.md before changing how it looks or feels, and keep its table of techniques true.
 - `npm test`, then `npm run build`, before pushing.

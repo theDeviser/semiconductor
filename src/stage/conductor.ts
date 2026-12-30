@@ -13,6 +13,8 @@ export class ConductorFigure {
   facing = 1;
   glow = 1;
   bow = 0;
+  /** Where this figure stands, for a teacher beside you. */
+  readonly beside = V();
   readonly tip = V();
   private body: THREE.Mesh<THREE.BoxGeometry, THREE.ShaderMaterial>;
   private A = Array.from({ length: RODS }, () => new THREE.Vector4());
@@ -55,14 +57,14 @@ export class ConductorFigure {
     const place = (name: string, x: number, y: number, z: number, amount = k) => {
       const hipY = cy - 0.52, h = y - hipY, a = bow * 1.15;
       if (h > 0) { y = hipY + h * Math.cos(a) - z * Math.sin(a) * 0.3; z = z + h * Math.sin(a); }
-      return this.at(name, x + lean, y, -z * face, amount);
+      return this.at(name, x + lean + this.beside.x, y + this.beside.y, -z * face + this.beside.z, amount);
     };
     const J = (i: number, z: number, name: string, dx = 0, dy = 0, need = 0.35): THREE.Vector3 | null =>
       j && j[i * 3 + 2] > need ? place(name, j[i * 3] * UNIT + dx, cy + j[i * 3 + 1] * UNIT + dy, z) : null;
     const sides = [-1, 1] as const, limbs: [THREE.Vector3, THREE.Vector3, number, number][] = [], trunk: typeof limbs = [];
     const neck = place('neck', 0, cy + 0.075, -0.005), hip = place('hip', 0, cy - 0.5, 0);
     const head = J(0, 0.03, 'head', 0, 0.02) ?? place('head', 0, cy + 0.27, 0.02);
-    head.y = Math.max(head.y, cy - 0.2);
+    head.y = Math.max(head.y, cy - 0.2 + this.beside.y);
     const sh: THREE.Vector3[] = [], hands: THREE.Vector3[] = [];
     sides.forEach((s, i) => {
       const hand = i ? f.right : f.left;
@@ -71,13 +73,13 @@ export class ConductorFigure {
       const reach = Math.hypot(hx - s * 0.5 * UNIT, hy), cap = 0.66, sc = reach > cap ? cap / reach : 1;
       const far = seen ? 0.12 + Math.sqrt(Math.max(0, cap * cap - Math.min(cap, reach) ** 2)) * 0.55 : 0.04;
       const H = place(`h${i}`, s * 0.5 * UNIT + (hx - s * 0.5 * UNIT) * sc, cy + hy * sc, far, seen ? 1 - Math.exp(-dt * 45) : k * 0.3);
-      const E = J(5 + i, far * 0.45, `e${i}`, 0, 0, 0.5) ?? place(`e${i}`, (S.x - lean + H.x - lean) / 2 + s * 0.12, (S.y + H.y) / 2 - 0.12, far * 0.4);
+      const E = J(5 + i, far * 0.45, `e${i}`, 0, 0, 0.5) ?? place(`e${i}`, (S.x + H.x) / 2 - lean - this.beside.x + s * 0.12, (S.y + H.y) / 2 - this.beside.y - 0.12, far * 0.4);
       sh.push(S); hands.push(H);
       const wrist = V().subVectors(H, E); const wl = wrist.length() || 1; wrist.divideScalar(wl);
       limbs.push([S, E, 0.05, 0.036], [E, H, 0.038, 0.021], [H, V().copy(H).addScaledVector(wrist, 0.055), 0.026, 0.028]);
       const hx2 = hip.x + s * 0.06;
       const knee = place(`k${i}`, s * 0.13, (cy - 0.54 + FLOOR) / 2 + sink * 0.1, 0.02 + sink * 0.5);
-      const foot = this.at(`f${i}`, s * 0.15, FLOOR + 0.04, 0, 1);
+      const foot = this.at(`f${i}`, s * 0.15 + this.beside.x, FLOOR + 0.04 + this.beside.y, this.beside.z, 1);
       limbs.push([new THREE.Vector3(hx2, hip.y - 0.03, hip.z), knee, 0.086, 0.052], [knee, foot, 0.052, 0.032]);
     });
     const mix = (a: THREE.Vector3, b: THREE.Vector3, t: number) => V().lerpVectors(a, b, t);
@@ -101,7 +103,9 @@ export class ConductorFigure {
     this.trails[1].push(hands[0], now, cam, f.left.seen, this.glow * 0.6 * (0.4 + level));
   }
 
-  tint(c: THREE.Color): void { this.color.value.copy(c).lerp(new THREE.Color(0xffe3b8), 0.6); }
+  /** Fixes the colour, for the teacher. */
+  own: THREE.Color | null = null;
+  tint(c: THREE.Color): void { if (this.own) { this.color.value.copy(this.own); return; } this.color.value.copy(c).lerp(new THREE.Color(0xffe3b8), 0.6); }
 }
 
 const LONG = 56, LIFE = 0.62;

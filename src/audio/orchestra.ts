@@ -1,6 +1,7 @@
 import type { Group, Inst, Note, Score, SizeId } from '../types';
 import type { Follower } from '../conduct/follower';
-import { applause, hallResponse } from './hall';
+import { applause, ECHO, hallResponse } from './hall';
+import type { Echo } from './hall';
 import { fileOf, Sampler } from './sampler';
 import type { Player, Voice } from './sampler';
 
@@ -63,7 +64,8 @@ export class Orchestra {
   private size: SizeId = 2;
   private score: Score | null = null;
   private tuning: Voice[] = [];
-  private responses = new Map<number, AudioBuffer>();
+  private responses = new Map<string, AudioBuffer>();
+  private place: Echo = 'wooden';
 
   constructor() {
     this.ctx = new AudioContext({ latencyHint: 'interactive' });
@@ -101,11 +103,14 @@ export class Orchestra {
     return Math.sqrt(e / d.length);
   }
 
+  setPlace(p: Echo): void { this.place = p; this.setSize(this.size); }
+
   setSize(size: SizeId): void {
     this.size = size;
-    const secs = [1.1, 1.5, 1.9, 2.3][size];
-    if (!this.responses.has(secs)) this.responses.set(secs, hallResponse(this.ctx, secs));
-    this.room.buffer = this.responses.get(secs)!;
+    const secs = ECHO[this.place].seconds[size], name = this.place + size;
+    if (!this.responses.has(name)) this.responses.set(name, hallResponse(this.ctx, secs, this.place));
+    this.room.buffer = this.responses.get(name)!;
+    this.send.gain.setTargetAtTime(ECHO[this.place].wet, this.now, 0.1);
     this.master.gain.setTargetAtTime(db([3.5, 1.5, 0, -1][size]), this.now, 0.2);
     for (const s of this.sections.values()) this.seat(s);
   }

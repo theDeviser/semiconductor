@@ -1,0 +1,47 @@
+# Design notes
+
+The point is how it feels: people start shy, loosen up, laugh, and end with a bow. Conducting
+comes first, sound second, pictures third. When they compete for time on a slow machine,
+drawing gives way.
+
+## Rules for the feel
+
+- The orchestra predicts the next beat and leans toward the conductor. It never jumps.
+- Left and right on screen always match the person's own, in every view used while conducting.
+- One voice on screen, never chatty: a hint, a cue or a joke, with room between them. Jokes are
+  about the players, never the person. None in the first seconds or near the end.
+- Applause is always warm. There is no score to fail.
+- Nobody is trapped: setup, practice and naming can all be skipped, and move on by themselves.
+- Wording never assumes who the conductor is.
+
+## Techniques, and why each is or isn't here
+
+| Technique | Decision | How it's used |
+| --- | --- | --- |
+| Procedural modelling | Yes | No model files at all. Halls, seats, organ, statues, instruments and bodies are built from numbers, so a bigger orchestra gets a bigger room. Bodies are smooth surfaces grown over a skeleton (`stage/flesh.ts`) |
+| PBR materials | Yes, for matter only | Varnish, brass, silver, copper, limestone, boards. Players stay pure light, so real instruments in glowing hands is the contrast that makes the picture |
+| Instancing | Yes, everywhere | One draw call per kind of player, chair, pipe, statue or listener. About 80 to 115 draw calls for a full stage |
+| Global illumination | A lighter form | Full bounced light is too heavy beside body tracking. Three cheap parts stand in: a light probe for reflections, soft shadows painted once onto the floor, and seven soft lamps that are the sections themselves, so wood and brass pick up the colour of whoever is playing |
+| Shaders | Yes | Bodies, sky, fire, petals and beat ripples. The conductor is one continuous body found by ray marching, so joints never show |
+| Volumetrics | Yes, faked | Beams are single cones, bright where you look along them, with drifting haze on strong machines. True marched fog cost too much for what it added |
+| Particles | Yes | A spark for every note (higher notes climb higher), grains around each player, dust in the beams, petals. Roses are real objects that land and stay |
+| Camera paths | Yes, but not while conducting | A curve carries you in through each place, out at the curtain, and between angles when you watch yourself. During the music the camera only breathes slowly |
+
+Reduced motion in the system settings turns the flights off.
+
+## Quality
+
+`TIERS` in `stage/stage.ts` has three levels: full (laptops), balanced, and light (phones). If
+frames fall below about 42 a second for a while, the stage steps down by itself: resolution,
+haze, glow, resolution again, dust.
+
+## Places
+
+Each file in `src/places` returns a `Hall`: its shapes, its mood (light, sky, beams), the camera
+spots that depend on it, and the way in. `kit.ts` holds what they share. Only the chosen place is
+downloaded. Echoes live in `audio/hall.ts`.
+
+- Golden hall: 48.8 by 19.1 by 17.75 m in the original, a long narrow box with gilded figures along
+  the walls, a coffered ceiling, an organ, and about two seconds of echo when full.
+- Stone theatre: a round floor about 20 m across, 34 rows below the walkway and 21 above in the
+  original, gateways at both sides, and very little echo. Sound returns from the floor and the rows.

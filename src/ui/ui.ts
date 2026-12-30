@@ -4,10 +4,12 @@ import '@fontsource-variable/instrument-sans';
 import './style.css';
 import type { PieceInfo, SizeId } from '../types';
 import { SIZES } from '../types';
+import { PLACES } from '../places';
+import type { PlaceId } from '../places';
 
 export const NAME = 'Tutti';
 export type Way = 'camera' | 'pointer' | 'keys';
-export type Screen = 'house' | 'ready' | 'play' | 'after' | 'watch' | 'none';
+export type Screen = 'door' | 'house' | 'ready' | 'play' | 'after' | 'watch' | 'none';
 
 const TONES = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
 export const toneOf = (tonic: string): number => ({ C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 })[tonic[0] as 'C']! + (/[♯#]/.test(tonic) ? 1 : /[♭b]/.test(tonic.slice(1)) ? -1 : 0);
@@ -26,6 +28,7 @@ const btn = (cls: string, text: string, f: () => void, label = ''): HTMLButtonEl
 
 export interface Hooks {
   pick(id: string): void; size(s: SizeId): void; key(by: number): void; way(w: Way): void;
+  place(p: PlaceId): void; name(n: string): void; practise(): void; skipPractice(): void;
   start(): void; listen(): void; stop(): void; mute(): void; again(): void; watch(): void; home(): void; skip(): void;
 }
 
@@ -39,10 +42,25 @@ export class Ui {
     through: el('i'), piece: el('b'), feel: el('span'), mark: el('div', 'mark'), say: el('div', 'say'), pKey: el('span'), pSize: el('span'), mute: null as HTMLButtonElement | null,
     bravo: el('h2'), line: el('p', 'line'), facts: el('div', 'facts num'), acts: el('div', 'acts'), replay: null as HTMLButtonElement | null,
   };
+  private who = { input: el('input'), row: el('p', 'who-row'), name: el('b'), change: null as HTMLButtonElement | null };
+  private where = { ways: new Map<PlaceId, HTMLButtonElement>(), line: el('p', 'fine') };
+  private learn = { dots: el('div', 'dots'), skip: null as HTMLButtonElement | null };
+  private by = el('p', 'by');
   private hush = 0;
 
   constructor(root: HTMLElement, pieces: PieceInfo[], h: Hooks, touch: boolean) {
     const $ = this.$;
+    // the door
+    const { who, where, learn } = this;
+    who.input.type = 'text'; who.input.maxLength = 60; who.input.autocomplete = 'given-name'; who.input.spellcheck = false; who.input.dir = 'auto'; who.input.enterKeyHint = 'go'; who.input.setAttribute('aria-label', 'Your name'); who.input.placeholder = 'Your name';
+    const form = el('form', 'door-form', '', who.input, btn('go', 'Come in', () => form.requestSubmit()));
+    form.onsubmit = (e) => { e.preventDefault(); h.name(who.input.value); };
+    const door = el('section', 'door', '', el('div', '', '', el('p', 'tonight', 'The players are warming up.'), el('h2', '', 'Who’s conducting tonight?'), form, el('p', 'fine', 'Your name stays on this device.'), btn('quiet', 'Skip', () => h.name(''))));
+    who.change = btn('quiet', 'Change', () => { this.show('door'); who.input.select(); });
+    who.row.append(el('span', '', 'Tonight’s conductor'), who.name, who.change);
+    const halls = el('div', 'ways halls');
+    for (const p of PLACES) { const b = btn('', p.name.replace('The ', '').replace(/^./, (x) => x.toUpperCase()), () => h.place(p.id)); where.ways.set(p.id, b); halls.append(b); }
+    learn.skip = btn('quiet', 'Skip the practice', () => h.skipPractice());
     // programme
     const list = el('div', 'scroll');
     for (const p of pieces) {
@@ -62,12 +80,12 @@ export class Ui {
       if (w === 'keys' && touch) continue;
       const b = btn('', t, () => h.way(w)); $.ways.set(w, b); ways.append(b);
     }
-    const panel = el('div', 'panel', '', sizes, key, ways, btn('go', 'Take the podium', () => h.start()), el('div', 'last', '', $.private, btn('quiet', 'Just listen', () => h.listen())));
-    const house = el('section', 'house', '', el('header', 'title', '', el('h1', '', NAME), el('p', '', 'An orchestra that follows your hands.')), el('div', 'programme', '', list), panel);
+    const panel = el('div', 'panel', '', el('div', 'hall-pick', '', halls, where.line), sizes, key, ways, btn('go', 'Take the podium', () => h.start()), el('div', 'last', '', btn('quiet', 'Practise first', () => h.practise()), btn('quiet', 'Just listen', () => h.listen())), $.private);
+    const house = el('section', 'house', '', el('header', 'title', '', el('h1', '', NAME), el('p', '', 'An orchestra that follows your hands.'), who.row), el('div', 'programme', '', list), panel);
     // getting ready
     $.barBox.append($.bar);
     $.readySkip = btn('quiet', 'Use the mouse instead', () => h.skip());
-    const ready = el('section', 'ready', '', el('div', '', '', $.head, $.sub, $.barBox, $.readySkip));
+    const ready = el('section', 'ready', '', el('div', '', '', learn.dots, $.head, $.sub, $.barBox, $.readySkip, learn.skip));
     $.head.setAttribute('aria-live', 'polite');
     // performance
     $.mute = btn('tool text', 'Mute', () => h.mute());
@@ -76,10 +94,10 @@ export class Ui {
     // curtain
     $.replay = btn('go', 'Watch yourself', () => h.watch());
     $.acts.append($.replay, btn('pill', 'Conduct again', () => h.again()), btn('pill', 'Back to the programme', () => h.home()));
-    const after = el('section', 'after', '', el('div', 'card', '', $.bravo, $.line, $.facts), $.acts);
+    const after = el('section', 'after', '', el('div', 'card', '', $.bravo, this.by, $.line, $.facts), $.acts);
     const watch = el('section', 'watch', '', el('div', 'cap', '', el('b', '', 'You, as the hall saw you'), btn('pill', 'Done', () => h.stop())));
     $.say.setAttribute('role', 'status');
-    this.at = { house, ready, play, after, watch };
+    this.at = { door, house, ready, play, after, watch };
     root.append(...Object.values(this.at), $.say);
   }
 
@@ -94,6 +112,16 @@ export class Ui {
     const $ = this.$; $.slider.value = String(size); $.slider.style.setProperty('--k', `${(size / 3) * 100}%`); $.slider.setAttribute('aria-valuetext', `${SIZES[size].name}, ${players} players`);
     $.sizeName.textContent = SIZES[size].name; $.players.textContent = players === 1 ? 'one player' : `${players} players`; $.pSize.textContent = `${players} players`;
   }
+  name(n: string): void { this.who.name.textContent = n || 'You'; this.who.input.value = n; this.who.change!.textContent = n ? 'Change' : 'Add your name'; }
+  focusName(): void { this.who.input.focus({ preventScroll: true }); }
+  place(p: PlaceId): void { for (const [k, b] of this.where.ways) b.setAttribute('aria-pressed', String(k === p)); this.where.line.textContent = PLACES.find((x) => x.id === p)!.line; }
+  /** Dots for the practice; null hides them. */
+  practice(step: number | null, of = 4): void {
+    const { dots, skip } = this.learn; skip!.style.display = step === null ? 'none' : ''; dots.style.display = step === null ? 'none' : '';
+    this.at.ready.classList.toggle('learning', step !== null);
+    if (step !== null) dots.replaceChildren(...Array.from({ length: of }, (_, i) => el('i', i < step ? 'done' : i === step ? 'now' : '')));
+    this.$.readySkip!.style.display = step === null ? '' : 'none'; this.$.barBox.style.display = step === null ? '' : 'none';
+  }
   key(name: string): void { this.$.key.textContent = name; this.$.pKey.textContent = name; }
   way(w: Way): void {
     for (const [k, b] of this.$.ways) b.setAttribute('aria-pressed', String(k === w));
@@ -105,7 +133,7 @@ export class Ui {
   muted(m: boolean): void { this.$.mute!.textContent = m ? 'Unmute' : 'Mute'; }
   say(text: string, secs = 4.2): void { clearTimeout(this.hush); this.$.say.textContent = text; this.$.say.classList.add('on'); this.hush = window.setTimeout(() => this.quiet(), secs * 1000); }
   quiet(): void { this.$.say.classList.remove('on'); }
-  bravo(head: string, line: string, facts: [string, string][], replay: boolean): void {
-    const $ = this.$; $.bravo.textContent = head; $.line.textContent = line; $.facts.replaceChildren(...facts.map(([k, v]) => el('span', '', `${k} `, el('b', '', v)))); $.replay!.style.display = replay ? '' : 'none';
+  bravo(head: string, by: string, line: string, facts: [string, string][], replay: boolean): void {
+    const $ = this.$; $.bravo.textContent = head; this.by.textContent = by; this.by.style.display = by ? '' : 'none'; $.line.textContent = line; $.facts.replaceChildren(...facts.map(([k, v]) => el('span', '', `${k} `, el('b', '', v)))); $.replay!.style.display = replay ? '' : 'none';
   }
 }

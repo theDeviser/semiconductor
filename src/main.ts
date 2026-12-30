@@ -10,10 +10,13 @@ import { Keys, PointerBaton } from './conduct/pointer';
 import { Stage } from './stage/stage';
 import type { Quality } from './stage/stage';
 import { Encore, Take } from './take';
+import { loadPlace, PLACES } from './places';
+import type { PlaceId } from './places';
+import { Practice } from './practice';
 import { keyName, toneOf, Ui } from './ui/ui';
 import type { Way } from './ui/ui';
 
-type Phase = 'house' | 'loading' | 'setup' | 'playing' | 'curtain' | 'encore';
+type Phase = 'house' | 'loading' | 'setup' | 'practice' | 'playing' | 'curtain' | 'encore';
 
 const ask = new URLSearchParams(location.search);
 const touch = matchMedia('(pointer: coarse)').matches;
@@ -27,6 +30,24 @@ let phase: Phase = 'house', way: Way = touch ? 'pointer' : 'camera', size: SizeI
 let frame: Frame | null = null, listening = false, run = 0;
 let scenic = true, armed = false, calmSince = 0, startedAt = 0, endedAt = 0, bows = 0, bowing = false, nextView = 0, viewNo = 0;
 let hints: { when: (t: number) => boolean; text: string }[] = [], lastSay = 0, strange = 0, lastCue = -99;
+
+// small things worth remembering, on this device only
+const recall = (k: string): string => { try { return localStorage.getItem(`tutti.${k}`) ?? ''; } catch { return ''; } };
+const keep = (k: string, v: string) => { try { if (v) localStorage.setItem(`tutti.${k}`, v); else localStorage.removeItem(`tutti.${k}`); } catch { /* private window */ } };
+let name = recall('name'), place: PlaceId = (PLACES.some((p) => p.id === recall('place')) ? recall('place') : 'wooden') as PlaceId;
+let practice: Practice | null = null, wantPractice = false, closed = false, wasT = 0;
+
+/** Tidies a name: any script, no stray spaces, and never longer than a line can hold. */
+function tidy(n: string): string {
+  const t = n.normalize('NFC').replace(/[\p{Cc}\p{Cs}\p{Co}\u202A-\u202E\u2066-\u2069]/gu, '').replace(/\s+/g, ' ').trim();
+  const cut = typeof Intl.Segmenter === 'function' ? [...new Intl.Segmenter().segment(t)].map((x) => x.segment) : [...t];
+  return cut.slice(0, 40).join('');
+}
+function setName(n: string): void {
+  name = tidy(n); keep('name', name); keep('met', 'yes');
+  ui.name(name); ui.show('house');
+  if (phase === 'house' && stage.view !== 'house') stage.go('house', 4);
+}
 
 const clock = () => band?.now ?? 0;
 const gestures = new Gestures(), camera = new Camera(clock), baton = new PointerBaton(document.getElementById('touch')!, clock), keys = new Keys(clock);
@@ -51,11 +72,21 @@ async function pick(id: string): Promise<void> {
   const s = await loadScore(id);
   if (mine !== picking) return;
   score = s;
-  if (!stage.place) await stage.setPlace('wooden');
+  if (!stage.place) await stage.setPlace(place);
   await dim(0.12);
   if (mine !== picking) return;
   seat();
   lightUp();
+}
+
+async function setPlace(p: PlaceId): Promise<void> {
+  if (p === place && stage.place === p) return;
+  place = p; keep('place', p); ui.place(p);
+  await Promise.all([dim(0.3), loadPlace(p)]);
+  if (place !== p) return;
+  await stage.setPlace(p);
+  band?.setPlace(p);
+  seat(); lightUp();
 }
 
 // the picture fades while the hall is rebuilt
@@ -95,9 +126,10 @@ async function begin(listen: boolean): Promise<void> {
   band ??= new Orchestra();
   const resumed = band.ctx.resume();
   if (first) band.onNote = (n) => { stage.strike(n, n.at - band!.now); if (phase === 'playing') take.notes++; };
-  if (ask.has('debug')) (window as any).tutti = { band, stage, get follower() { return follower; }, get phase() { return phase; }, gestures, camera, get take() { return take; } };
+  if (ask.has('debug')) (window as any).tutti = { band, stage, get follower() { return follower; }, get phase() { return phase; }, gestures, camera, get take() { return take; }, get practice() { return practice; } };
   stage.reset();
-  ui.show('ready'); ui.ready('The players are taking their seats.', piece.title); ui.load(0);
+  practice = null; stage.lesson = null; ui.practice(null);
+  ui.show('ready'); ui.ready(name && !listen ? `Welcome, ${name}.` : 'The players are taking their seats.', name && !listen ? 'The players are taking their seats.' : piece.title); ui.load(0);
   let watching: Promise<string> | null = null;
   if (!listen && way === 'camera') { camera.recentre(); watching = camera.open(); }
   scenic = first;
@@ -106,7 +138,7 @@ async function begin(listen: boolean): Promise<void> {
   try {
     await band.sampler.open();
     if (mine !== run) return;
-    band.setMuted(muted); band.key = key; band.setSize(size); band.setScore(score);
+    band.setMuted(muted); band.key = key; band.setPlace(place); band.setSize(size); band.setScore(score);
     await band.sampler.load(insts(), Orchestra.arts(score), touch, (k) => { if (mine === run) ui.load(k); });
   } catch (e) {
     console.warn(e);
@@ -144,7 +176,10 @@ function usePointer(trouble: string): void {
 }
 
 function toPodium(): void {
-  armed = true;
+  if (!listening && (wantPractice || !recall('practised'))) return rehearse();
+  const mine = run; // a breath of silence, so that a hand still moving from before doesn't begin the piece
+  setTimeout(() => { if (mine === run) armed = true; }, 900);
+  calmSince = 1;
   stage.go('podium', scenic ? 6 : 2.8, scenic);
   scenic = false;
   band!.hush(0.9);
@@ -152,10 +187,50 @@ function toPodium(): void {
   ui.ready(listening ? 'Listen.' : way === 'camera' ? 'They’re watching you.' : 'The hall is quiet.', tip);
 }
 
+// --- the practice -----------------------------------------------------------
+
+function rehearse(): void {
+  phase = 'practice'; armed = true; wantPractice = false; closed = false;
+  practice = new Practice(score, way, touch);
+  follower = new Follower(practice.score);
+  band!.hush(0.8); band!.setScore(practice.score); band!.rewind();
+  stage.go('setup', scenic ? 5 : 2.4, scenic); scenic = false;
+  practice.begin(clock()); wasT = clock();
+  ui.ready('A quick practice first.', ''); ui.practice(0);
+}
+
+function rehearsing(now: number, level: number, aim: number, pull: number): void {
+  const p = practice!, dt = Math.min(0.1, now - wasT); wasT = now;
+  const fresh = p.update(now, dt, { level, aim, pull, raised: false, resting: false }, follower!, closed);
+  closed = false;
+  if (fresh) {
+    if (p.over) return practised();
+    if (p.lesson === 'hold') { band!.silence(0.5); follower = new Follower(p.last); follower.mode = 'maestro'; band!.setScore(p.last); band!.rewind(); }
+  }
+  const w = p.words(now);
+  ui.ready(w.head, w.sub); ui.practice(p.step);
+  stage.lesson = way === 'keys' || w.done ? null : p.show(now);
+}
+
+/** Straight on into the performance. */
+function practised(): void {
+  keep('practised', 'yes');
+  const mine = run;
+  practice = null; stage.lesson = null; armed = false; phase = 'setup';
+  ui.practice(null); ui.load(null);
+  ui.ready(name ? `You’re all set, ${name}.` : 'You’re all set.', `Next: ${piece.title}.`);
+  band!.silence(0.6);
+  setTimeout(() => {
+    if (mine !== run) return;
+    band!.setScore(score); band!.rewind(); follower = new Follower(score); gestures.reset(); hints = coaching(); calmSince = 1;
+    toPodium();
+  }, 2600);
+}
+
 /** Camera only: into the frame, arms wide, hands up, silence. */
 let lastSeen = -9, inFrame = 0, wasNow = 0;
 function prepare(now: number): void {
-  if (way !== 'camera' || listening || armed) return;
+  if (way !== 'camera' || listening || armed || calmSince === 1) return;
   const dt = Math.min(0.2, Math.max(0, now - wasNow)), other = touch ? 'Use touch instead' : 'Use the mouse instead';
   wasNow = now;
   if (camera.present) { lastSeen = now; inFrame += dt; }
@@ -181,15 +256,16 @@ function firstBeat(at: number): void {
 }
 
 const onBeat = (t: number, strength: number) => {
-  if (!follower || !band || !armed || (phase !== 'setup' && phase !== 'playing') || follower.state === 'ended') return;
+  if (!follower || !band || !armed || (phase !== 'setup' && phase !== 'playing' && phase !== 'practice') || follower.state === 'ended') return;
   const now = band.now;
+  if (phase === 'practice') { practice!.heard(t); follower.beat(t, now); stage.beat(strength); return; }
   if (follower.state === 'waiting') firstBeat(now);
   follower.beat(t, now);
   take.beats.push({ t: now, strength });
   stage.beat(strength);
 };
 gestures.onBeat = onBeat;
-gestures.onClose = () => { if (follower?.waitingAt != null) follower.cutoff(clock()); };
+gestures.onClose = () => { closed = true; if (follower?.waitingAt != null) follower.cutoff(clock()); };
 keys.onBeat = (t) => onBeat(t, 0.7);
 const hear = (f: Frame) => { frame = f; gestures.push(f); };
 camera.onFrame = (f) => { hear(f); };
@@ -253,7 +329,7 @@ function applause(now: number): void {
   if (curtainStep === 1 && t > 2.6) { curtainStep = 2; }
   if (curtainStep === 2 && t > 5) {
     curtainStep = 3;
-    ui.bravo('Bravo.', listening ? 'Now it’s your turn. They’re still in their seats.' : s.line, listening ? [] : s.facts, !listening && take.moments.length > 300);
+    ui.bravo('Bravo.', name && !listening ? name : '', listening ? 'Now it’s your turn. They’re still in their seats.' : s.line, listening ? [] : s.facts, !listening && take.moments.length > 300);
     ui.show('after');
     if (!listening) ui.say('', 0.01);
   }
@@ -293,6 +369,7 @@ function home(): void {
   band?.silence(0.5); band?.setMuted(muted);
   camera.close(); baton.close(); keys.close();
   follower = null; auto = null; encore = null; frame = null;
+  practice = null; ui.practice(null);
   stage.reset(); stage.go('house', 4);
   ui.show('house'); ui.quiet();
 }
@@ -319,7 +396,7 @@ function loop(ms: number): void {
     if (follower && phase === 'playing' && way === 'keys') level = clamp(level * 0.75 + writtenLevel(score, follower.pos, score.pulse * 2) * 0.25);
 
     if (phase === 'setup') prepare(now);
-    if (follower && (phase === 'playing' || phase === 'setup')) {
+    if (follower && (phase === 'playing' || phase === 'setup' || phase === 'practice')) {
       follower.update(now);
       band.level = level; band.aim = aim; band.pull = pull;
       if (phase === 'playing') {
@@ -332,6 +409,10 @@ function loop(ms: number): void {
         const f = frame && { ...frame, left: { ...frame.left }, right: { ...frame.right } };
         take.keep({ t: now, frame: way === 'keys' && !listening ? null : f, pos: follower.pos, rate: follower.rate, limit: follower.limit, state: follower.state, waitingAt: follower.waitingAt, level, aim, pull, key, size, next });
         if (follower.state === 'ended') { summed = take.summary((p) => writtenRate(score, p)); curtainStep = 0; finish(now); }
+      } else if (phase === 'practice') {
+        band.tick(follower, 0.11);
+        next = clamp(follower.untilBeat / (follower.grid / Math.max(0.05, follower.rate))); guide = practice!.lesson === 'beat' ? 1 : 0.35;
+        rehearsing(now, level, aim, pull);
       } else { next = 1; guide = armed ? 0.6 + 0.4 * Math.sin(now * 3) : 0; }
     }
     if (phase === 'curtain') applause(now);
@@ -346,11 +427,11 @@ function loop(ms: number): void {
         if (now > nextView) { stage.go(VIEWS[viewNo++ % VIEWS.length], 3.6); nextView = now + 13; }
       }
     }
-    if (way === 'keys' && !listening && (phase === 'setup' || phase === 'playing')) frame = keyed(next, level);
+    if (way === 'keys' && !listening && (phase === 'setup' || phase === 'playing' || phase === 'practice')) frame = keyed(next, level);
   }
   stage.you.glow += (1 - stage.you.glow) * (1 - Math.exp(-dt * 1.6));
   const shown = phase === 'house' || phase === 'loading' ? null : frame ?? REST;
-  stage.update(dt, { level, aim, pull, next, guide, loud, frame: shown }, (i) => (band && phase === 'playing' ? band.favour(i) : 0));
+  stage.update(dt, { level, aim, pull, next, guide, loud, frame: shown }, (i) => (band && (phase === 'playing' || phase === 'practice') ? band.favour(i) : 0));
 }
 const REST: Frame = { t: 0, left: { x: 0, y: 0, seen: false }, right: { x: 0, y: 0, seen: false }, crouch: 0, lean: 0 };
 /** With the keyboard there are no hands to copy, so the figure beats time by itself. */
@@ -366,18 +447,21 @@ ui = null as unknown as Ui;
   pieces = await loadIndex();
   ui = new Ui(document.getElementById('ui')!, pieces, {
     pick: (id) => void pick(id), size: (s) => void setSize(s), key: shiftKey, way: setWay,
-    start: () => void begin(false), listen: () => void begin(true), stop, home,
+    place: (p) => void setPlace(p), name: setName, practise: () => { wantPractice = true; void begin(false); }, skipPractice: () => practised(),
+    start: () => { wantPractice = false; void begin(false); }, listen: () => void begin(true), stop, home,
     mute: () => { muted = !muted; band?.setMuted(muted); ui.muted(muted); },
     again: () => { baton.close(); band?.silence(0.6); void begin(listening); }, watch: watchBack,
     skip: () => { if (phase === 'house') { home(); return; } way = 'pointer'; ui.way(way); camera.close(); frame = null; gestures.reset(); gestures.latency = 0; baton.open(); toPodium(); },
   }, touch);
   const w = ask.get('way') as Way | null;
   setWay(w ?? way);
+  if (PLACES.some((p) => p.id === ask.get('place'))) place = ask.get('place') as PlaceId;
+  ui.place(place); ui.name(name); ui.practice(null);
   if (ask.has('size')) size = clamp(+ask.get('size')!, 0, 3) as SizeId;
   lightGoal = 0; stage.light = 0;
   await Promise.all([document.fonts.ready, pick(pieces.some((p) => p.id === ask.get('piece')) ? ask.get('piece')! : 'ode')]);
   if (ask.has('key')) shiftKey(+ask.get('key')!);
-  ui.show('house');
+  if (recall('met') || ask.has('debug')) ui.show('house'); else { ui.show('door'); if (!touch) ui.focusName(); }
   requestAnimationFrame(loop);
 })();
 
