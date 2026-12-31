@@ -1,10 +1,10 @@
-import type { Frame, Inst, PieceInfo, Score, SizeId } from './types';
+import type { Frame, Group, Inst, PieceInfo, Score, SizeId } from './types';
 import { GROUP } from './types';
 import { loadIndex, loadScore, marking, writtenLevel, writtenRate } from './score';
 import { Orchestra, SEATS } from './audio/orchestra';
 import { Camera } from './conduct/camera';
 import { AutoConductor } from './conduct/figure';
-import { calls, Entries, Lines, SIDE, Temper, upper } from './company';
+import { calls, Entries, Lines, SIDE, sounding, Temper, upper } from './company';
 import type { Entry } from './company';
 import { Follower } from './conduct/follower';
 import { Gestures } from './conduct/gestures';
@@ -281,12 +281,13 @@ function rehearse(): void {
 
 function rehearsing(now: number, level: number, aim: number, pull: number): void {
   const p = practice!, dt = Math.min(0.1, now - wasT); wasT = now;
-  const fresh = p.update(now, dt, { level, aim, pull, raised: false, resting: false }, follower!, closed);
+  const fresh = p.update(now, dt, { level, aim, pull, raised: false, resting: false, moving: way !== 'keys' && !!gestures.reading.moving }, follower!, closed);
   closed = false;
   if (fresh) {
     if (p.over) return practised();
     if (p.lesson === 'hold') { band!.silence(0.5); follower = new Follower(p.last); follower.mode = 'maestro'; band!.setScore(p.last); band!.rewind(); }
   }
+  if (p.again(follower!)) { follower = new Follower(p.last); follower.mode = 'maestro'; band!.rewind(); }
   const w = p.words(now);
   glowing = p.glowing ? { insts: insts().filter((i) => GROUP[i] === p.glowing), k: 0.6 + 0.4 * Math.sin(now * 5) } : null;
   ui.ready(w.head, w.sub); ui.practice(p.step);
@@ -363,18 +364,33 @@ function coaching(): typeof hints {
   const r = gestures.reading;
   if (way === 'keys') return [{ when: (t) => t > 9, text: 'Up and down arrows change how loud they play.' }, { when: (t) => t > 24, text: 'Left and right call on one side of the orchestra.' }];
   return [
-    { when: (t) => t > 9 && r.level < 0.45, text: 'Bigger gestures, bigger sound.' },
-    { when: (t) => t > 24 && r.level > 0.62, text: 'Small movements make them whisper.' },
-    { when: (t) => t > 26, text: 'Lean toward a section to bring it out.' },
+    // a hint only helps when the music agrees with it
+    { when: (t) => t > 9 && r.level < 0.45 && asked() > 0.5, text: 'Bigger gestures, bigger sound.' },
+    { when: (t) => t > 14 && r.level > 0.62 && asked() < 0.45, text: 'Small movements make them whisper.' },
+    { when: (t) => t > 20 && plays('low strings'), text: 'Lean to the cellos, on your right, to bring them out.' },
+    { when: (t) => t > 26 && plays('high strings'), text: 'Lean to the violins, on your left, to bring them out.' },
     { when: (t) => t > 40 && way === 'camera', text: 'Hands on your head changes the view. One of them is the score.' },
     { when: (t) => t > 40 && way !== 'camera' && !touch, text: 'Press V to change the view. One of them is the score.' },
-    { when: (t) => t > 52, text: 'Slow down, and they’ll slow down with you.' },
+    { when: (t) => t > 52 && !!follower && follower.rate > follower.written * 0.9, text: 'Slow down, and they’ll slow down with you.' },
   ];
+}
+/** How loud the page is around here, and whether a family has anything to play. */
+const asked = () => (follower ? writtenLevel(score, follower.pos, score.pulse * 8) : 0.5);
+const plays = (g: Group) => !!follower && sounding(score, [g], follower.pos, follower.pos + score.pulse * 6);
+let reaching = 0, rested = 0;
+/** Someone reaches for players who have nothing to play yet. Say so, or they'll think it's their fault. */
+function resting(aim: number, pull: number, dt: number): string | null {
+  const side: Group = aim < 0 ? 'high strings' : 'low strings';
+  reaching = Math.abs(aim) > 0.45 && pull > 0.4 && score.parts.some((p) => GROUP[p.inst] === side) && !sounding(score, [side], follower!.pos - score.pulse, follower!.pos + score.pulse * 4) ? reaching + dt : 0;
+  if (reaching < 1.2 || rested > 1) return null;
+  reaching = 0; rested++;
+  const next = score.parts.some((p) => GROUP[p.inst] === side && p.notes.some((n) => n.t > follower!.pos));
+  return `The ${side === 'high strings' ? 'violins' : 'cellos'} are resting. ${next ? 'They’ll glow before they come in.' : 'They’re done for tonight.'}`;
 }
 let entries: Entries | null = null, temper = new Temper(), lines = new Lines(() => true), glowing: { insts: Inst[]; k: number } | null = null, fell = false, steady = 1, cuesOn = recall('cues') !== 'off', named = 0;
 /** Before every performance the players are fresh, and have forgotten everything. */
 function freshPlayers(): void {
-  entries = new Entries(score); temper = new Temper(); lines = new Lines((i) => score.parts.some((p) => p.inst === i)); glowing = null; steady = 1; named = 0;
+  entries = new Entries(score); temper = new Temper(); lines = new Lines((i) => score.parts.some((p) => p.inst === i)); glowing = null; steady = 1; named = 0; reaching = rested = 0;
 }
 function toggleCues(): void { cuesOn = !cuesOn; keep('cues', cuesOn ? '' : 'off'); ui.cues(cuesOn); }
 
@@ -382,7 +398,7 @@ function toggleCues(): void { cuesOn = !cuesOn; keep('cues', cuesOn ? '' : 'off'
 function company(now: number, level: number, aim: number, pull: number): void {
   const landed = fell; fell = false; glowing = null;
   if (!entries || !cuesOn || !follower) return;
-  const c = entries.coming(follower.pos);
+  const c = entries.coming(follower.pos, follower.rate);
   if (c && !c.entry.done) {
     glowing = { insts: c.entry.insts, k: c.glow * (0.75 + 0.25 * Math.sin(now * 7)) };
     if (!listening && c.glow > 0.35 && !told.has(c.entry) && now - lastSay > (named < 3 ? 5 : 9)) { told.add(c.entry); named++; ui.say(invite(c.entry), 2.2); lastSay = now; }
@@ -402,7 +418,7 @@ function invite(e: Entry): string {
 }
 
 /** One voice, never chatty: a hint, a cue or a joke, with room between them. */
-function speak(now: number, dt: number): void {
+function speak(now: number, dt: number, aim: number, pull: number): void {
   if (!follower || listening) return;
   const t = now - startedAt, left = (score.length - follower.pos) / Math.max(0.2, follower.rate), playing = follower.state === 'playing' && follower.waitingAt === null;
   const say = (text: string | null, secs?: number) => { if (text) { ui.say(text, secs); lastSay = now; } };
@@ -412,6 +428,8 @@ function speak(now: number, dt: number): void {
     if (f.kind === 'grumble') stage.glance(3); else stage.beam(f.kind === 'beam' ? 0.24 : 0.3);
     if (now - lastSay > 3) return say(lines.pick(`${f.kind}_${f.why}`), 4);
   }
+  const hush = left > 10 && !glowing ? resting(aim, pull, dt) : null;
+  if (hush && now - lastSay > 2.5) return say(hush, 4);
   if (left < 14 || now - lastSay < 9 || glowing) return;
   const h = hints.findIndex((x) => x.when(t));
   if (h >= 0) { const [x] = hints.splice(h, 1); say(x.text, 5); }
@@ -562,6 +580,7 @@ function loop(ms: number): void {
     if (phase === 'setup') prepare(now);
     if (follower && (phase === 'playing' || phase === 'setup')) turnPages(follower.pos, phase === 'playing' && follower.state === 'playing' ? follower.rate : 0);
     if (follower && (phase === 'playing' || phase === 'setup' || phase === 'practice')) {
+      follower.moving = way !== 'keys' && !listening && !!r.moving;
       follower.update(now);
       band.level = level; band.aim = aim; band.pull = pull;
       if (phase === 'playing') {
@@ -569,11 +588,11 @@ function loop(ms: number): void {
         const beatSecs = follower.grid / Math.max(0.05, follower.rate);
         next = clamp(follower.untilBeat / beatSecs); guide = follower.state === 'playing' ? clamp(1.2 - (now - startedAt) / 40, 0.18, 1) : 0.7;
         const pace = follower.rate / follower.written, how = pace > 1.4 ? ', much faster' : pace > 1.13 ? ', faster' : pace < 0.62 ? ', much slower' : pace < 0.87 ? ', slower' : '';
-        ui.playing(follower.pos / score.length, follower.waitingAt !== null || follower.state === 'holding' ? 'Holding' : marking(score) + how, markOf(level));
-        company(now, level, aim, pull); speak(now, dt);
+        ui.playing(follower.pos / score.length, follower.waitingAt !== null ? (follower.limit >= score.length - 0.01 ? 'The last note' : 'They’re holding for you') : follower.state === 'holding' ? 'Waiting for your next beat' : marking(score) + how, markOf(level));
+        company(now, level, aim, pull); speak(now, dt, aim, pull);
         const f = frame && { ...frame, left: { ...frame.left }, right: { ...frame.right } };
         take.keep({ t: now, frame: way === 'keys' && !listening ? null : f, pos: follower.pos, rate: follower.rate, limit: follower.limit, state: follower.state, waitingAt: follower.waitingAt, level, aim, pull, key, size, next });
-        if (follower.state === 'ended') { summed = take.summary((p) => writtenRate(score, p), cuesOn && entries && entries.offered > 1 ? [entries.given, entries.offered] : null); glowing = null; curtainStep = 0; finish(now); }
+        if (follower.state === 'ended') { summed = take.summary((p) => writtenRate(score, p), cuesOn && entries ? entries.list : null); glowing = null; curtainStep = 0; finish(now); }
       } else if (phase === 'practice') {
         band.tick(follower, 0.11);
         next = clamp(follower.untilBeat / (follower.grid / Math.max(0.05, follower.rate))); guide = practice!.lesson === 'beat' ? 1 : 0.35;

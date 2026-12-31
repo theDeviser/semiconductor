@@ -26,14 +26,16 @@ export class Entries {
   }
 
   /** The entry that is close, and how brightly its players should glow, 0..1. */
-  coming(pos: number): { entry: Entry; glow: number } | null {
+  coming(pos: number, rate = 0): { entry: Entry; glow: number } | null {
     const p = this.score.pulse;
     while (this.i < this.list.length && pos > this.list[this.i].t + p * 0.75) this.i++;
     const e = this.list[this.i]; if (!e) return null;
     const left = (e.t - pos) / p; // in beats
-    if (left > 3.2) return null;
+    // about three beats of warning, and never less than two and a half seconds
+    const ahead = Math.min(8, Math.max(3.2, (2.5 * rate) / p));
+    if (left > ahead) return null;
     if (!e.near) { e.near = true; this.offered++; }
-    return { entry: e, glow: Math.min(1, (3.2 - left) / 1.4) * (left > 0 ? 1 : 1 + left / 0.75) };
+    return { entry: e, glow: Math.min(1, (ahead - left) / 1.4) * (left > 0 ? 1 : 1 + left / 0.75) };
   }
 
   /**
@@ -48,6 +50,11 @@ export class Entries {
     e.done = true; this.given++;
     return e;
   }
+}
+
+/** Is anyone in this family playing around here? Lets a hint be true. */
+export function sounding(score: Score, groups: Group[], from: number, to: number): boolean {
+  return score.parts.some((p) => groups.includes(GROUP[p.inst]) && p.notes.some((n) => n.t < to && n.t + n.d > from));
 }
 
 /** What the players call a family, for a line on screen. */

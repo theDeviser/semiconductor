@@ -48,13 +48,14 @@ This file is the map of the repository. How to work in it, and the rules, are in
 - [public/scores/](public/scores/): the 13 pieces
 - [public/models/](public/models/): the body tracking model
 - [public/notes/](public/notes/): the music font
+- [public/logo/](public/logo/): the name with the moving wave, and the still one
 - [public/_headers](public/_headers): camera, security, caching and search engine rules, for both hosts
 - [public/404.html](public/404.html), [public/preview.jpg](public/preview.jpg): the lost page, and the picture for shared links
 
 ## Everything else
 
 - [index.html](index.html): the page itself
-- [tests/](tests/): run with `npm test`. `conducting` and `feel` conduct as many kinds of people
+- [tests/](tests/): run with `npm test`. `conducting` and `feel` conduct as many kinds of people, `visitors` guards what puzzled the first test visitors
 - [dev/](dev/): `stage.html` shows the stage by itself
 - [scripts/](scripts/): copies the tracking library in before a build
 - [tools/](tools/README.md): rebuilds sounds, scores, model and font from their sources

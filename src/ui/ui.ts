@@ -3,6 +3,7 @@ import '@fontsource/instrument-serif/400-italic.css';
 import '@fontsource-variable/instrument-sans';
 import './style.css';
 import type { PieceInfo, SizeId } from '../types';
+import { asset } from '../score';
 import { NAME as PLAYERS, SIZES } from '../types';
 import type { Inst } from '../types';
 import type { Role } from '../open/arrange';
@@ -10,7 +11,7 @@ import { PLACES } from '../places';
 import { CREDITS } from './credits';
 import type { PlaceId } from '../places';
 import type { Shape } from '../clip';
-import { CONDUCTOR, NAME, REVIVAL, SEMI, TAGLINE } from '../brand';
+import { NAME, REVIVAL, TAGLINE } from '../brand';
 
 export type Way = 'camera' | 'pointer' | 'keys';
 export type Screen = 'door' | 'house' | 'ready' | 'play' | 'after' | 'watch' | 'clip' | 'own' | 'credits' | 'none';
@@ -25,6 +26,12 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = '', 
   if (text) e.textContent = text;
   e.append(...kids);
   return e;
+};
+/** The name, with a beat running through it. The still one is for people who ask for less motion. */
+const logo = (): HTMLPictureElement => {
+  const p = el('picture'), s = el('source'), i = el('img');
+  s.media = '(prefers-reduced-motion: reduce)'; s.srcset = asset('logo/still.svg');
+  i.src = asset('logo/wave.svg'); i.alt = NAME; p.append(s, i); return p;
 };
 const btn = (cls: string, text: string, f: () => void, label = ''): HTMLButtonElement => {
   const b = el('button', cls, text); b.type = 'button'; b.onclick = f; if (label) b.setAttribute('aria-label', label); return b;
@@ -105,7 +112,7 @@ export class Ui {
       const b = btn('', t, () => h.way(w)); $.ways.set(w, b); ways.append(b);
     }
     const panel = el('div', 'panel', '', el('div', 'hall-pick', '', halls, where.line), sizes, key, ways, btn('go', 'Take the podium', () => h.start()), el('div', 'last', '', btn('quiet', 'Practise first', () => h.practise()), btn('quiet', 'Just listen', () => h.listen())), $.private, el('p', 'fine cue', '', $.cues, btn('quiet', 'Change', () => h.cues(), 'Turn the glow before entries on or off'), document.createTextNode(' '), btn('quiet', 'Credits', () => this.show('credits'))));
-    const name = el('h1', '', '', el('i', '', SEMI), document.createTextNode(CONDUCTOR)); name.setAttribute('aria-label', NAME);
+    const name = el('h1', '', '', logo());
     const house = el('section', 'house', '', el('header', 'title', '', name, el('p', '', TAGLINE), el('p', 'revival', REVIVAL), who.row), el('div', 'programme', '', list), panel);
     // getting ready
     $.barBox.append($.bar);
@@ -215,6 +222,7 @@ export class Ui {
     f.frame.replaceChildren(v); void v.play().catch(() => {});
     f.head.textContent = 'Your clip is ready.'; f.sub.textContent = 'Only you have it. It goes nowhere unless you share it.'; f.bar.parentElement!.style.display = 'none';
     const save = el('a', 'go', 'Save it'); save.href = this.url; save.download = file.name;
+    save.onclick = () => { save.textContent = 'Saved'; f.sub.textContent = 'Look in your downloads. Only you have it.'; setTimeout(() => (save.textContent = 'Save it again'), 4000); };
     const share = navigator.canShare?.({ files: [file] }) ? btn('pill', 'Share', () => { v.pause(); void navigator.share({ files: [file] }).catch(() => {}); }) : null;
     const other: Shape = shape === 'tall' ? 'wide' : 'tall';
     f.acts.replaceChildren(save, ...(share ? [share] : []), btn('pill', `Make a ${other} one`, () => this.hooks.clip(other)), btn('pill', 'Back', () => this.hooks.stop()));

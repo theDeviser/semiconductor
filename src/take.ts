@@ -1,4 +1,6 @@
 import type { Follower } from './conduct/follower';
+import { calls } from './company';
+import type { Entry } from './company';
 import type { Frame, SizeId } from './types';
 
 /** One performance, kept in memory as movements and music, never as pictures. */
@@ -12,7 +14,9 @@ export class Take {
   keep(m: Moment): void { if (this.moments.length < 60 * 60 * 9) this.moments.push(m); }
 
   /** Something kind and true to say about it. */
-  summary(written: (pos: number) => number, entries: [number, number] | null = null): { line: string; facts: [string, string][]; joy: number } {
+  summary(written: (pos: number) => number, list: Entry[] | null = null): { line: string; facts: [string, string][]; joy: number } {
+    const met = list?.filter((e) => e.near) ?? [], entries: [number, number] | null = met.length > 1 ? [met.filter((e) => e.done).length, met.length] : null;
+    const who = [...new Set(met.filter((e) => e.done).map(calls))];
     const on = this.moments.filter((m) => m.state === 'playing' && m.waitingAt === null);
     if (on.length < 60) return { line: 'Short, but it had presence.', facts: [], joy: 0.6 };
     const ratios = on.map((m) => m.rate / written(m.pos)).sort((a, b) => a - b), at = (k: number) => ratios[Math.floor(k * (ratios.length - 1))];
@@ -34,7 +38,7 @@ export class Take {
     const pct = Math.round((mid - 1) * 100);
     return {
       line: lines.sort((a, b) => b[0] - a[0])[0][1],
-      facts: [['Beats given', String(this.beats.length)], ...(entries ? [['Entries you cued', `${entries[0]} of ${entries[1]}`] as [string, string]] : []), ['Notes played', this.notes.toLocaleString()], ['Speed', Math.abs(pct) < 4 ? 'as written' : `${Math.abs(pct)}% ${pct > 0 ? 'faster' : 'slower'} than written`]],
+      facts: [['Beats given', String(this.beats.length)], ...(entries ? [['Sections you brought in', entries[0] === entries[1] ? 'every one that glowed' : who.length ? `the ${who.slice(0, 3).join(', ').replace(/, ([^,]*)$/, ' and $1').replace('the everyone', 'everyone')}` : 'none yet. They glow first'] as [string, string]] : []), ['Notes played', this.notes.toLocaleString()], ['Speed', Math.abs(pct) < 4 ? 'as written' : `${Math.abs(pct)}% ${pct > 0 ? 'faster' : 'slower'} than written`]],
       joy: Math.min(1, 0.72 + range * 0.5),
     };
   }

@@ -23,6 +23,8 @@ export class Follower {
   beats = 0;
   /** Set while a fermata or the last chord waits for the conductor. */
   waitingAt: number | null = null;
+  /** Hands are moving, though no beat may have been read. On a slow camera many go unseen. */
+  moving = false;
 
   private target: number;
   private nudge = 0;
@@ -31,8 +33,11 @@ export class Follower {
   private nextHold = 0;
   private waitSince = 0;
   private now = 0;
+  /** Something still sounds at the very end that the conductor can hold. */
+  private rings: boolean;
 
   constructor(private score: Score) {
+    this.rings = score.parts.some((p) => !['cym', 'bd', 'tri'].includes(p.inst) && p.notes.some((n) => n.d >= 0.9 && n.t + n.d >= score.length - 0.01));
     this.rate = this.target = writtenRate(score, 0);
     this.grid = score.pulse;
   }
@@ -134,6 +139,8 @@ export class Follower {
       while (this.nextHold < this.score.holds.length && this.score.holds[this.nextHold].end <= this.pos + 1e-3) this.nextHold++;
       this.rate = this.target = Math.max(this.rate, this.written * 0.8);
       this.state = 'playing';
+      // the held note was the last one: there is nothing left to wait for
+      if (this.pos >= this.score.length - 0.01) this.state = 'ended';
     } else this.state = 'ended';
   }
 
@@ -151,7 +158,7 @@ export class Follower {
 
     if (this.waitingAt !== null) {
       const last = this.nextHold >= this.score.holds.length;
-      const patience = last ? 3.2 : this.mode === 'guided' ? 1.9 : 9;
+      const patience = last ? (this.rings ? 3.2 : 0.1) : this.mode === 'guided' ? 1.9 : 9;
       if (now - this.waitSince > patience) this.release(now);
       return;
     }
@@ -159,7 +166,8 @@ export class Follower {
     const usual = this.grid / Math.max(0.05, this.target);
     const quiet = now - this.lastBeat;
     const grace = this.mode === 'guided' ? Math.max(3.4 * usual, 2.4) : Math.max(1.7 * usual, 0.9);
-    if (quiet > grace) {
+    // no beats, but the arms still go: the camera missed them, so the orchestra plays on
+    if (quiet > grace && !(this.moving && this.mode === 'guided' && this.state === 'playing')) {
       // nobody is beating: slow down, then wait
       this.rate *= Math.exp(-dt * 1.5);
       if (this.rate < this.written * 0.3) { this.state = 'holding'; this.rate = this.written * 0.3; }

@@ -50,6 +50,9 @@ export class Practice {
   private praise = 0;
   private helped = false;
   private book: Book;
+  private passed = false;
+  /** How each move ended: really done, or let through after a while. */
+  readonly record: { move: Lesson; how: 'done' | 'let through'; seconds: number }[] = [];
   constructor(base: Score, way: Way, touch: boolean) {
     this.score = vamp(base);
     this.last = chord(base);
@@ -66,7 +69,7 @@ export class Practice {
 
   words(now: number): { head: string; sub: string; done: boolean } {
     const w = this.book[this.lesson];
-    if (this.praise) return { head: w.done, sub: '', done: true };
+    if (this.praise) return { head: this.passed ? 'That comes with time. On we go.' : w.done, sub: '', done: true };
     this.helped ||= now - this.since > 9;
     return { head: w.head, sub: this.helped ? w.help : w.sub, done: false };
   }
@@ -82,14 +85,20 @@ export class Practice {
       case 'soft': ok = r.level < 0.33; break;
       case 'left': ok = r.aim < -0.3 && r.pull > 0.4; break;
       case 'right': ok = r.aim > 0.3 && r.pull > 0.4; break;
-      case 'hold': ok = f.waitingAt !== null; need = 1.1; break;
+      case 'hold': ok = f.waitingAt !== null && f.waitingAt < 2.1 && !r.moving; need = 1.1; break;
       case 'close': ok = closed || f.waitingAt === null; need = 0; break;
     }
     this.good = ok ? this.good + dt : Math.max(0, this.good - dt * 2);
     const patience = this.lesson === 'close' ? 14 : 24; // nobody is held back
-    if ((ok && this.good >= need) || now - this.since > patience) this.praise = now + (this.lesson === 'hold' ? 1.4 : 1.7);
+    if ((ok && this.good >= need) || now - this.since > patience) {
+      this.praise = now + (this.lesson === 'hold' ? 1.4 : 1.7); this.passed = !(ok && this.good >= need);
+      this.record.push({ move: this.lesson, how: this.passed ? 'let through' : 'done', seconds: +(now - this.since).toFixed(1) });
+    }
     return false;
   }
+
+  /** The held chord went by without being held: the players start it again. */
+  again(f: Follower): boolean { return !this.praise && this.lesson === 'hold' && f.pos > 2.05; }
 
   /** The teacher: a figure of light that shows the move. */
   show(t: number): Frame {

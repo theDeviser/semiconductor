@@ -9,6 +9,8 @@ export interface Reading {
   pull: number;
   raised: boolean;
   resting: boolean;
+  /** The hands went up or down a good way in the last second or so, whether or not it read as beats. */
+  moving?: boolean;
 }
 
 interface Track { y: number; vy: number; t: number; top: number; topT: number; low: number; lowT: number; falling: boolean; span: number; lastBeat: number; gap: number; /** Just came back into the picture. */ back: boolean; ys: [number, number][] }
@@ -36,12 +38,14 @@ export class Gestures {
   private bias = 0;
   private last = 0;
   private gapWas = 9;
+  private seenAt: [number, number, number][] = [];
 
   reset(): void {
     this.hands = [fresh(), fresh()];
     this.reading = { level: 0.5, aim: 0, pull: 0, raised: false, resting: true };
     this.stillSince = this.lostSince = 0;
     this.bias = 0;
+    this.seenAt = [];
   }
 
   push(f: Frame): void {
@@ -56,6 +60,10 @@ export class Gestures {
 
     const r = this.reading;
     const any = seen[0] || seen[1];
+    // straight from the camera, so that it also works when pictures come seldom
+    if (any) this.seenAt.push([f.t, f.left.seen ? f.left.y : NaN, f.right.seen ? f.right.y : NaN]);
+    while (this.seenAt.length && f.t - this.seenAt[0][0] > 1.5) this.seenAt.shift();
+    r.moving = this.seenAt.length > 1 && [1, 2].some((k) => { const v = this.seenAt.map((x) => x[k]).filter((x) => !Number.isNaN(x)); return v.length > 1 && Math.max(...v) - Math.min(...v) > 0.45; });
     if (!any) {
       if (!this.lostSince) this.lostSince = f.t;
       if (f.t - this.lostSince > 0.9) { r.resting = true; r.raised = false; }
