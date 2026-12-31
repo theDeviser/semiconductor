@@ -24,6 +24,8 @@ export const QUOTES: Record<string, Quote> = {
   newworld: { words: 'Nothing must be too low or too insignificant for the musician.', who: 'Antonín Dvořák', where: 'in his essay Music in America, 1895', source: 'https://hogfiddle.blogspot.com/2009/10/anton-dvorak-music-in-america-1895.html' },
   hallelujah: { words: 'Handel is the greatest composer that ever lived.', who: 'Ludwig van Beethoven on Handel', where: 'as Johann Andreas Stumpff remembered it, 1823', source: KERST_BEETHOVEN },
   spring: { words: 'Spring has come, and the birds greet her with happy song.', who: 'From the sonnet printed with the concerto', where: '1725. Nobody knows for certain who wrote it', source: 'https://www.barenreiter.co.uk/prefaces/9790006204625_Innenansicht.pdf', ours: true },
+  auldlangsyne: { words: 'There is an old song and tune which has often thrilled through my soul.', who: 'Robert Burns on this very song', where: 'to Frances Dunlop, 17 December 1788', source: 'https://electricscotland.com/history/articles/langsyne.htm' },
+  happybirthday: { words: 'As God has given me a joyful heart, He will surely pardon me if I serve Him cheerfully.', who: 'Joseph Haydn', where: 'as Giuseppe Carpani remembered it', source: 'https://www.gutenberg.org/ebooks/49340' },
   mountainking: { words: 'I have made something for the hall of the Mountain King which I literally cannot bear to listen to.', who: 'Edvard Grieg', where: 'to his friend Frants Beyer', source: 'https://www.fib.no/en/articles/griegs-gynt', ours: true },
 };
 /** For music people bring themselves. */

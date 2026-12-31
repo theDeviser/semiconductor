@@ -89,3 +89,6 @@ hosting is paid by the gigabyte.
   the whole hall before the camera walks you to your place. The first time takes about ten seconds, later about four, and it
   can be skipped.
 - **Your own eyes come first.** From behind and the score are one key away.
+- **The light of music.** What rises from a player is the note they just played: open for long ones, with a tail for quick ones,
+  in the colour of their section. Some stay plain sparks, so that it never looks like confetti. Hearts join in for romantic
+  pieces and whenever a performance is for somebody. A slow wave of light runs from each player's heart out to the hands.

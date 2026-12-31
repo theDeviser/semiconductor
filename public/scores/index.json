@@ -150,7 +150,8 @@
   "note": "One oboe over the water. Draw the line slowly and never quite stop.",
   "credit": "PDMX, uploaded to MuseScore as public domain, rescored here from a band version",
   "licence": "CC0 1.0",
-  "seconds": 195
+  "seconds": 195,
+  "romantic": true
  },
  {
   "id": "newworld",
@@ -219,5 +220,39 @@
   "credit": "Orchestrated for this project from a CC0 reduction in PDMX",
   "licence": "CC0 1.0",
   "seconds": 141
+ },
+ {
+  "id": "auldlangsyne",
+  "composer": "Scottish traditional",
+  "title": "Auld Lang Syne",
+  "part": "For New Year",
+  "year": 1799,
+  "bpm": 92,
+  "pulse": 1,
+  "inbar": 4,
+  "tonic": "F",
+  "mode": "major",
+  "mood": "Homecoming",
+  "note": "Starts far away. Then the players count down from ten, and hold. Midnight comes when you give it.",
+  "credit": "Arranged for this project. The tune belongs to everyone",
+  "licence": "Tune in the public domain",
+  "seconds": 148
+ },
+ {
+  "id": "happybirthday",
+  "composer": "Mildred and Patty Hill",
+  "title": "Happy Birthday",
+  "part": "For somebody you like",
+  "year": 1893,
+  "bpm": 102,
+  "pulse": 1,
+  "inbar": 3,
+  "tonic": "F",
+  "mode": "major",
+  "mood": "Cake",
+  "note": "A clarinet, then Vienna, then an opera for no good reason. Hold the high note as long as the name needs.",
+  "credit": "Arranged for this project. The tune belongs to everyone",
+  "licence": "Tune in the public domain",
+  "seconds": 101
  }
 ]

@@ -220,7 +220,7 @@ PIECES = [
     dict(id='carmen', src='carmen.mid', composer='Georges Bizet', title='Carmen', part='Prelude', year=1875,
          bpm=132, pulse=1, inbar=2, spans=[(1, 135)], tonic='A', mode='major', mood='Swagger', map=carmen,
          note='Cymbals, sunlight, a crowd. The middle tune wants shoulders.', credit=PDMX, licence='Public Domain Mark'),
-    dict(id='swanlake', src='swan.mid', composer='Pyotr Ilyich Tchaikovsky', title='Swan Lake', part='Scene by the lake', year=1876,
+    dict(id='swanlake', romantic=True, src='swan.mid', composer='Pyotr Ilyich Tchaikovsky', title='Swan Lake', part='Scene by the lake', year=1876,
          bpm=76, pulse=1, inbar=4, spans=[(1, 70)], tonic='B', mode='minor', mood='Longing', map=swan, shift=-1, tempo=[(26, 1.05), (38, 1.35), (48, 1.6), (52, 1.5), (60, 1.1)],
          note='One oboe over the water. Draw the line slowly and never quite stop.', credit=PDMX + ', rescored here from a band version', licence='CC0 1.0'),
     dict(id='newworld', src='newworld.mid', composer='Antonín Dvořák', title='New World Symphony', part='Finale', year=1893,
@@ -288,8 +288,12 @@ def mend(parts, bars, fixes):
 
 
 def build(spec, src):
-    path = os.path.join(src, spec['src'])
-    S = read_musicxml(path) if path.endswith('.xml') else read_midi(path)
+    if 'write' in spec:  # arranged here, see songs.py
+        S = spec['write']()
+        spec = dict(spec, src='', parts=dict(enumerate(S['insts'])), spans=[(1, len(S['bars']))])
+    else:
+        path = os.path.join(src, spec['src'])
+        S = read_musicxml(path) if path.endswith('.xml') else read_midi(path)
     if 'map' in spec:
         voices = spec['map'](S)
     elif 'parts' in spec:
@@ -354,6 +358,8 @@ def build(spec, src):
     holds = sorted({round(h * 1000) for h in holds})
     holds = [h for i, h in enumerate(holds) if i == 0 or h - holds[i - 1] > 900]
     meta = {k: spec[k] for k in ('id', 'composer', 'title', 'part', 'year', 'bpm', 'pulse', 'inbar', 'tonic', 'mode', 'mood', 'note', 'credit', 'licence')}
+    if spec.get('romantic'):
+        meta['romantic'] = True
     secs = 0
     for i, (t, f) in enumerate(tempo):
         e = tempo[i + 1][0] if i + 1 < len(tempo) else length * 1000
@@ -368,5 +374,6 @@ def build(spec, src):
 
 if __name__ == '__main__':
     os.makedirs(OUT, exist_ok=True)
-    index = [build(s, sys.argv[1]) for s in PIECES]
+    from songs import SONGS
+    index = [build(s, sys.argv[1]) for s in PIECES + SONGS]
     json.dump(index, open(os.path.join(OUT, 'index.json'), 'w'), indent=1, ensure_ascii=False)

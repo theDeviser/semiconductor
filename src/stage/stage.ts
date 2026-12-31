@@ -20,7 +20,7 @@ import type { Shot } from './film';
 import { dice, inHall, lampProbe, makeUniforms } from './light';
 import { COLOR, figure, seatPlan } from './players';
 import type { Seat } from './players';
-import { BEAM_F, BEAM_V, BODY_F, BODY_V, DOT_F, DUST_V, FINISH, GRAIN_V, PETAL_F, PETAL_V, SPARK_V } from './shaders';
+import { BEAM_F, BEAM_V, BODY_F, BODY_V, DOT_F, DUST_V, FINISH, GRAIN_V, PETAL_F, PETAL_V, SHAPE_F, SPARK_V } from './shaders';
 
 export type Quality = 'full' | 'balanced' | 'light';
 interface Tier { pixels: number; bloom: boolean; shadows: boolean; haze: boolean; mirror: boolean; grains: number; people: number; dust: number; petals: number; msaa: number; /** Fineness of the bodies, in metres. */ cell: number }
@@ -72,6 +72,7 @@ export class Stage {
   private tier: Tier;
   private composer: EffectComposer | null = null;
   private finish: ShaderPass | null = null;
+  private glare: UnrealBloomPass | null = null;
   private hall!: Hall;
   private build!: Build;
   private mood!: Mood;
@@ -162,7 +163,7 @@ export class Stage {
         const tamed = sift.fragmentShader.replace('0.0, 65504.0', '0.0, 6.0');
         if (tamed === sift.fragmentShader) throw new Error('the bloom shader has changed: the glare limit is gone');
         sift.fragmentShader = tamed;
-        this.composer.addPass(bloom);
+        this.glare = bloom; this.composer.addPass(bloom);
         this.composer.addPass(new OutputPass());
         this.composer.addPass((this.finish = new ShaderPass(FINISH)));
       }
@@ -196,7 +197,7 @@ export class Stage {
     const sg = new THREE.BufferGeometry(), from = new THREE.BufferAttribute(new Float32Array(SPARKS * 4).fill(-99), 4), how = new THREE.BufferAttribute(new Float32Array(SPARKS * 4).fill(1), 4), color = new THREE.BufferAttribute(new Float32Array(SPARKS * 3), 3);
     for (const a of [from, how, color]) a.setUsage(THREE.DynamicDrawUsage);
     sg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(SPARKS * 3), 3)); sg.setAttribute('aFrom', from); sg.setAttribute('aHow', how); sg.setAttribute('aColor', color);
-    const sparks = new THREE.Points(sg, new THREE.ShaderMaterial({ uniforms: u, vertexShader: SPARK_V, fragmentShader: DOT_F, ...add }));
+    const sparks = new THREE.Points(sg, new THREE.ShaderMaterial({ uniforms: u, vertexShader: SPARK_V, fragmentShader: SHAPE_F, ...add }));
     sparks.frustumCulled = false; sparks.renderOrder = 4;
     this.spark = { from, how, color, next: 0 };
     // petals
@@ -283,7 +284,7 @@ export class Stage {
     const gg = own(new THREE.BufferGeometry()), attr = (k: string, a: number[], s: number) => gg.setAttribute(k, new THREE.Float32BufferAttribute(a, s));
     attr('position', grain.p, 3); attr('aNormal', grain.n, 3); attr('aAxis', grain.a, 3); attr('aColor', grain.c, 3); attr('aInfo', grain.i, 4); attr('aHome', grain.h, 3);
     for (const mirror of this.tier.mirror ? [0, 1] : [0]) {
-      const m = own(new THREE.ShaderMaterial({ uniforms: { ...(u as any), uMirror: { value: mirror } }, vertexShader: GRAIN_V, fragmentShader: DOT_F, ...add, depthTest: !mirror }));
+      const m = own(new THREE.ShaderMaterial({ uniforms: { ...(u as any), uMirror: { value: mirror } }, vertexShader: GRAIN_V, fragmentShader: SHAPE_F, ...add, depthTest: !mirror }));
       const pts = new THREE.Points(gg, m); pts.frustumCulled = false; pts.renderOrder = mirror ? 1 : 3; this.band.add(pts);
     }
     this.furnish(seats, own, rnd);
@@ -346,6 +347,8 @@ export class Stage {
   /** The key of the piece colours the room. */
   setKey(tonic: number, minor: boolean): void { this.tint.setHSL(HUES[((tonic % 12) + 12) % 12], minor ? 0.62 : 0.78, minor ? 0.5 : 0.62); }
 
+  /** Hearts among the notes, for romantic pieces and for people somebody plays for. */
+  love = false;
   strike(n: Struck, delay: number): void { this.queue.push({ when: this.t + Math.max(0, delay), n }); }
 
   private beatAt = -9;
@@ -371,7 +374,7 @@ export class Stage {
       p.amp = Math.max(p.amp, 1); p.since = 0; p.until = Math.max(p.until, this.t + 0.5);
       if (this.quality === 'light' && p.seat.desk % 2) continue;
       const s = this.spark, k = s.next++ % SPARKS, c = new THREE.Color(COLOR[i]).lerp(new THREE.Color(0xffe2b0), 0.35);
-      s.from.setXYZW(k, p.seat.x + (Math.random() - 0.5) * 0.4, p.seat.y + 1.35, p.seat.z, this.t); s.how.setXYZW(k, 2.4 + Math.random() * 1.6, Math.random(), 1.15, 2 + Math.random() * 1.2); s.color.setXYZ(k, c.r, c.g, c.b);
+      s.from.setXYZW(k, p.seat.x + (Math.random() - 0.5) * 0.4, p.seat.y + 1.35, p.seat.z, this.t); s.how.setXYZW(k, 2.4 + Math.random() * 1.6, (this.love && Math.random() < 0.4 ? 5 : 1 + Math.floor(Math.random() * 3)) + Math.random() * 0.99, 1.15, 2 + Math.random() * 1.2); s.color.setXYZ(k, c.r, c.g, c.b);
       s.from.needsUpdate = s.how.needsUpdate = s.color.needsUpdate = true;
     }
     this.beam(0.16);
@@ -512,7 +515,10 @@ export class Stage {
     if (Math.random() < 0.35 + 0.65 * n.loud) {
       const s = this.spark, i = s.next++ % SPARKS;
       s.from.setXYZW(i, src.x + (Math.random() - 0.5) * 0.3, src.y + 1.25, src.z + (Math.random() - 0.5) * 0.3, this.t);
-      s.how.setXYZW(i, 0.7 + ((note.pitch - 36) / 60) * 3.1, Math.random(), 0.35 + 0.75 * n.loud, 1.5 + Math.random() * 1.5 + Math.min(2, n.seconds * 0.6));
+      // what rises is the note that was played: long ones are open, quick ones have tails. Some stay sparks
+      const heart = this.love && n.loud > 0.42 && Math.random() < 0.16 + 0.2 * n.loud, shape = heart ? 5 : Math.random() < 0.22 ? 0 : n.seconds > 0.85 ? 4 : n.seconds > 0.38 ? 1 : Math.random() < 0.6 ? 2 : 3;
+      if (heart) c.set(Math.random() < 0.55 ? 0xffc26e : 0xff5a5f);
+      s.how.setXYZW(i, 0.9 + ((note.pitch - 36) / 60) * 3.1, shape + Math.random() * 0.99, 0.35 + 0.75 * n.loud, 1.5 + Math.random() * 1.5 + Math.min(2, n.seconds * 0.6));
       s.color.setXYZ(i, c.r, c.g, c.b);
       s.from.needsUpdate = s.how.needsUpdate = s.color.needsUpdate = true;
     }
@@ -605,6 +611,8 @@ export class Stage {
     // no work for what the curtain hides
     const seen = !this.curtainCloth.shut; for (const g of [this.band, this.hall?.group, this.beams.mesh]) if (g) g.visible = seen;
     if (!seen) this.you.group.visible = false;
+    // up close a full orchestra is a lot of light, and it mustn't fog the picture
+    if (this.glare) { const goal = this.you.first ? 0.17 : this.view === 'film' ? 0.32 : 0.42; this.glare.strength += (goal - this.glare.strength) * (1 - Math.exp(-dt * 3)); this.renderer.toneMappingExposure += ((this.you.first ? 0.98 : 1.22) - this.renderer.toneMappingExposure) * (1 - Math.exp(-dt * 3)); }
     if (this.finish) { const f = this.finish.uniforms; f.uTime.value = t; f.uFocus.value = this.focus; f.uLens.value = this.curtainCloth.open > 0.98 ? this.lensNow : 0; f.uAspect.value = this.camera.aspect; (f.uNearFar as { value: unknown }).value = this.nearFar.set(this.camera.near, this.camera.far); f.tDepth.value = this.composer?.readBuffer.depthTexture ?? null; }
     if (this.composer) this.composer.render(dt); else this.renderer.render(this.scene, this.camera);
     this.pace(dt);

@@ -13,6 +13,7 @@ export const CREDITS: { head: string; lines: Line[][] }[] = [
     ['Eine kleine Nachtmusik and Hallelujah: ', ['Mutopia Project', 'https://www.mutopiaproject.org'], '. CC0.'],
     ['Spring: typeset for the ', ['Mutopia Project', 'https://www.mutopiaproject.org'], ' (2010/02/08-301), cut and arranged here, and shared like the original under ', ['CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0/'], '.'],
     ['Figaro, William Tell, Swan Lake, Carmen, New World and the Mountain King: PDMX, a collection of public domain scores. Swan Lake and the Mountain King were orchestrated here.'],
+    ['Auld Lang Syne, a Scottish tune first printed with these words in 1799, and Happy Birthday, from a song of 1893 by Mildred and Patty Hill. Both belong to everyone now, and both were arranged here.'],
   ] },
   { head: 'The places', lines: [['The golden hall is inspired by the Musikverein in Vienna, and the stone theatre by Epidaurus. Neither has anything to do with this project.']] },
   { head: 'The tools', lines: [

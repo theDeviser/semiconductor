@@ -17,7 +17,7 @@ import { FriendsUi } from './friends';
 import type { FriendHooks } from './friends';
 
 export type Way = 'camera' | 'pointer' | 'keys';
-export type Screen = 'door' | 'house' | 'music' | 'hall' | 'hands' | 'ready' | 'play' | 'after' | 'watch' | 'clip' | 'own' | 'credits' | 'gather' | 'pass' | 'board' | 'note' | 'none';
+export type Screen = 'door' | 'house' | 'music' | 'hall' | 'hands' | 'dear' | 'ready' | 'play' | 'after' | 'watch' | 'clip' | 'own' | 'credits' | 'gather' | 'pass' | 'board' | 'note' | 'none';
 
 const TONES = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
 export const toneOf = (tonic: string): number => ({ C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 })[tonic[0] as 'C']! + (/[♯#]/.test(tonic) ? 1 : /[♭b]/.test(tonic.slice(1)) ? -1 : 0);
@@ -47,7 +47,7 @@ export interface Hooks {
   /** Another screen is up. */
   shown?(s: Screen): void;
   pick(id: string): void; size(s: SizeId): void; key(by: number): void; way(w: Way): void;
-  place(p: PlaceId): void; name(n: string): void; practise(): void; skipPractice(): void;
+  place(p: PlaceId): void; name(n: string): void; dear(n: string): void; practise(): void; skipPractice(): void;
   file(f: File): void; role(part: number, r: Role): void; from(bar: number): void; seat(ok: boolean): void;
   view(): void; cues(): void; start(): void; listen(): void; stop(): void; mute(): void; again(): void; watch(): void; clip(s?: Shape): void; home(): void; skip(): void;
   friends: FriendHooks; pass(): void; letter(): void;
@@ -69,7 +69,8 @@ export class Ui {
   private who = { input: el('input') };
   private where = { ways: new Map<PlaceId, HTMLButtonElement>() };
   /** The words of the sentence on the title. */
-  private tonight = { piece: el('b'), hall: el('b'), name: el('b'), way: el('b') };
+  private tonight = { piece: el('b'), hall: el('b'), name: el('b'), way: el('b'), dear: el('b') };
+  private dearIn = el('input');
   private learn = { dots: el('div', 'dots'), skip: null as HTMLButtonElement | null };
   /** Your own camera picture, if it's there. */
   eye: Eye | null = null;
@@ -118,9 +119,12 @@ export class Ui {
     const word = (b: HTMLElement, to: Screen, label: string) => { const x = btn('word', '', () => this.show(to), label); x.append(b); return x; };
     const { tonight } = this;
     const name = el('h1', '', '', logo());
-    const line = el('p', 'tonight', '', document.createTextNode('Tonight: '), word(tonight.piece, 'music', 'Choose the music'), document.createTextNode(' in the '), word(tonight.hall, 'hall', 'Choose the hall'), document.createTextNode(', conducted by '), word(tonight.name, 'door', 'Change your name'), document.createTextNode(' with '), word(tonight.way, 'hands', 'Choose how you conduct'), document.createTextNode('.'));
+    const line = el('p', 'tonight', '', document.createTextNode('Tonight: '), word(tonight.piece, 'music', 'Choose the music'), document.createTextNode(' in the '), word(tonight.hall, 'hall', 'Choose the hall'), document.createTextNode(', for '), word(tonight.dear, 'dear', 'Choose who it’s for'), document.createTextNode(', conducted by '), word(tonight.name, 'door', 'Change your name'), document.createTextNode(' with '), word(tonight.way, 'hands', 'Choose how you conduct'), document.createTextNode('.'));
     const house = el('section', 'house', '', el('div', 'open', '', name, el('p', 'tag', TAGLINE), btn('go', 'Take the podium', () => h.start()), line, el('p', 'more', '', btn('quiet', 'Play with friends', () => h.pass()), btn('quiet', 'Just listen', () => h.listen()))),
       el('footer', '', '', el('p', '', '', document.createTextNode('With thanks to '), away('Google Creative Lab', 'https://experiments.withgoogle.com/semi-conductor'), document.createTextNode(', who made the first one in 2018. This one is independent, by Vedansh.')), el('nav', '', '', ...PAGES.map(([t, to]) => { const a = el('a', '', t); a.href = to; return a; }), btn('quiet', 'Credits', () => this.show('credits')))));
+    const d = this.dearIn; d.type = 'text'; d.maxLength = 60; d.dir = 'auto'; d.autocomplete = 'off'; d.spellcheck = false; d.enterKeyHint = 'done'; d.placeholder = 'Everyone'; d.setAttribute('aria-label', 'Who it’s for');
+    const give = el('form', 'door-form', '', d, btn('go', 'For them', () => give.requestSubmit())); give.onsubmit = (e) => { e.preventDefault(); h.dear(d.value); };
+    const dear = el('section', 'door', '', el('div', '', '', el('p', 'tonight', 'You can give this to somebody.'), el('h2', '', 'Who are you playing for?'), give, el('p', 'fine', 'Their name goes on the curtain and in the letter, and hearts rise with the music. It stays on this device.'), btn('quiet', 'For everyone', () => h.dear(''))));
     // what the sentence opens
     const sheet = (cls: string, head: string, ...kids: Node[]) => el('section', `drawer ${cls}`, '', el('div', 'panel', '', el('h2', '', head), ...kids, btn('go', 'Done', () => this.show('house'))));
     const s = $.slider; s.type = 'range'; s.min = '0'; s.max = '3'; s.step = '1'; s.setAttribute('aria-label', 'Size of the orchestra');
@@ -156,7 +160,7 @@ export class Ui {
     fm.head.setAttribute('aria-live', 'polite');
     $.say.setAttribute('role', 'status');
     const { gather, pass, board, note } = this.friends;
-    this.at = { door, house, music, hall, hands, ready, play, after, watch, clip, own, credits, gather, pass, board, note };
+    this.at = { door, house, music, hall, hands, dear, ready, play, after, watch, clip, own, credits, gather, pass, board, note };
     root.append(...Object.values(this.at), $.say);
   }
 
@@ -175,6 +179,7 @@ export class Ui {
     $.sizeName.textContent = SIZES[size].name; $.players.textContent = players === 1 ? 'one player' : `${players} players`; $.pSize.textContent = `${players} players`;
   }
   name(n: string): void { this.tonight.name.textContent = n || 'you'; this.tonight.name.dir = 'auto'; this.who.input.value = n; }
+  dear(n: string): void { this.tonight.dear.textContent = n || 'everyone'; this.tonight.dear.dir = 'auto'; this.dearIn.value = n; }
   focusName(): void { this.who.input.focus({ preventScroll: true }); }
   place(p: PlaceId): void { for (const [k, b] of this.where.ways) b.setAttribute('aria-pressed', String(k === p)); this.tonight.hall.textContent = PLACES.find((x) => x.id === p)!.name.replace('The ', '').toLowerCase(); }
   /** Dots for the practice; null hides them. */

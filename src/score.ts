@@ -69,7 +69,7 @@ export function writtenLevel(score: Score, pos: number, span = 2): number {
 /** What the composer wrote at the top. */
 const MARKING: Record<string, string> = {
   beethoven5: 'Allegro con brio', ode: 'Allegro assai', allegretto: 'Allegretto', brandenburg: 'Allegro', nachtmusik: 'Allegro', figaro: 'Presto', williamtell: 'Allegro vivace',
-  carmen: 'Allegro giocoso', swanlake: 'Moderato', newworld: 'Allegro con fuoco', hallelujah: 'Allegro', spring: 'Allegro', mountainking: 'Alla marcia',
+  auldlangsyne: 'Andante con moto', happybirthday: 'Tempo di valse', carmen: 'Allegro giocoso', swanlake: 'Moderato', newworld: 'Allegro con fuoco', hallelujah: 'Allegro', spring: 'Allegro', mountainking: 'Alla marcia',
 };
 const PACES: [number, string][] = [[50, 'Largo'], [66, 'Adagio'], [92, 'Andante'], [112, 'Moderato'], [150, 'Allegro'], [180, 'Vivace'], [999, 'Presto']];
 /** The speed in a word: the composer's own where there is one, else a guess from the beat. */

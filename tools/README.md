@@ -12,3 +12,6 @@ numpy, plus ffmpeg.
   into the file that MediaPipe Tasks reads.
 - `build_notes_font.py bravura.otf` cuts the music font for the score view down to the signs it uses.
   The font is in the npm package `@vexflow-fonts/bravura`.
+
+`songs.py` holds the two songs arranged for this project, Auld Lang Syne and Happy Birthday, as readable music in code. Run it alone
+to rebuild them.

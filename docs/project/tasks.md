@@ -7,9 +7,9 @@ Last updated: 31 December 2026, 12:40 UTC.
 
 Small steps, each on `main` as soon as it works, so that Vedansh can stop and publish at any point. Two branches, no more.
 
-1. **Real key pictures, a short help on every control,** and Auld Lang Syne.
+1. **Real key pictures and a short help on every control.**
 2. **Easier music of your own:** drop a file anywhere, and links to open libraries.
-3. **One letter at the end,** in an old royal style, with the note and the quotation in it, to save. Happy Birthday.
+3. **One letter at the end,** in an old royal style, with the note and the quotation in it, to save.
 4. **Exact Cloudflare steps,** and what each visitor costs.
 
 ## Waiting for Vedansh's word
@@ -47,7 +47,7 @@ Small steps, each on `main` as soon as it works, so that Vedansh can stop and pu
 - **Launch post,** crediting the original makers.
 
 > Wave your arms and conduct an orchestra, right in your browser. A revival of Google's 2018 experiment, with real recorded
-> instruments, thirteen famous pieces and three places, in the browser.
+> instruments, fifteen famous pieces and three places, in the browser.
 
 ## After launch
 
@@ -57,6 +57,8 @@ Small steps, each on `main` as soon as it works, so that Vedansh can stop and pu
 
 ## Done
 
+- Auld Lang Syne and Happy Birthday, arranged here for the whole orchestra. Musical notes rise from whoever plays, with hearts in
+  romantic pieces and when a performance is for somebody.
 - A title screen with one way in and one sentence that can be changed, over a filmed concert. A velvet curtain that opens on
   the hall and leads you to the podium.
 - Your own camera picture with your arms drawn on it, and a figure that shows the move. Your own eyes are the first view.

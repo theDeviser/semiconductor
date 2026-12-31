@@ -32,10 +32,12 @@ void main(){
   float low = .10+.90*smoothstep(.35,1.05,vP.y);
   // threads of light run up through the body while it plays
   float thread = pow(.5+.5*sin(vP.y*34.+sin(vP.x*21.+uTime*1.3)*1.6+sin(vP.z*17.-uTime)*1.4-uTime*5.),7.);
+  // and a slow wave of it travels from the heart out to the hands
+  float out0 = length(vP-vec3(0.,1.12,0.)), flow = exp(-pow((fract(out0*1.15-uTime*.5+vS.g*.12)-.5)*6.5,2.));
   vec3 deep = mix(vC*vC, vC, .45), hot = mix(vC, vec3(1.,.93,.80), clamp(e*.5-.15,0.,.5));
   e = max(e, uIdle*(.12+.42*pow(.5+.5*sin(uTime*.8-length(vW.xz)*.55+atan(vW.x,-vW.z)*1.5),3.)));
   e = max(e, uJoy*(.30+.10*sin(uTime*2.+vP.y*3.)));
-  vec3 c = deep*(.014+.12*e*(1.-f)) + hot*rim*(.62+e*3.4+ask*.8) + vC*thread*e*e*.24 + deep*f*f*(.14+.6*e);
+  vec3 c = deep*(.014+.12*e*(1.-f)) + hot*rim*(.62+e*3.4+ask*.8) + vC*thread*e*e*.24 + mix(vC,vec3(1.,.9,.72),.35)*flow*min(e,1.)*(.06+.36*f)*smoothstep(.1,.34,out0) + deep*f*f*(.14+.6*e);
   gl_FragColor = vec4(c*low*quiet*uDim,1.);
   ${OUT}
 }`;
@@ -78,7 +80,7 @@ void main(){
 export const GRAIN_V = /* glsl */ `
 uniform sampler2D uSeats; uniform float uTime, uPix, uStand, uCount, uMirror;
 attribute vec3 aAxis, aColor, aNormal; attribute vec4 aInfo; attribute vec3 aHome; // seat, random, turn, stands; home = seat place
-varying vec3 vColor; varying float vGlow;
+varying vec3 vColor; varying float vGlow, vShape, vTilt, vPx;
 float h(float n){ return fract(sin(n*127.1)*43758.5453); }
 void main(){
   vec4 s = texture2D(uSeats, vec2((aInfo.x+.5)/uCount,.5));
@@ -102,8 +104,25 @@ void main(){
   vGlow = light*tw*(1.-life*.85)*(1.+min(0.,s.b)*.6)*smoothstep(0.,.12,s.a);
   vGlow *= mix(1., .34*exp(-high*1.3), uMirror);
   vColor = mix(aColor, vec3(1.,.96,.88), clamp(e*.4-.05,0.,.5));
-  gl_PointSize = clamp(uPix*(.0085+.008*e)*(1.+uMirror*1.6)/-mv.z, 1., 14.);
+  gl_PointSize = clamp(uPix*(.0085+.008*e)*(1.+uMirror*1.6)/-mv.z, 1., 14.); vShape = 0.; vTilt = sin(uTime*.9+aInfo.y*90.)*.3; vPx = gl_PointSize;
+  // a few of them are notes, and only while somebody plays
+  if(aInfo.y>.985&&uMirror<.5&&e>.12){ vShape = 1.+floor(h(aInfo.y*31.)*3.99); gl_PointSize = clamp(uPix*(.055+.03*e)/-mv.z,1.,60.); vPx = gl_PointSize; }
 }`;
+/** The light of music: small notes and hearts, drawn in the point itself. 0 dot, 1 quarter, 2 eighth, 3 a pair of eighths, 4 half, 5 heart. */
+export const SHAPE_F = /* glsl */ `
+uniform float uDim; varying vec3 vColor; varying float vGlow, vShape, vTilt, vPx;
+float head(vec2 p, float hollow){ p = mat2(.94,-.34,.34,.94)*p; float o = 1.-smoothstep(.86,1.06,length(p/vec2(.31,.215))); return o*(1.-hollow*(1.-smoothstep(.72,.98,length(p/vec2(.25,.12))))); }
+float box(vec2 p, vec2 lo, vec2 hi){ vec2 a = smoothstep(lo-.035,lo+.035,p)*(1.-smoothstep(hi-.035,hi+.035,p)); return a.x*a.y; }
+float glyph(vec2 p, float k){
+  if(k>4.5){ p = p*1.28+vec2(0.,.2); float y = p.y*1.12-.62*sqrt(abs(p.x)); return 1.-smoothstep(.50,.66,p.x*p.x+y*y); }
+  if(k>2.5&&k<3.5){ float b = max(head(p-vec2(-.46,-.56),0.),head(p-vec2(.34,-.44),0.)); b = max(b,box(p,vec2(-.24,-.52),vec2(-.16,.50))); b = max(b,box(p,vec2(.56,-.40),vec2(.64,.62))); float y = p.y-.15*(p.x+.2); return max(b,box(vec2(p.x,y),vec2(-.24,.36),vec2(.64,.56))); }
+  float n = max(head(p-vec2(-.16,-.55),step(3.5,k)),box(p,vec2(.06,-.52),vec2(.14,.78)));
+  if(k>1.5&&k<2.5){ float t = clamp((.78-p.y)/.72,0.,1.), x = .10+.42*sqrt(t)*(1.-.45*t*t); n = max(n,(1.-smoothstep(.05,.10,abs(p.x-x)))*step(.06,p.y)*step(p.y,.78)); }
+  return n; }
+void main(){ vec2 q = gl_PointCoord*2.-1.; float d = dot(q,q); if(vGlow<.004) discard; q.y = -q.y;
+  float dot0 = d>1.?0.:exp(-d*2.6), k = dot0;
+  if(vShape>.5){ float c = cos(vTilt), s = sin(vTilt); vec2 p = mat2(c,-s,s,c)*q*1.12; k = mix(dot0, glyph(p,vShape)+.15*exp(-d*3.2)*max(0.,1.-d), smoothstep(5.,11.,vPx)); }
+  if(k<.003) discard; gl_FragColor = vec4(vColor*vGlow*k*uDim,1.); ${OUT} }`;
 export const DOT_F = /* glsl */ `
 uniform float uDim; varying vec3 vColor; varying float vGlow;
 void main(){ vec2 q = gl_PointCoord*2.-1.; float d = dot(q,q); if(d>1.||vGlow<.004) discard; gl_FragColor = vec4(vColor*vGlow*exp(-d*2.6)*uDim,1.); ${OUT} }`;
@@ -111,15 +130,16 @@ void main(){ vec2 q = gl_PointCoord*2.-1.; float d = dot(q,q); if(d>1.||vGlow<.0
 /** Sparks: every note lets one go, and high notes climb higher. */
 export const SPARK_V = /* glsl */ `
 uniform float uTime, uPix; attribute vec4 aFrom, aHow; attribute vec3 aColor;
-varying vec3 vColor; varying float vGlow;
+varying vec3 vColor; varying float vGlow, vShape, vTilt, vPx;
 void main(){
   float age = (uTime-aFrom.w)/aHow.w, a = clamp(age,0.,1.); vec3 p = aFrom.xyz;
   p.y += (1.-pow(1.-a,2.2))*aHow.x;
-  float sp = aHow.y*6.283+a*2.6;
+  float luck = fract(aHow.y), sp = luck*6.283+a*2.6;
   p.x += sin(sp)*.34*a-p.x*.12*a; p.z += cos(sp)*.34*a;
   vec4 mv = modelViewMatrix*vec4(p,1.); gl_Position = projectionMatrix*mv;
   vGlow = (age<0.||age>=1.)?0.:aHow.z*pow(1.-a,1.5)*smoothstep(0.,.05,a)*1.3; vColor = aColor;
-  gl_PointSize = vGlow<=0.?0.:clamp(uPix*(.026*aHow.z)*(1.-.5*a)/-mv.z,1.,20.);
+  vShape = floor(aHow.y); vTilt = (luck-.5)*.7+sin(sp)*.22;
+  gl_PointSize = vGlow<=0.?0.:vShape<.5?clamp(uPix*(.026*aHow.z)*(1.-.5*a)/-mv.z,1.,20.):clamp(uPix*(.125+.09*aHow.z)*(vShape>4.5?.62:1.)*(1.-.3*a)/-mv.z,1.,110.); vPx = gl_PointSize; if(vShape>.5) vGlow = min(2.2,vGlow*2.1);
 }`;
 
 /** Dust that only shows where a beam crosses it. */

@@ -52,6 +52,8 @@ let hints: { when: (t: number) => boolean; text: string }[] = [], lastSay = 0;
 const recall = (k: string): string => { try { return localStorage.getItem(`semiconductor.${k}`) ?? ''; } catch { return ''; } };
 const keep = (k: string, v: string) => { try { if (v) localStorage.setItem(`semiconductor.${k}`, v); else localStorage.removeItem(`semiconductor.${k}`); } catch { /* private window */ } };
 let name = recall('name'), place: PlaceId = (PLACES.some((p) => p.id === recall('place')) ? recall('place') : 'wooden') as PlaceId;
+/** Who tonight's performance is for. */
+let dear = recall('dear');
 let practice: Practice | null = null, wantPractice = false, closed = false, wasT = 0;
 
 /** Tidies a name: any script, no stray spaces, and never longer than a line can hold. */
@@ -79,6 +81,7 @@ const insts = (): Inst[] => score.parts.map((p) => p.inst);
 const players = () => insts().reduce((n, i) => n + SEATS[i][size], 0);
 
 function seat(): void {
+  stage.love = !!dear || !!piece.romantic;
   stage.setKey(toneOf(piece.tonic) + key, piece.mode === 'minor');
   stage.setOrchestra(insts(), size);
   ui.orchestra(size, players());
@@ -222,7 +225,7 @@ async function begin(listen: boolean): Promise<void> {
   const resumed = band.ctx.resume();
   if (first) band.onNote = (n) => { stage.strike(n, n.at - band!.now); if (phase === 'playing') take.notes++; };
   practice = null; stage.lesson = null; ui.practice(null);
-  ui.show('ready'); ui.drawn(true); ui.ready(turns.length ? `${turns[0].name} begins.` : name && !listen ? `Welcome, ${name}.` : 'The players are taking their seats.', turns.length || (name && !listen) ? 'The players are taking their seats.' : piece.title); ui.load(0);
+  ui.show('ready'); ui.drawn(true); ui.ready(piece.title, [turns.length ? `${turns[0].name} begins` : name && !listen ? `conducted by ${name}` : '', dear && !listen ? `for ${dear}` : ''].filter(Boolean).join(', ') || 'The players are taking their seats.'); ui.load(0);
   let watching: Promise<string> | null = null;
   if (!listen && way === 'camera') { camera.recentre(); watching = camera.open(); }
   // the curtain closes, and everything that has to be fetched arrives behind it
@@ -243,7 +246,6 @@ async function begin(listen: boolean): Promise<void> {
   ui.load(null);
   band.tuneUp();
   band.prepareApplause();
-  ui.ready('Tuning.', 'An A from the oboe, and everybody finds it.');
   if (watching) {
     const trouble = await watching;
     if (mine !== run) return;
@@ -780,7 +782,7 @@ export const ready: Promise<void> = (async () => {
   pieces = await loadIndex();
   ui = new Ui(document.getElementById('ui')!, pieces, {
     pick: (id) => void pick(id), size: (s) => void setSize(s), key: shiftKey, way: setWay,
-    place: (p) => void setPlace(p), name: setName, practise: () => { wantPractice = true; void begin(false); }, skipPractice: () => practised(),
+    place: (p) => void setPlace(p), name: setName, dear: (n) => { dear = tidy(n); keep('dear', dear); ui.dear(dear); stage.love = !!dear || !!piece.romantic; ui.show('house'); }, practise: () => { wantPractice = true; void begin(false); }, skipPractice: () => practised(),
     file: (f) => void openFile(f), role: (i, r) => { if (draft) { draft.roles[i] = r; cast(false); } }, from: (b) => { if (draft) { draft.from = b; cast(false); } }, seat: seatOwn,
     view: nextLook, cues: toggleCues, start: takePodium, listen: () => void begin(true), stop, home,
     mute: () => { muted = !muted; band?.setMuted(muted); ui.muted(muted); },
@@ -796,7 +798,7 @@ export const ready: Promise<void> = (async () => {
   const w = ask.get('way') as Way | null;
   setWay(w ?? way);
   if (PLACES.some((p) => p.id === ask.get('place'))) place = ask.get('place') as PlaceId;
-  ui.cues(cuesOn); setLook(look); ui.place(place); ui.name(name); ui.practice(null);
+  ui.cues(cuesOn); setLook(look); ui.place(place); ui.name(name); ui.dear(dear); ui.practice(null);
   if (ask.has('size')) size = clamp(+ask.get('size')!, 0, 3) as SizeId;
   lightGoal = 0; stage.light = 0;
   await Promise.all([document.fonts.ready, pick(pieces.some((p) => p.id === ask.get('piece')) ? ask.get('piece')! : 'ode')]);
@@ -815,7 +817,7 @@ addEventListener('drop', (e) => { e.preventDefault(); document.body.classList.re
 
 addEventListener('keydown', (e) => {
   if (e.target instanceof HTMLInputElement && e.target.type === 'text') return;
-  if (e.key === 'Escape' && ['credits', 'gather', 'music', 'hall', 'hands', 'door'].includes(ui.on)) { waiting = false; ui.show('house'); return; }
+  if (e.key === 'Escape' && ['credits', 'gather', 'music', 'hall', 'hands', 'door', 'dear'].includes(ui.on)) { waiting = false; ui.show('house'); return; }
   if (hurry && (e.key === ' ' || e.key === 'Enter' || e.key === 'Escape')) { e.preventDefault(); hurry(); return; }
   if (e.key === 'Escape' && ui.on === 'note') { closeNote(); return; }
   if (e.key === 'Escape' && ui.on === 'own') { seatOwn(false); return; }

@@ -38,7 +38,7 @@ export interface Part { inst: Inst; notes: Note[] }
 export interface PieceInfo {
   id: string; composer: string; title: string; part: string; year: number;
   bpm: number; pulse: number; inbar: number; tonic: string; mode: 'major' | 'minor';
-  mood: string; note: string; credit: string; licence: string; seconds: number;
+  mood: string; note: string; credit: string; licence: string; seconds: number; /** Music to play for somebody. */ romantic?: boolean;
 }
 
 export interface Score extends PieceInfo {
