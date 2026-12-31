@@ -1,0 +1,25 @@
+- [0 s in] Okay, some orchestra thing. I guess I'm the conductor and I wave my mouse and it plays. Looks kinda nice actually. Not typing my name, just let me in.
+- [1 s in] Whoa, loads of options. Halls, keys, player count, don't care. Oh it uses my camera, so I actually wave my arms? That's funny. Ode to Joy's picked, fine. Big orange button, go.
+- [3 s in] Oh sick, that little glowing dude is me. Fine, arms out.
+- [6 s in] Okay that's genuinely cool, it copies my arms and the whole band is standing there. Blue guy's my teacher? No. Don't need a lesson, I know up and down. Skip.
+- [7 s in] Haha, 'they're watching you'. Bit of pressure. Okay, hands down and then I just flap about.
+- [15 s in] Right, so it's playing, but only the deep cello lot on the right and it's super quiet. I'm flapping pretty hard here, where's everyone else? Going bigger and faster.
+- [22 s in] Louder! Yes okay, the letter in the corner goes up when I go big. But I went twice as fast and it slowed down?? And still just the cellos. The violins are literally sitting there. Do I point at them?
+- [29 s in] Nope, violins couldn't care less that I'm waving at them. It just got quieter and slower. Can I click them?
+- [43 s in] Lean toward a section? I've been doing that, still only the cellos. I'm like half a minute in and one bunch out of the whole orchestra has moved. I don't want whispers, I want everybody. If nothing changes soon I'm switching song.
+- [58 s in] Ohh, some more just joined in the middle! So the song adds people as it goes, it's not me. Okay, I get it, it builds. Hands on head changes the view? Weird, I'll do that.
+- [62 s in] WHOA. I'm inside his head now, those are my arms. And they're all holding the note because I stopped moving, that's so good. Okay now go, go, go.
+- [80 s in] This view's way better, should've started here. It keeps telling me to slow down though and I'd rather speed up, get to the bit everybody knows with everyone playing. Bar at the top's not even halfway.
+- [95 s in] I'm windmilling like an idiot and it says 'slower'. The speed thing isn't really listening to me, the loud thing sort of is. Violins look like they might be about to move though.
+- [115 s in] THERE they are. Violins finally! The whole lot of them lit up, that's the moment. That took ages but okay, yeah, that got me. Just want it louder, it says f and it's still kinda soft.
+- [137 s in] Getting hot in here, I've been at this a while. It's glowing more. Drum guy and horns at the back still haven't done anything though, come on. Full send.
+- [157 s in] YES that's the bit! Trumpets, drums, everyone, loud. Goosebumps, bit embarrassing. It died on me for a second in the middle though, went all dark and said 'Holding' while I was still swinging. Rude. Nearly at the end, finishing this.
+- [192 s in] It's massive now, really loud, whole room's glowing. Bar's basically at the end. Big finish.
+- [200 s in] Ha, flew out through my own head, giant glowing ball. And they're all standing up. Do I get flowers? Is there clapping?
+- [206 s in] I got roses AND confetti, love it. '16% slower than written', are you joking? I was going as fast as I could. And I 'cued 1 of 3 entries', no idea what that is, nobody told me I had to. Watch yourself, yeah obviously.
+- [217 s in] Oh nice, it's filming me from the side like a real concert. But it's starting from the boring cello bit again, I'm not sitting through that twice. Show me the loud part! Done. Let's see the clip thing, I'd send that to people.
+- [220 s in] Ooh, best moments only. THAT's what I wanted. Didn't have to do anything either.
+- [245 s in] Shot of me from inside the orchestra with the crowd behind, that's a proper movie shot. And 'make a tall one', for stories, smart. Save it.
+- [247 s in] Did it save? Nothing on the page says so. I'll assume it's in downloads. One more go though, something that starts loud. Beethoven's Fifth, da da da DUM.
+- [250 s in] Oh it literally said 'starts as a whisper, ends with everybody'. Didn't read that, my bad. Fifth, max everything? Nah, just go.
+- [270 s in] THIS should've been the first one. Loud straight away, everyone's in, no waiting. It says faster when I go faster too. Okay my arms are dead, I've got other stuff to do. Good though.

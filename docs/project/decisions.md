@@ -1,7 +1,7 @@
 # Decisions
 
-Times are UTC. **V** means Vedansh decided. **A** means that the assistant building it chose, and it stands
-unless Vedansh says otherwise. The newest decision wins. All of these are from 30 December 2026.
+Times are UTC, 30 December 2026 unless a date is given. **V** means Vedansh decided. **A** means that the assistant building it chose, and it stands
+unless Vedansh says otherwise. The newest decision wins.
 
 ## The product
 
@@ -29,6 +29,7 @@ unless Vedansh says otherwise. The newest decision wins. All of these are from 3
 | 14:20 | V: it's called Semiconductor, everywhere | It had been asked for from the start. "Tutti" was only a working name | Tutti, Downbeat, Ictus, Podium |
 | 14:27 | V: "Style 1", the concert programme | See [docs/brand](../brand/README.md) | Warm revival, Modern stage |
 | 14:27 | A: tagline "Raise your hands. Wake the orchestra." | **Not confirmed by Vedansh yet** | "An orchestra that follows your hands." |
+| 31 Dec | V: the wave from the logo moves on the page | On the loading screen, the programme and the README. Still for people who ask for less motion | |
 | 14:27 | The byline is "A revival of Google's 2018 experiment, by Vedansh" | Credits the source without claiming a link with Google | |
 | 14:20 | The original makers are credited by name, in Google's own words | Vedansh wants them clearly credited. See [CREDITS.md](../../CREDITS.md) | Listing anyone's email address |
 
@@ -55,6 +56,8 @@ unless Vedansh says otherwise. The newest decision wins. All of these are from 3
 | 15:49 | V: let agents who know nothing about it conduct, and record what they went through | The closest thing to watching a stranger walk up to it | |
 | 15:51 | A: their words are used to improve the app, never as reviews | An AI can describe a reaction. That doesn't show it felt one | Quoting them at launch |
 | 15:56 | V: "yes, do both": two agent experiments, and a question to visitors before anything is counted | Practice against none, and Beethoven's Fifth against a free choice, are the two that agents can help with | Counting visitors without asking |
+| 31 Dec | A: what confused the first visitors was fixed at once. Changes to the design were left as suggestions | Eight were plain confusion. Five are matters of taste | |
+| 31 Dec | V: today's effort goes to what matters most | The film with friends stays a script for now, and the current trailer is enough | |
 | 16:02 | V: follow-up rounds are free to run, if each is announced first | At most three, sooner if a round shows nothing new | |
 
 ## This repository

@@ -18,6 +18,8 @@ As of 30 December 2026, for the version named "Name it Semiconductor". Add to it
 | Flashing lights | The whole orchestra striking 3.6, 5 and 8 chords a second, filmed frame by frame, in all three places. Our rule: no more than three flashes a second over a tenth of the screen | Before, about 17% of the screen flashed at five a second. Now under 1% in every view while the conductor's hands are still |
 | Your own hands, seen through your own eyes | The same, with both arms beating five times a second | 15 to 19% changes that fast, all of it the arms themselves. That's 300 beats a minute with full strokes, more than people can keep up |
 | The white flash | Four stray pixels far too bright, put in on purpose | 16% of the screen went white before, nothing now |
+| The first visits' eight fixes | Tests in `tests/visitors.test.ts`, and one visit played through by a script: practice, a silent section, the ending | All hold. No fresh visitor has tried them yet |
+| Slow computers | The camera slowed until most beats were missed | The orchestra plays on while the arms move. It can't follow a speed that it doesn't see |
 | The app's own work per frame | Measured without drawing | About 3 ms |
 
 ## Not checked by anyone

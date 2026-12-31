@@ -1,6 +1,6 @@
 # Research
 
-**Unfinished.** Nothing here is a result yet.
+**Unfinished.** The first visits are done. The experiments and the paper's results are not.
 
 Two questions: can someone who knows nothing about Semiconductor use it and see that the orchestra follows them? And does
 conducting move people from shy to performing? AI agents can help with the first. Only people can answer the second.
@@ -9,7 +9,8 @@ conducting move people from shy to performing? AI agents can help with the first
 | --- | --- | --- |
 | [paper/](paper/) | A draft paper on the idea, what others have found, and a protocol for real people. Open `index.html` | Everything that needs no results is written. Not public, not reviewed, author name to be chosen |
 | [paper/reading-notes.md](paper/reading-notes.md) | What each source said, and which numbers still need confirming | Working notes |
-| [round1/](round1/) | First visits by agents with no context | Three runs, all failed before conducting began. To be run again |
+| [round1/](round1/) | First visits by agents with no context | Three failed runs, then three complete ones, with [diaries](round1/diaries.md) |
+| [question-sheet.md](question-sheet.md) | One page for trying it with a real friend | Ready, not used yet |
 
 ## Rules for this folder
 
