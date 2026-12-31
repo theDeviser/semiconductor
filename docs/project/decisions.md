@@ -29,7 +29,7 @@ unless Vedansh says otherwise. The newest decision wins.
 | 14:20 | V: it's called Semiconductor, everywhere | It had been asked for from the start. "Tutti" was only a working name | Tutti, Downbeat, Ictus, Podium |
 | 14:27 | V: "Style 1", the concert programme | See [docs/brand](../brand/README.md) | Warm revival, Modern stage |
 | 14:27 | A: tagline "Raise your hands. Wake the orchestra." | **Not confirmed by Vedansh yet** | "An orchestra that follows your hands." |
-| 31 Dec | V: the wave from the logo moves on the page | On the loading screen, the programme and the README. Still for people who ask for less motion | |
+| 31 Dec | V: the name gets a motion like baton strokes that cut the letters at irregular moments | It should feel like conducting | One steady wave running through it |
 | 14:27 | The byline is "A revival of Google's 2018 experiment, by Vedansh" | Credits the source without claiming a link with Google | |
 | 14:20 | The original makers are credited by name, in Google's own words | Vedansh wants them clearly credited. See [CREDITS.md](../../CREDITS.md) | Listing anyone's email address |
 

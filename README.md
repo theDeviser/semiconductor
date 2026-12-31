@@ -1,13 +1,6 @@
 ![Semiconductor: an orchestra of light on a concert stage, following a glowing conductor](docs/banner.jpg)
 
-<h1 align="center">
-  <picture>
-    <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: light)" srcset="docs/brand/still-light.svg">
-    <source media="(prefers-reduced-motion: reduce)" srcset="public/logo/still.svg">
-    <source media="(prefers-color-scheme: light)" srcset="docs/brand/wave-light.svg">
-    <img src="public/logo/wave.svg" alt="Semiconductor" width="520">
-  </picture>
-</h1>
+# Semiconductor
 
 **Raise your hands. Wake the orchestra.** A revival of Google's 2018 experiment, by Vedansh.
 

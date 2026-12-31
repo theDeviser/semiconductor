@@ -9,18 +9,20 @@ Last updated: 31 December 2026, 11:35 UTC.
    whether they come before other work.
 2. **Vedansh picks from five suggestions** that came out of the first visits: see
    [the diaries](../../research/round1/diaries.md#suggestions-not-made).
+3. **The moving name** is being drawn again, as baton strokes that cut the letters at irregular moments. When it's ready it goes on
+   the first screen and in the README.
 
 ## Next, in this order
 
-3. **A fresh visitor** on the version with the fixes, to see whether they hold.
-4. **Two small experiments.** Practice against no practice, and Beethoven's Fifth first against a free choice.
+4. **A fresh visitor** on the version with the fixes, to see whether they hold.
+5. **Two small experiments.** Practice against no practice, and Beethoven's Fifth first against a free choice.
    Write down the measures, and what would count as a difference, before the first run.
-5. **Up to three more rounds.** Agents who come back, new ones after the fixes, and odd approaches: arms only, no
+6. **Up to three more rounds.** Agents who come back, new ones after the fixes, and odd approaches: arms only, no
    goal, trying to break it.
-6. **A question for visitors.** After the first bow: may we count this visit? Off until a yes, yes and no
+7. **A question for visitors.** After the first bow: may we count this visit? Off until a yes, yes and no
    equal, changeable later, Do Not Track counts as no, rough anonymous counts only. If there's nowhere to store the
    counts, the question doesn't appear. Every line that says nothing leaves the device must be corrected with it.
-7. **The research paper.** Fill in the results, then add it to the app once Vedansh has read it.
+8. **The research paper.** Fill in the results, then add it to the app once Vedansh has read it.
 
 ## Vedansh's
 
@@ -61,6 +63,5 @@ Last updated: 31 December 2026, 11:35 UTC.
 - Two trailers, wide and phone.
 - First visits by three AI agents, their diaries, and eight fixes.
 - A one-page question sheet for real friends.
-- The moving wave in the name, on the first screens and in the README.
 - Calm lights: no fast flicker, and no stray white flash.
 - This record: map, rules, goals, decisions, story, findings, tasks, checks, research so far.
