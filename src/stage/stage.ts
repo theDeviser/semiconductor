@@ -14,6 +14,9 @@ import type { P3 } from './geometry';
 import { loadPlace } from '../places';
 import type { Build, PlaceId } from '../places';
 import type { Hall, Mood } from '../places/kit';
+import { Curtain } from './curtain';
+import { storyboard } from './film';
+import type { Shot } from './film';
 import { dice, inHall, lampProbe, makeUniforms } from './light';
 import { COLOR, figure, seatPlan } from './players';
 import type { Seat } from './players';
@@ -28,7 +31,7 @@ export const TIERS: Record<Quality, Tier> = {
   light: { pixels: 1.25, bloom: false, shadows: false, haze: false, mirror: true, grains: 90, people: 200, dust: 160, petals: 160, msaa: 0, cell: 0.036 },
 };
 
-export type View = 'house' | 'setup' | 'podium' | 'curtain' | 'desk' | 'wing' | 'gallery' | 'bow';
+export type View = 'house' | 'setup' | 'podium' | 'curtain' | 'desk' | 'wing' | 'gallery' | 'bow' | 'film';
 export interface Now { level: number; aim: number; pull: number; next: number; guide: number; loud: number; frame: Frame | null }
 
 type Lamp = 0 | 1 | 2 | 3 | 4 | 5 | 6;
@@ -62,6 +65,8 @@ export class Stage {
   quality: Quality;
   calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  /** The velvet in front of it all. */
+  readonly curtainCloth = new Curtain();
   private scene = new THREE.Scene();
   private u = makeUniforms();
   private tier: Tier;
@@ -130,7 +135,7 @@ export class Stage {
     this.teacher = new ConductorFigure(this.quality === 'light' ? 26 : 40);
     this.teacher.own = new THREE.Color(0x8fc4ff);
     this.desk = new ConductorDesk(this.u);
-    this.scene.add(this.you.group, this.teacher.group, this.desk.group);
+    this.scene.add(this.you.group, this.teacher.group, this.desk.group, this.curtainCloth.group);
     this.makeAir();
     this.resize();
     addEventListener('resize', () => this.resize());
@@ -149,7 +154,7 @@ export class Stage {
     this.camera.updateProjectionMatrix();
     if (this.tier.bloom) {
       if (!this.composer) {
-        const target = new THREE.WebGLRenderTarget(w * ratio, h * ratio, { type: THREE.HalfFloatType, samples: this.tier.msaa });
+        const target = new THREE.WebGLRenderTarget(w * ratio, h * ratio, { type: THREE.HalfFloatType, samples: this.tier.msaa, depthTexture: new THREE.DepthTexture(w * ratio, h * ratio) });
         this.composer = new EffectComposer(this.renderer, target);
         this.composer.addPass(new RenderPass(this.scene, this.camera));
         const bloom = new UnrealBloomPass(new THREE.Vector2(w / 2, h / 2), 0.42, 0.7, 0.72), sift = bloom.materialHighPassFilter;
@@ -305,7 +310,8 @@ export class Stage {
     this.keyPower = 13 * mood.keyPower * this.key.position.distanceTo(this.key.target.position) ** 1.02;
     this.key.angle = Math.min(0.95, Math.atan2(this.hall.radius * 1.05, this.key.position.distanceTo(this.key.target.position)) + 0.08);
     this.renderer.shadowMap.needsUpdate = true;
-    this.gatherAt = this.t;
+    this.gatherAt = this.t; this.shots = [];
+    if (this.view === 'film') { this.board(); this.shotNo %= this.shots.length; }
     if (!this.flight) this.snap();
   }
   private beamTint = Array.from({ length: 6 }, () => new THREE.Color());
@@ -409,7 +415,30 @@ export class Stage {
     return { pos: v(0, L(2.95, 4.6, tall), L(4.5, 6.4, tall)), look: v(0, L(0.95, 0.7, tall), -R * L(0.5, 0.42, tall)), fov: L(50, 66, tall) };
   }
 
-  private snap(): void { const s = this.spot(this.view); this.camera.position.copy(s.pos); this.look.copy(s.look); this.setFov(s.fov); this.camera.lookAt(this.look); }
+  // --- the film behind the title ----------------------------------------
+
+  private shots: Shot[] = []; private shotNo = 0; private shotAt = 0; private lensNow = 0;
+  /** Starts the film, or joins it at another shot. */
+  roll(from = 0): void { this.view = 'film'; this.flight = null; this.houseGoal = 0.55; this.board(); this.shotNo = from % this.shots.length; this.shotAt = this.t; }
+  get shot(): string { return this.shots[this.shotNo]?.name ?? ''; }
+  private board(): void { const h = this.spot('house'); this.shots = storyboard(this.players.map((p) => p.seat), this.hall.radius, { pos: h.pos.toArray(), look: h.look.toArray(), fov: h.fov }); }
+  private shoot(): void {
+    if (!this.shots.length) this.board();
+    let s = this.shots[this.shotNo], k = (this.t - this.shotAt) / s.secs;
+    if (this.calm) { s = this.shots.find((x) => x.name === 'shoulder') ?? s; k = 1; } // one still picture for those who asked for less movement
+    else if (k >= 1) { this.shotNo = (this.shotNo + 1) % this.shots.length; this.shotAt = this.t; s = this.shots[this.shotNo]; k = 0; }
+    const L = THREE.MathUtils.lerp, e = k * 0.82 + 0.18 * k * k * (3 - 2 * k), tall = Math.max(0, Math.min(1, (1.25 - this.camera.aspect) / 0.75)), t = this.t, m = this.calm ? 0 : 0.012;
+    for (const [to, [a, b]] of [[this.camera.position, s.pos], [this.look, s.look]] as const) to.set(L(a[0], b[0], e), L(a[1], b[1], e), L(a[2], b[2], e));
+    this.look.x += (Math.sin(t * 1.1) + Math.sin(t * 2.3)) * m; this.look.y += Math.sin(t * 1.7) * m; // held by a person, not a rail
+    this.setFov(L(s.fov[0], s.fov[1], e) + 14 * tall);
+    const pull = Math.min(1, Math.max(0, (k - 0.35) / 0.35)), f = L(s.focus[0], s.focus[1], s.name === 'shoulder' || s.name === 'wing' ? pull * pull * (3 - 2 * pull) : e);
+    this.focus = f; this.lensNow = f ? 1.15 : 0;
+  }
+  private focus = 3; private nearFar = new THREE.Vector2();
+  /** Moves the picture aside, to leave room for the words. */
+  private aside(): [number, number] { return this.view !== 'film' || this.film ? [0, 0] : this.camera.aspect > 1.1 ? [-0.15, 0] : [0, 0.17]; }
+
+  private snap(): void { if (this.view === 'film') return; const s = this.spot(this.view); this.camera.position.copy(s.pos); this.look.copy(s.look); this.setFov(s.fov); this.camera.lookAt(this.look); }
   private setFov(f: number): void { if (Math.abs(f - this.camera.fov) < 0.01) return; this.camera.fov = f; this.camera.updateProjectionMatrix(); this.u.uPix.value = this.renderer.domElement.height / (2 * Math.tan((f * Math.PI) / 360)); }
 
   /** Steps into the conductor's own eyes, or back out behind. The music never notices. */
@@ -435,6 +464,8 @@ export class Stage {
   }
 
   private moveCamera(dt: number, now: Now): void {
+    if (this.view === 'film') { this.shoot(); this.camera.lookAt(this.look); return; }
+    this.lensNow = 0;
     const s = this.spot(this.view), k = 1 - Math.exp(-dt * 1.1);
     this.follow.loud += (now.loud - this.follow.loud) * (1 - Math.exp(-dt * 0.55));
     this.follow.aim += (now.aim * now.pull - this.follow.aim) * (1 - Math.exp(-dt * 1.6));
@@ -558,7 +589,8 @@ export class Stage {
     this.desk.group.visible = this.view === 'podium' && this.eyes === 'own' && !this.replaying && !this.shelf;
     this.desk.update(dt);
     const shelf = this.view === 'podium' && !this.film ? this.shelf : 0; this.shelfNow += (shelf - this.shelfNow) * (this.calm ? 1 : 1 - Math.exp(-dt * 5));
-    if (this.shelfNow > 0.002) { const { width: w, height: h } = this.renderer.domElement; this.camera.setViewOffset(w, h, 0, h * this.shelfNow * 0.56, w, h); } else if (this.camera.view) this.camera.clearViewOffset();
+    const [ax, ay] = this.aside();
+    if (this.shelfNow > 0.002 || ax || ay) { const { width: w, height: h } = this.renderer.domElement; this.camera.setViewOffset(w, h, w * ax, h * (this.shelfNow * 0.56 + ay), w, h); } else if (this.camera.view) this.camera.clearViewOffset();
     this.you.tint(u.uTint.value);
     this.camera.updateMatrixWorld();
     this.you.update(now.frame, dt, t, this.camera, now.level);
@@ -566,7 +598,11 @@ export class Stage {
     this.teacher.beside.set(tall ? 0.95 : 1.42, -0.2, tall ? -0.4 : 0.55); this.teacher.glow = 0.8;
     this.teacher.tint(u.uTint.value);
     this.teacher.update(this.lesson, dt, t, this.camera, 0.4);
-    if (this.finish) { this.finish.uniforms.uTime.value = t; }
+    this.curtainCloth.update(t, this.camera.aspect);
+    // no work for what the curtain hides
+    const seen = !this.curtainCloth.shut; for (const g of [this.band, this.hall?.group, this.beams.mesh]) if (g) g.visible = seen;
+    if (!seen) this.you.group.visible = false;
+    if (this.finish) { const f = this.finish.uniforms; f.uTime.value = t; f.uFocus.value = this.focus; f.uLens.value = this.curtainCloth.open > 0.98 ? this.lensNow : 0; f.uAspect.value = this.camera.aspect; (f.uNearFar as { value: unknown }).value = this.nearFar.set(this.camera.near, this.camera.far); f.tDepth.value = this.composer?.readBuffer.depthTexture ?? null; }
     if (this.composer) this.composer.render(dt); else this.renderer.render(this.scene, this.camera);
     this.pace(dt);
   }

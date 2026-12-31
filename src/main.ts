@@ -28,6 +28,7 @@ import { loadPlace, PLACES } from './places';
 import type { PlaceId } from './places';
 import { Practice } from './practice';
 import { NAME } from './brand';
+import { Eye } from './ui/eye';
 import { keyName, toneOf, Ui } from './ui/ui';
 import type { Way } from './ui/ui';
 
@@ -66,6 +67,7 @@ function setName(n: string): void {
 
 const clock = () => band?.now ?? 0;
 const gestures = new Gestures(), camera = new Camera(clock), baton = new PointerBaton(document.getElementById('touch')!, clock), keys = new Keys(clock);
+const eye = new Eye(camera, recall('camera') !== 'hidden', (open) => { keep('camera', open ? '' : 'hidden'); });
 const wait = (s: number) => new Promise((r) => setTimeout(r, s * 1000));
 const clamp = (x: number, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 
@@ -147,15 +149,17 @@ function seatOwn(ok: boolean): void {
 
 type Look = 'behind' | 'own' | 'score';
 const LOOKS: Look[] = ['behind', 'own', 'score'], LABEL: Record<Look, string> = { behind: 'From behind', own: 'Your eyes', score: 'The score' };
-let look: Look = LOOKS.includes(recall('look') as Look) ? (recall('look') as Look) : 'behind';
+// through your own eyes, unless you've chosen otherwise
+let look: Look = LOOKS.includes(recall('eyes') as Look) ? (recall('eyes') as Look) : 'own';
 /** Moves to the next view. The music carries on underneath. */
 function nextLook(): void {
   if (phase !== 'playing' && phase !== 'setup' && phase !== 'practice') return;
   setLook(LOOKS[(LOOKS.indexOf(look) + 1) % LOOKS.length]);
+  keep('eyes', look);
   if (phase === 'playing') looked = lookedNow = true;
 }
 function setLook(l: Look): void {
-  look = l; keep('look', l);
+  look = l;
   stage.see(l === 'behind' ? 'behind' : 'own'); stage.shelf = l === 'score' ? 0.77 : 0;
   ui.view(LABEL[LOOKS[(LOOKS.indexOf(l) + 1) % LOOKS.length]], l === 'score');
   if (l !== 'behind') void openPages();
@@ -300,7 +304,7 @@ function rehearsing(now: number, level: number, aim: number, pull: number): void
   const w = p.words(now);
   glowing = p.glowing ? { insts: insts().filter((i) => GROUP[i] === p.glowing), k: 0.6 + 0.4 * Math.sin(now * 5) } : null;
   ui.ready(w.head, w.sub); ui.practice(p.step);
-  stage.lesson = way === 'keys' || w.done ? null : p.show(now);
+  stage.lesson = way === 'keys' || w.done || (way === 'camera' && eye.open) ? null : p.show(now);
 }
 
 /** Straight on into the performance. */
@@ -704,6 +708,7 @@ function loop(ms: number): void {
     }
     if (way === 'keys' && !listening && (phase === 'setup' || phase === 'playing' || phase === 'practice')) frame = keyed(next, level);
   }
+  eye.place(way === 'camera' && !listening && (phase === 'setup' || phase === 'practice' || phase === 'playing')); eye.update(dt, phase === 'practice' ? { frame: wider(practice!.show(now)), text: 'Do it like this' } : model(next));
   stage.you.glow += (1 - stage.you.glow) * (1 - Math.exp(-dt * 1.6));
   const shown = phase === 'house' || phase === 'loading' ? null : frame ?? REST;
   stage.update(dt, { level, aim, pull, next, guide, loud, frame: shown }, (i) => (band && (phase === 'playing' || phase === 'practice') ? Math.max(band.favour(i), glowing?.insts.includes(i) ? glowing.k : -1) : 0));
@@ -713,6 +718,18 @@ function loop(ms: number): void {
     ui.filmed(clamp(t / (MUSIC + BOW)));
   }
 }
+/** The move to make right now: in time with the music, as big as the page asks, and toward whoever comes in next. */
+function model(next: number): { frame: Frame; text: string } | null {
+  if (phase === 'setup') return armed ? { frame: arms(0.95, 0.6, 0), text: 'Hands up. Now bring them down.' } : calmSince ? { frame: arms(0.95, 0.6, 0), text: 'Raise both hands' } : { frame: arms(1.6, 0, 0), text: 'Arms out wide' };
+  if (phase !== 'playing' || !follower) return null;
+  if (follower.waitingAt !== null) return { frame: arms(0.95, -0.1, 0), text: 'Hold still, or bring your hands together' };
+  const big = asked(), p = 1 - next, bounce = p < 0.5 ? Math.sin(p * Math.PI) : 1 - (2 * p - 1) ** 2, side = glowing ? Math.sign(glowing.insts.reduce((n, i) => n + (GROUP[i] === 'high strings' ? -1 : GROUP[i] === 'low strings' ? 1 : 0), 0)) : 0;
+  aimed += (side - aimed) * 0.1;
+  return { frame: arms(0.98, -0.45 + bounce * (0.35 + big * 1.05), aimed * 0.85), text: side < 0 ? 'Reach to your left' : side > 0 ? 'Reach to your right' : big > 0.6 ? 'Big strokes. Lowest on the beat.' : big < 0.36 ? 'Small strokes. Lowest on the beat.' : 'Lowest on the beat' };
+}
+let aimed = 0;
+const wider = (f: Frame): Frame => ({ ...f, left: { ...f.left, x: f.left.x - 0.34 }, right: { ...f.right, x: f.right.x + 0.34 } });
+const arms = (x: number, y: number, dx: number): Frame => ({ t: 0, left: { x: -x + dx, y, seen: true }, right: { x: x + dx, y, seen: true }, crouch: 0, lean: dx * 0.22 });
 const REST: Frame = { t: 0, left: { x: 0, y: 0, seen: false }, right: { x: 0, y: 0, seen: false }, crouch: 0, lean: 0 };
 /** With the keyboard there are no hands to copy, so the figure beats time by itself. */
 function keyed(next: number, level: number): Frame {
@@ -737,6 +754,7 @@ export const ready: Promise<void> = (async () => {
     again: () => { baton.close(); band?.silence(0.6); void begin(listening); }, watch: watchBack, clip: (s) => makeClip(s),
     skip: () => { if (phase === 'house') { home(); return; } way = 'pointer'; ui.way(way); camera.close(); frame = null; gestures.reset(); gestures.latency = 0; baton.open(); toPodium(); },
   }, touch);
+  ui.watching(eye);
   const w = ask.get('way') as Way | null;
   setWay(w ?? way);
   if (PLACES.some((p) => p.id === ask.get('place'))) place = ask.get('place') as PlaceId;

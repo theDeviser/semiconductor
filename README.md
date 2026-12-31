@@ -31,6 +31,10 @@ can skip it.
 | Bring your hands together | The held note ends |
 | Both hands on your head | Changes the view |
 
+You see the hall through your own eyes. A small box shows your camera picture with your arms drawn over
+it, so you can tell that the app follows you, next to a figure that shows the move to make. Hide it whenever
+you like. The picture never leaves your device.
+
 No camera? Use the mouse, a finger, or the keyboard: space beats time, up and down change loudness,
 left and right pick a side, V changes the view and Esc stops.
 

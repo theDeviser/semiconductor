@@ -204,8 +204,15 @@ export const TRAIL_F = /* glsl */ `uniform vec3 uColor; uniform float uGlow; var
 
 /** Last touch on the picture: a soft vignette and a breath of film grain. */
 export const FINISH = {
-  uniforms: { tDiffuse: { value: null }, uTime: { value: 0 }, uFade: { value: 1 } },
+  uniforms: { tDiffuse: { value: null }, tDepth: { value: null }, uTime: { value: 0 }, uFade: { value: 1 }, uFocus: { value: 3 }, uLens: { value: 0 }, uNearFar: { value: null as unknown }, uAspect: { value: 1.6 } },
   vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
-  fragmentShader: /* glsl */ `uniform sampler2D tDiffuse; uniform float uTime, uFade; varying vec2 vUv;
-void main(){ vec3 c = texture2D(tDiffuse,vUv).rgb; vec2 q = vUv-.5; float v = 1.-dot(q,q)*.95; float g = fract(sin(dot(vUv*vec2(1291.,733.)+fract(uTime)*13.,vec2(12.9898,78.233)))*43758.5453)-.5; gl_FragColor = vec4((c*v+g*.018)*uFade,1.); }`,
+  fragmentShader: /* glsl */ `uniform sampler2D tDiffuse, tDepth; uniform float uTime, uFade, uFocus, uLens, uAspect; uniform vec2 uNearFar; varying vec2 vUv;
+float far(vec2 p){ float d = texture2D(tDepth,p).x; return uNearFar.x*uNearFar.y/(uNearFar.y-d*(uNearFar.y-uNearFar.x)); }
+float soft(float z){ return clamp(abs(z-uFocus)/z*uLens,0.,1.); }
+vec3 lens(vec2 p){ // a long lens: sharp where it looks, soft in front and behind
+  float z0 = far(p), r0 = soft(z0); vec3 sum = texture2D(tDiffuse,p).rgb; float n = 1.;
+  for(int i=1;i<34;i++){ float k = float(i), a = k*2.39996, q = sqrt(k/33.); vec2 o = vec2(cos(a),sin(a)*uAspect)*q*.0135;
+    float z = far(p+o), r = soft(z); r = z>z0 ? min(r,r0) : r; float w = smoothstep(q-.12,q+.12,r); vec3 s = texture2D(tDiffuse,p+o).rgb; w *= 1.+dot(s,s)*.8; sum += s*w; n += w; }
+  return sum/n; }
+void main(){ vec3 c = uLens>.001 ? lens(vUv) : texture2D(tDiffuse,vUv).rgb; vec2 q = vUv-.5; float v = 1.-dot(q,q)*.95; float g = fract(sin(dot(vUv*vec2(1291.,733.)+fract(uTime)*13.,vec2(12.9898,78.233)))*43758.5453)-.5; gl_FragColor = vec4((c*v+g*.018)*uFade,1.); }`,
 };

@@ -1,28 +1,36 @@
 # Tasks
 
 The one place where the work is tracked. Update it whenever something starts or ends.
-Last updated: 31 December 2026, 11:35 UTC.
+Last updated: 31 December 2026, 12:40 UTC.
 
 ## Now
 
-1. **Vedansh decides how to go on with the tests.** The two experiments and the paper wait for a word on
-   whether they come before other work.
-2. **Vedansh picks from five suggestions** that came out of the first visits: see
-   [the diaries](../../research/round1/diaries.md#suggestions-not-made).
-3. **The moving name** is being drawn again, as baton strokes that cut the letters at irregular moments. When it's ready it goes on
-   the first screen and in the README.
+Small steps, each on `main` as soon as it works, so that Vedansh can stop and publish at any point. Two branches, no more.
 
-## Next, in this order
+1. **A calm title screen.** The name, one way in, and little else. Pieces, halls and controls open behind buttons.
+2. **A curtain,** then the camera travels into the conductor's own eyes. A filmed-looking concert plays behind the title.
+3. **Real key pictures, a short help on every control,** and Auld Lang Syne.
+4. **Easier music of your own:** drop a file anywhere, and links to open libraries.
+5. **One letter at the end,** in an old royal style, with the note and the quotation in it, to save. Happy Birthday.
+6. **Exact Cloudflare steps,** and what each visitor costs.
 
-4. **A fresh visitor** on the version with the fixes, to see whether they hold.
-5. **Two small experiments.** Practice against no practice, and Beethoven's Fifth first against a free choice.
-   Write down the measures, and what would count as a difference, before the first run.
-6. **Up to three more rounds.** Agents who come back, new ones after the fixes, and odd approaches: arms only, no
-   goal, trying to break it.
-7. **A question for visitors.** After the first bow: may we count this visit? Off until a yes, yes and no
-   equal, changeable later, Do Not Track counts as no, rough anonymous counts only. If there's nowhere to store the
-   counts, the question doesn't appear. Every line that says nothing leaves the device must be corrected with it.
-8. **The research paper.** Fill in the results, then add it to the app once Vedansh has read it.
+## Waiting for Vedansh's word
+
+- **The two experiments, a fresh visitor and more rounds.** Practice against no practice, and Beethoven's Fifth first
+  against a free choice. Write down the measures, and what would count as a difference, before the first run.
+- **Five suggestions** from the first visits: see [the diaries](../../research/round1/diaries.md#suggestions-not-made).
+- **The research paper** gets its place in the app once Vedansh has read it: `researchOpen` in `site.json`.
+
+## Before the repository goes public
+
+- **Remind Vedansh, then add the licence when they say they're going live.** It should keep the work free for play,
+  practice and creativity, and stop others from making money with it. Suggested: PolyForm Noncommercial 1.0.0 for the code,
+  and a Creative Commons non-commercial licence for the artwork and text. Until then there is no licence file.
+- A licence like that isn't "open source" as most people use the words. Say that the code is open to read, learn from
+  and build on, for non-commercial use.
+- It can't cover what belongs to others: the recordings (CC0), the scores (CC0, public domain, and Spring under CC BY-SA 4.0),
+  the fonts and music signs (SIL Open Font License), three.js (MIT) and MediaPipe (Apache 2.0).
+- Then set `repositoryOpen` in `site.json`, which switches on the forms and the links to the code.
 
 ## Vedansh's
 
@@ -35,23 +43,26 @@ Last updated: 31 December 2026, 11:35 UTC.
   - Other branches also get a public preview address on Cloudflare, unless that's turned off in the build settings.
 - **Send the address.** It then gets a live test: camera, sounds, a full performance, headers.
 - **Try it and listen,** on a laptop with a camera. Nobody has judged the sound by ear yet, or the trailer's.
-- **Repository settings:** paste the description below, choose a licence for the code (MIT is suggested), and delete
-  the empty `tutti` repository.
+- **Repository settings:** paste the description below, and delete the empty `tutti` repository.
+- **`site.json`:** the donation link, whether letters may come to the contact address, and the PostHog key.
 - **Decide:** the tagline, the web address, a contact address if wanted, and when to let search engines in.
 - **Launch post,** crediting the original makers.
 
-> Semiconductor: raise your hands and wake the orchestra. A revival of Google's 2018 experiment, with real recorded
+> Wave your arms and conduct an orchestra, right in your browser. A revival of Google's 2018 experiment, with real recorded
 > instruments, thirteen famous pieces and three places, in the browser.
 
 ## After launch
 
-- Passing the baton between friends: take turns, compared by character, never ranked.
 - An Indian set, and other music beyond the classical. Sounds and rights have to be researched first.
 - Ideas, not agreed: a Google AI Studio edition, a link that starts in ten seconds, a "keep Beethoven's Fifth together"
   challenge.
 
 ## Done
 
+- Your own camera picture with your arms drawn on it, and a figure that shows the move. Your own eyes are the first view.
+- Passing the baton between friends, with a title for everyone and playful lists.
+- A note after the bow with a real quotation. Pages for support, community, what comes next and privacy.
+- Counting visits, switched off until there's a key.
 - Research into the original, sounds, scores, tracking and looks.
 - 21 instruments and 13 pieces, with 44 notes corrected.
 - Conducting by camera, mouse, touch and keyboard, tested as 20 kinds of people.

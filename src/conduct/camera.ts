@@ -19,6 +19,8 @@ export class Camera {
   /** Both hands resting on the head: asks for another view. Nobody conducts like that by accident. */
   onHead: () => void = () => {};
   fps = 0;
+  /** The same joints in the picture itself, mirrored, 0..1, with how sure it is of each. Null when nobody is there. */
+  marks: Float32Array | null = null;
 
   private pose: PoseLandmarker | null = null;
   private stream: MediaStream | null = null;
@@ -79,7 +81,7 @@ export class Camera {
     this.stream?.getTracks().forEach((t) => t.stop());
     this.stream = null;
     this.video.srcObject = null;
-    this.present = false;
+    this.present = false; this.marks = null;
   }
 
   private loop = (): void => {
@@ -112,6 +114,7 @@ export class Camera {
     if (gap > 0) this.fps += (1 / gap - this.fps) * 0.1;
     const ok = !!p && p[11].visibility > 0.5 && p[12].visibility > 0.5;
     this.present = ok;
+    if (p && ok) { this.marks ??= new Float32Array(JOINTS.length * 3); JOINTS.forEach((j, i) => this.marks!.set([1 - p[j].x, p[j].y, p[j].visibility ?? 0], i * 3)); } else this.marks = null;
     if (!p || !ok) {
       this.spread = false;
       this.spreadSince = 0;

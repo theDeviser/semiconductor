@@ -7,8 +7,8 @@ import { fill, policy } from '../src/pages/shell';
 import { settle } from '../src/site';
 import type { Settings } from '../src/site';
 
-const none: Settings = { donate: '', contact: '', repositoryOpen: false, researchOpen: false, posthog: { key: '', host: 'https://eu.i.posthog.com', countArrivals: true }, cloudflareCounts: false };
-const all: Settings = { ...none, donate: 'https://example.org/give', contact: 'hello@example.org', repositoryOpen: true, researchOpen: true, posthog: { ...none.posthog, key: 'phc_1234567890abcdef' }, cloudflareCounts: true };
+const none: Settings = { donate: '', contact: '', lettersOpen: false, repositoryOpen: false, researchOpen: false, posthog: { key: '', host: 'https://eu.i.posthog.com', countArrivals: true }, cloudflareCounts: false };
+const all: Settings = { ...none, donate: 'https://example.org/give', contact: 'hello@example.org', lettersOpen: true, repositoryOpen: true, researchOpen: true, posthog: { ...none.posthog, key: 'phc_1234567890abcdef' }, cloudflareCounts: true };
 const PAGES = ['index', 'support', 'community', 'next', 'privacy'], html = (p: string, s: Settings) => fill(readFileSync(`${p}.html`, 'utf8'), p, './', settle(s), []);
 
 test('every page is complete with nothing filled in, and with everything filled in', () => {

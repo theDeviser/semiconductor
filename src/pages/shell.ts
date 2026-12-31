@@ -24,7 +24,7 @@ const show = (list: Featured[]) => list.filter((f) => /^https:\/\/[\w.-]+\.[a-z]
 
 /** `<!--if donate-->…<!--else-->…<!--end-->` keeps one side. */
 export function fill(html: string, page: string, address: string, s: Site = SITE, list: Featured[] = featured): string {
-  const is: Record<string, boolean> = { donate: !!s.donate, contact: !!s.contact, code: s.repositoryOpen, research: s.researchOpen, forms: !!s.perform, counting: !!s.posthog.key, arrivals: s.posthog.countArrivals, hostcounts: s.cloudflareCounts, featured: !!show(list), quiet: !s.posthog.key && !s.cloudflareCounts };
+  const is: Record<string, boolean> = { donate: !!s.donate, contact: !!s.contact, partner: !!s.partner, code: s.repositoryOpen, research: s.researchOpen, forms: !!s.perform, counting: !!s.posthog.key, arrivals: s.posthog.countArrivals, hostcounts: s.cloudflareCounts, featured: !!show(list), quiet: !s.posthog.key && !s.cloudflareCounts };
   const words: Record<string, string> = { SITE: address, NAME, TAGLINE, REVIVAL, SEMI, CONDUCTOR, REPO, DONATE: safe(s.donate), CONTACT: safe(s.contact), IDEA: safe(s.idea), PERFORM: safe(s.perform), PROBLEM: safe(s.problem), PARTNER: safe(s.partner), FEATURED: show(list), NAV: nav(page), FOOT: foot, POLICY: policy(s, page === 'index') };
   let out = html, was = '';
   while (was !== out) { was = out; out = out.replace(/<!--if (\w+)-->((?:(?!<!--if )[\s\S])*?)<!--end-->/g, (_, k: string, body: string) => { if (!(k in is)) throw new Error(`No such condition: ${k}`); const [yes, no = ''] = body.split('<!--else-->'); return is[k] ? yes : no; }); }

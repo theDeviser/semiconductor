@@ -12,6 +12,7 @@ import type { PlaceId } from '../places';
 import type { Shape } from '../clip';
 import { NAME, REVIVAL, TAGLINE } from '../brand';
 import { asset } from '../score';
+import type { Eye } from './eye';
 import { FriendsUi } from './friends';
 import type { FriendHooks } from './friends';
 
@@ -64,6 +65,9 @@ export class Ui {
   private who = { input: el('input'), row: el('p', 'who-row'), name: el('b'), change: null as HTMLButtonElement | null };
   private where = { ways: new Map<PlaceId, HTMLButtonElement>(), line: el('p', 'fine') };
   private learn = { dots: el('div', 'dots'), skip: null as HTMLButtonElement | null };
+  /** Your own camera picture, if it's there. */
+  eye: Eye | null = null;
+  watching(e: Eye): void { this.eye = e; document.getElementById('ui')!.append(e.box); this.at.play.querySelector('.tools')!.prepend(e.toggle); }
   /** Where the open score lies. */
   readonly sheet = el('div', 'sheet');
   private by = el('p', 'by');
@@ -177,7 +181,7 @@ export class Ui {
   load(k: number | null): void { this.$.barBox.style.opacity = k === null ? '0' : '1'; if (k !== null) this.$.bar.style.transform = `scaleX(${k})`; }
   playing(through: number, feel: string, mark: string): void { const $ = this.$; $.through.style.transform = `scaleX(${through})`; if ($.feel.textContent !== feel) $.feel.textContent = feel; if ($.mark.textContent !== mark) $.mark.textContent = mark; }
   /** The button names the view it leads to. */
-  view(next: string, reading = false): void { this.$.view!.textContent = next; this.at.play.classList.toggle('reading', reading); }
+  view(next: string, reading = false): void { this.$.view!.textContent = next; this.at.play.classList.toggle('reading', reading); this.at.play.classList.toggle('stand', next === 'The score'); }
   muted(m: boolean): void { this.$.mute!.textContent = m ? 'Unmute' : 'Mute'; }
   say(text: string, secs = 4.2): void { clearTimeout(this.hush); this.$.say.textContent = text; this.$.say.classList.add('on'); this.hush = window.setTimeout(() => this.quiet(), secs * 1000); }
   quiet(): void { this.$.say.classList.remove('on'); }
