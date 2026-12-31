@@ -1,8 +1,15 @@
 ![Semiconductor: an orchestra of light on a concert stage, following a glowing conductor](docs/banner.jpg)
 
-# Semiconductor
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark) and (prefers-reduced-motion: reduce)" srcset="public/logo/still.svg">
+    <source media="(prefers-color-scheme: dark)" srcset="public/logo/baton.svg">
+    <source media="(prefers-reduced-motion: reduce)" srcset="docs/brand/still-light.svg">
+    <img src="docs/brand/baton-light.svg" width="520" alt="Semiconductor">
+  </picture>
+</h1>
 
-**Raise your hands. Wake the orchestra.** A revival of Google's 2018 experiment, by Vedansh.
+**Wave your arms. Conduct an orchestra, right in your browser.** A revival of Google's 2018 experiment, by Vedansh.
 
 Semiconductor runs in the browser. Your webcam sees your arms, and up to 74 musicians made of light
 play real recorded instruments at your speed, as loudly or as softly as you ask. At the end they
@@ -88,6 +95,9 @@ scores were made.
 
 The camera picture is read in your browser and thrown away. Your name, your music files and your clips
 stay on your device too. A security policy stops the page from talking to any other server.
+
+Visitor counting is built in and switched off: it does nothing until a key is put in `site.json`. The page
+`privacy.html` says exactly what is counted then, and changes with the settings.
 
 ## For developers
 

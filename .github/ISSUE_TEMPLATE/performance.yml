@@ -1,0 +1,31 @@
+name: Show your performance
+description: Send a link to a clip you've posted, to be featured on the community page.
+title: "Performance: "
+labels: [performance]
+body:
+  - type: markdown
+    attributes:
+      value: Everyone can read what you write here, so leave out anything private. The clip stays where you posted it. Nothing is uploaded or stored.
+  - type: input
+    id: name
+    attributes: { label: Your name, description: The way you'd like it written on the page. }
+    validations: { required: true }
+  - type: input
+    id: piece
+    attributes: { label: What you conducted }
+    validations: { required: true }
+  - type: input
+    id: link
+    attributes: { label: Link to your post, placeholder: "https://" }
+    validations: { required: true }
+  - type: checkboxes
+    id: yes
+    attributes:
+      label: Your yes
+      options:
+        - { label: "Show my name, the piece and this link on the community page.", required: true }
+        - { label: "It's my own performance, and everyone who can be recognised in it has agreed.", required: true }
+        - { label: "I'm 18 or older, or a parent or guardian has agreed.", required: true }
+  - type: markdown
+    attributes:
+      value: Changed your mind later? Write here, at any time and without a reason, and it comes down.

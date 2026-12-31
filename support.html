@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta http-equiv="Content-Security-Policy" content="%POLICY%" />
+  <meta name="theme-color" content="#0a0605" />
+  <!-- Not for search engines until launch. -->
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Support my experiments · %NAME%</title>
+  <meta name="description" content="Semiconductor is free to play. Here are three ways to help it, and the next ones, along." />
+  <meta property="og:title" content="Support my experiments · %NAME%" />
+  <meta property="og:description" content="Semiconductor is free to play. Here are three ways to help it, and the next ones, along." />
+  <meta property="og:image" content="%SITE%preview.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="stylesheet" href="/src/pages/pages.css" />
+</head>
+<body>
+%NAV%
+<main>
+<h1>Support my experiments</h1>
+<p class="lead">Semiconductor is free, has no ads, and opens straight into the hall. It will stay that way.</p>
+<p>I’m Vedansh. I bring back experiments that deserve a second life, and I care more about what people do with them than about the machines underneath. If this one made you wave your arms at a screen and laugh, there are a few ways to help the next one along.</p>
+<div class="ways">
+<!--if donate--><section><h3>Give something</h3><p>Any amount, once, if you’d like to. It goes to keeping the hall open and to building the next experiment. Nothing in here is locked, with or without it.</p><p class="act"><a class="go" href="%DONATE%" target="_blank" rel="noopener noreferrer">Donate</a></p></section><!--end-->
+<section><h3>Send an idea</h3><p>A piece you miss, a gesture that should do something, an experiment you’d love to see alive again. One line is plenty.</p><p class="act"><!--if forms--><a class="pill" href="%IDEA%" target="_blank" rel="noopener noreferrer">Send an idea</a><!--else--><span class="soft small">The letterbox opens soon.</span><!--end--></p></section>
+<section><h3>Show your performance</h3><p>Conduct something, post the clip wherever you like, and send me the link. With your yes, it can be featured here.</p><p class="act"><a class="pill" href="./community.html">See how it works</a></p></section>
+</div>
+<section class="part"><h2>If you make creative experiments</h2><div>
+<p>Studios, museums, schools, orchestras, and people with one strange idea and a free weekend: I’d like to hear from you. We could make something together, put this in a room with real people in it, or bring back something that you miss too.</p>
+<!--if contact--><p><a href="%PARTNER%">Write to me</a></p><!--else--><p class="soft small">An address to write to will be here soon.</p><!--end-->
+</div></section>
+<section class="part"><h2>If you write code</h2><div>
+<!--if code--><p>All of it is <a href="%REPO%" target="_blank" rel="noopener noreferrer">open on GitHub</a>, with notes on how it works and why. Start with the <a href="%REPO%/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer">guide to contributing</a>. Found a problem? <a href="%PROBLEM%" target="_blank" rel="noopener noreferrer">Tell me about it</a>.</p>
+<!--else--><p class="soft">The code will be opened to everyone, with a guide to contributing. The link will be here on that day.</p><!--end-->
+</div></section>
+<!--if research--><section class="part"><h2>If you like to read</h2><div><p>I also look into how people learn to conduct with nothing in their hands. <a href="./research.html">Read the research</a>.</p></div></section><!--end-->
+</main>
+%FOOT%
+<script type="module" src="/src/pages/page.ts"></script>
+</body>
+</html>

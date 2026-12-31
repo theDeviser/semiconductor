@@ -10,10 +10,13 @@ import { PLACES } from '../places';
 import { CREDITS } from './credits';
 import type { PlaceId } from '../places';
 import type { Shape } from '../clip';
-import { CONDUCTOR, NAME, REVIVAL, SEMI, TAGLINE } from '../brand';
+import { NAME, REVIVAL, TAGLINE } from '../brand';
+import { asset } from '../score';
+import { FriendsUi } from './friends';
+import type { FriendHooks } from './friends';
 
 export type Way = 'camera' | 'pointer' | 'keys';
-export type Screen = 'door' | 'house' | 'ready' | 'play' | 'after' | 'watch' | 'clip' | 'own' | 'credits' | 'none';
+export type Screen = 'door' | 'house' | 'ready' | 'play' | 'after' | 'watch' | 'clip' | 'own' | 'credits' | 'gather' | 'pass' | 'board' | 'note' | 'none';
 
 const TONES = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
 export const toneOf = (tonic: string): number => ({ C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 })[tonic[0] as 'C']! + (/[♯#]/.test(tonic) ? 1 : /[♭b]/.test(tonic.slice(1)) ? -1 : 0);
@@ -30,11 +33,19 @@ const btn = (cls: string, text: string, f: () => void, label = ''): HTMLButtonEl
   const b = el('button', cls, text); b.type = 'button'; b.onclick = f; if (label) b.setAttribute('aria-label', label); return b;
 };
 
+const PAGES: [string, string][] = [['Support', 'support.html'], ['Community', 'community.html'], ['What comes next', 'next.html'], ['Privacy', 'privacy.html']];
+/** The name, written by a baton that moves in time. It stands still for people who asked for less movement. */
+const logo = (): HTMLElement => {
+  const still = el('source'), img = el('img'); still.media = '(prefers-reduced-motion: reduce)'; still.srcset = asset('logo/still.svg'); img.src = asset('logo/baton.svg'); img.alt = NAME;
+  return el('picture', '', '', still, img);
+};
+
 export interface Hooks {
   pick(id: string): void; size(s: SizeId): void; key(by: number): void; way(w: Way): void;
   place(p: PlaceId): void; name(n: string): void; practise(): void; skipPractice(): void;
   file(f: File): void; role(part: number, r: Role): void; from(bar: number): void; seat(ok: boolean): void;
   view(): void; cues(): void; start(): void; listen(): void; stop(): void; mute(): void; again(): void; watch(): void; clip(s?: Shape): void; home(): void; skip(): void;
+  friends: FriendHooks; pass(): void; letter(): void;
 }
 
 /** Everything on screen that isn't the hall. */
@@ -57,10 +68,12 @@ export class Ui {
   readonly sheet = el('div', 'sheet');
   private by = el('p', 'by');
   private hush = 0;
+  /** Passing the baton, and the note after the bow. */
+  readonly friends: FriendsUi;
 
   private hooks: Hooks;
   constructor(root: HTMLElement, pieces: PieceInfo[], h: Hooks, touch: boolean) {
-    this.hooks = h;
+    this.hooks = h; this.friends = new FriendsUi(h.friends);
     const $ = this.$;
     // the door
     const { who, where, learn } = this;
@@ -104,8 +117,8 @@ export class Ui {
       if (w === 'keys' && touch) continue;
       const b = btn('', t, () => h.way(w)); $.ways.set(w, b); ways.append(b);
     }
-    const panel = el('div', 'panel', '', el('div', 'hall-pick', '', halls, where.line), sizes, key, ways, btn('go', 'Take the podium', () => h.start()), el('div', 'last', '', btn('quiet', 'Practise first', () => h.practise()), btn('quiet', 'Just listen', () => h.listen())), $.private, el('p', 'fine cue', '', $.cues, btn('quiet', 'Change', () => h.cues(), 'Turn the glow before entries on or off'), document.createTextNode(' '), btn('quiet', 'Credits', () => this.show('credits'))));
-    const name = el('h1', '', '', el('i', '', SEMI), document.createTextNode(CONDUCTOR)); name.setAttribute('aria-label', NAME);
+    const panel = el('div', 'panel', '', el('div', 'hall-pick', '', halls, where.line), sizes, key, ways, btn('go', 'Take the podium', () => h.start()), el('div', 'last', '', btn('quiet', 'Practise first', () => h.practise()), btn('quiet', 'With friends', () => h.pass()), btn('quiet', 'Just listen', () => h.listen())), $.private, el('p', 'fine cue', '', $.cues, btn('quiet', 'Change', () => h.cues(), 'Turn the glow before entries on or off'), document.createTextNode(' '), btn('quiet', 'Credits', () => this.show('credits'))), el('nav', 'fine pages', '', ...PAGES.map(([t, to]) => { const a = el('a', '', t); a.href = to; return a; })));
+    const name = el('h1', '', '', logo());
     const house = el('section', 'house', '', el('header', 'title', '', name, el('p', '', TAGLINE), el('p', 'revival', REVIVAL), who.row), el('div', 'programme', '', list), panel);
     // getting ready
     $.barBox.append($.bar);
@@ -118,15 +131,16 @@ export class Ui {
     const tools = el('div', 'tools', '', $.view, el('div', 'tool num', '', btn('', '−', () => h.key(-1), 'Lower the key'), $.pKey, btn('', '+', () => h.key(1), 'Raise the key')), el('div', 'tool num', '', btn('', '−', () => h.size(-1 as SizeId), 'Fewer players'), $.pSize, btn('', '+', () => h.size(9 as SizeId), 'More players')), $.mute, btn('tool text', 'Stop', () => h.stop()));
     const play = el('section', 'play', '', this.sheet, el('div', 'through', '', $.through), el('div', 'now', '', $.piece, $.feel), $.mark, tools);
     // curtain
-    $.replay = btn('go', 'Watch yourself', () => h.watch());
+    $.replay = btn('pill', 'Watch yourself', () => h.watch());
     $.clip = btn('pill', 'Make a clip', () => h.clip());
-    $.acts.append($.replay, $.clip, btn('pill', 'Conduct again', () => h.again()), btn('pill', 'Back to the programme', () => h.home()));
+    $.acts.append(btn('go', 'A note for you', () => h.letter()), $.replay, $.clip, btn('pill', 'Conduct again', () => h.again()), btn('pill', 'Back to the programme', () => h.home()));
     const after = el('section', 'after', '', el('div', 'card', '', $.bravo, this.by, $.line, $.facts), $.acts);
     const watch = el('section', 'watch', '', el('div', 'cap', '', el('b', '', 'You, as the hall saw you'), btn('pill', 'Done', () => h.stop())));
     const fm = this.film, clip = el('section', 'clip', '', fm.frame, el('div', 'side', '', fm.head, fm.sub, el('div', 'bar', '', fm.bar), fm.acts));
     fm.head.setAttribute('aria-live', 'polite');
     $.say.setAttribute('role', 'status');
-    this.at = { door, house, ready, play, after, watch, clip, own, credits };
+    const { gather, pass, board, note } = this.friends;
+    this.at = { door, house, ready, play, after, watch, clip, own, credits, gather, pass, board, note };
     root.append(...Object.values(this.at), $.say);
   }
 

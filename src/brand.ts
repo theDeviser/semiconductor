@@ -1,7 +1,7 @@
 /** The name and its lines, in one place. The page's head, the clip and the banner read them from here too. */
 export const SEMI = 'Semi', CONDUCTOR = 'conductor';
 export const NAME = SEMI + CONDUCTOR;
-export const TAGLINE = 'Raise your hands. Wake the orchestra.';
+export const TAGLINE = 'Wave your arms. Conduct an orchestra, right in your browser.';
 export const REVIVAL = 'A revival of Google’s 2018 experiment, by Vedansh';
 
 const face = "'Instrument Serif', 'Times New Roman', serif";

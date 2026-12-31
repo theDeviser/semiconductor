@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta http-equiv="Content-Security-Policy" content="%POLICY%" />
+  <meta name="theme-color" content="#0a0605" />
+  <!-- Not for search engines until launch. -->
+  <meta name="robots" content="noindex, nofollow" />
+  <title>From the podium · %NAME%</title>
+  <meta name="description" content="Performances that people conducted, and how to send yours." />
+  <meta property="og:title" content="From the podium · %NAME%" />
+  <meta property="og:description" content="Performances that people conducted, and how to send yours." />
+  <meta property="og:image" content="%SITE%preview.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="stylesheet" href="/src/pages/pages.css" />
+</head>
+<body>
+%NAV%
+<main>
+<h1>From the podium</h1>
+<!--if featured--><p class="lead">Conducted by people like you, and shared with their yes.</p>
+<ul class="stage">%FEATURED%</ul>
+<!--else--><p class="lead">Nobody is on this wall yet. The first place is free, and it could be yours.</p><!--end-->
+<section class="part"><h2>How to be on it</h2><div>
+<ol><li>Conduct a piece. After the bow, choose <b>Make a clip</b> and save it. It’s made on your own device.</li><li>Post it wherever you like to post things.</li><li>Send me the link. I watch every one myself before it goes up.</li></ol>
+<!--if forms--><p><a class="go" href="%PERFORM%" target="_blank" rel="noopener noreferrer">Send your link</a></p><!--else--><p class="gap">Sending links isn’t open yet. Save your clip, and come back soon.</p><!--end-->
+</div></section>
+<section class="part"><h2>What you say yes to</h2><div>
+<ul><li>Your name, as you’d like it written, the piece, and a link to your post appear on this page.</li><li>The clip stays where you posted it. It’s never uploaded, copied or stored here.</li><li>It’s your own performance, and anyone else you can recognise in it is happy to be seen.</li><li>If you’re under 18, a parent or guardian says yes for you.</li><li>You don’t give up any rights, and nobody is paid.</li></ul>
+</div></section>
+<section class="part"><h2>If you change your mind</h2><div>
+<p>Say so, at any time and without a reason, and it comes down. <!--if contact-->Write to <a href="mailto:%CONTACT%">%CONTACT%</a>.<!--else--><!--if code-->Use the same form that you sent it with.<!--else-->The address to write to will be here before the first link is taken.<!--end--><!--end--> If you delete your post, the link here leads nowhere, and I’ll take that down as well.</p>
+<p>Not everything can go up. Nothing hurtful, nothing that isn’t yours, and nothing that shows someone who hasn’t agreed.</p>
+</div></section>
+</main>
+%FOOT%
+<script type="module" src="/src/pages/page.ts"></script>
+</body>
+</html>

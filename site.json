@@ -1,0 +1,12 @@
+{
+  "donate": "",
+  "contact": "",
+  "repositoryOpen": false,
+  "researchOpen": false,
+  "posthog": {
+    "key": "",
+    "host": "https://eu.i.posthog.com",
+    "countArrivals": true
+  },
+  "cloudflareCounts": false
+}

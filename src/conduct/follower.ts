@@ -71,6 +71,12 @@ export class Follower {
     this.lastBeat = now;
   }
 
+  /** Stops where it is until somebody gives a new first beat, at the written speed. For handing over the baton. */
+  rest(): void {
+    this.state = 'waiting'; this.waitingAt = null; this.gaps = []; this.nudge = this.nudgeLeft = 0;
+    this.grid = this.score.pulse; this.rate = this.target = this.written;
+  }
+
   /** `lost` means beats may have gone unseen since the last one, so the time between says nothing about speed. */
   beat(at: number, now = at, lost = false): void {
     if (this.state === 'ended') return;

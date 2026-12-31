@@ -1,0 +1,12 @@
+name: Send an idea
+description: A piece you miss, a gesture that should do something, or an experiment worth bringing back.
+title: "Idea: "
+labels: [idea]
+body:
+  - type: textarea
+    id: idea
+    attributes: { label: Your idea, description: One line is plenty. }
+    validations: { required: true }
+  - type: textarea
+    id: why
+    attributes: { label: Who would it be for, or what would it feel like? }

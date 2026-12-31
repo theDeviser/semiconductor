@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta http-equiv="Content-Security-Policy" content="%POLICY%" />
+  <meta name="theme-color" content="#0a0605" />
+  <!-- Not for search engines until launch. -->
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Privacy · %NAME%</title>
+  <meta name="description" content="What Semiconductor does with your camera, your name and your visit, in plain words." />
+  <meta property="og:title" content="Privacy · %NAME%" />
+  <meta property="og:description" content="What Semiconductor does with your camera, your name and your visit, in plain words." />
+  <meta property="og:image" content="%SITE%preview.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="stylesheet" href="/src/pages/pages.css" />
+</head>
+<body>
+%NAV%
+<main>
+<h1>Privacy</h1>
+<p class="lead">Your camera picture is read on your own device and thrown away. It never goes anywhere.</p>
+<section class="part"><h2>The camera</h2><div>
+<p>If you choose to conduct with the camera, your browser asks you first. Each picture is looked at right there in the page to find your head, arms and hands, and then it’s gone. Nothing is recorded, and nobody else sees it. The figure of light on the stage is drawn from the positions of your joints, not from your picture.</p>
+<p>The camera is switched off when you go back to the programme or close the page. The microphone is never used. You can also play with a mouse, a finger or the keyboard.</p>
+</div></section>
+<section class="part"><h2>What stays on your device</h2><div>
+<p>Your browser remembers a few small things, so that you don’t have to say them again: your name if you gave one, the hall and view you chose, whether the players glow before they come in, and whether you’ve done the practice<!--if counting-->, and your answer about being counted<!--end-->.</p>
+<p>What you conducted, the names of friends you play with, music files you open and clips you make are kept only while the page is open. A clip leaves your device only if you save or share it yourself.</p>
+<p><button class="pill" id="forget" type="button">Forget everything on this device</button> <span id="forgot" role="status" class="soft small"></span></p>
+</div></section>
+<section class="part"><h2>What’s counted</h2><div>
+<!--if counting-->
+<!--if arrivals--><p>When you arrive, one anonymous note is sent: which page you opened, the name of the website that sent you here, and whether you’re on a phone or a computer. It holds no name, no cookie, and nothing that could recognise you tomorrow. If your browser says that you don’t want to be tracked, it isn’t sent.</p><!--end-->
+<p>After your bow you may be asked if we can count how it went. Only if you say yes, this is sent as well: which piece, which hall, how many players, camera or mouse, whether you played with friends, and how you said it was. Never your name, your picture or your music.</p>
+<p>The counting is done by a company called PostHog. Like any computer that receives a message, theirs sees your internet address when it arrives. It’s set up not to work out where you are from it, and there’s no recording of your screen.</p>
+<p><button class="pill" id="count" type="button">Don’t count me</button> <span id="counted" role="status" class="soft small"></span></p>
+<!--else--><p>The page itself counts nothing. It sends nothing about you to anyone.</p><!--end-->
+<!--if hostcounts--><p>Cloudflare, the company that hosts this page, counts visits for us: which page was opened, the website that sent you, your country, and your kind of browser and device. It does that without cookies.</p><!--end-->
+</div></section>
+<section class="part"><h2>Who else is involved</h2><div>
+<p>The page is delivered by a hosting company. Like every web host, it sees your internet address and which files you asked for, because it has to send them to you, and it can show us totals, such as how much was sent on a day.</p>
+<p><!--if quiet-->Apart from that, a security rule in the page stops every part of it from talking to any other server.<!--else-->Apart from the counting above, a security rule in the page stops every part of it from talking to any other server.<!--end--> Links to other websites, such as sources and performances, take you to places with rules of their own.</p>
+<!--if forms--><p>If you send an idea or a link to a performance, <!--if code-->the form is on GitHub, needs an account there, and everyone can read what you write.<!--else-->it arrives as an ordinary email, and I keep it only as long as I need it to answer you or to show your performance.<!--end--></p><!--end-->
+</div></section>
+<section class="part"><h2>Questions</h2><div>
+<!--if contact--><p>Write to <a href="mailto:%CONTACT%">%CONTACT%</a>. You can ask what I have about you, or ask me to delete it.</p><!--else--><p class="gap">A contact address will be here before this page opens to the public.</p><!--end-->
+<p class="soft small">Last changed on 31 December 2026. If this changes, this page changes first.</p>
+</div></section>
+</main>
+%FOOT%
+<script type="module" src="/src/pages/privacy.ts"></script>
+</body>
+</html>
