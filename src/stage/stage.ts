@@ -432,9 +432,12 @@ export class Stage {
     this.look.x += (Math.sin(t * 1.1) + Math.sin(t * 2.3)) * m; this.look.y += Math.sin(t * 1.7) * m; // held by a person, not a rail
     this.setFov(L(s.fov[0], s.fov[1], e) + 14 * tall);
     const pull = Math.min(1, Math.max(0, (k - 0.35) / 0.35)), f = L(s.focus[0], s.focus[1], s.name === 'shoulder' || s.name === 'wing' ? pull * pull * (3 - 2 * pull) : e);
-    this.focus = f; this.lensNow = f ? 1.15 : 0;
+    this.focus = f; this.lensNow = f && this.sharp ? 1.15 : 0;
   }
+  /** The long lens is the first thing to go on a slow machine. */
+  private sharp = true;
   private focus = 3; private nearFar = new THREE.Vector2();
+  get time(): number { return this.t; }
   /** Moves the picture aside, to leave room for the words. */
   private aside(): [number, number] { return this.view !== 'film' || this.film ? [0, 0] : this.camera.aspect > 1.1 ? [-0.15, 0] : [0, 0.17]; }
 
@@ -631,6 +634,7 @@ export class Stage {
     if (this.slow < 1.6) return;
     this.slow = 0; this.watched = 1;
     const T = this.tier;
+    if (this.sharp && this.view === 'film') { this.sharp = false; return; }
     if (T.pixels > 1.25) T.pixels = 1.25;
     else if (T.haze) { T.haze = false; const m = this.beams.mesh.material as THREE.ShaderMaterial; m.defines = {}; m.needsUpdate = true; }
     else if (T.bloom) T.bloom = false;

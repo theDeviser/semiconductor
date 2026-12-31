@@ -7,12 +7,10 @@ Last updated: 31 December 2026, 12:40 UTC.
 
 Small steps, each on `main` as soon as it works, so that Vedansh can stop and publish at any point. Two branches, no more.
 
-1. **A calm title screen.** The name, one way in, and little else. Pieces, halls and controls open behind buttons.
-2. **A curtain,** then the camera travels into the conductor's own eyes. A filmed-looking concert plays behind the title.
-3. **Real key pictures, a short help on every control,** and Auld Lang Syne.
-4. **Easier music of your own:** drop a file anywhere, and links to open libraries.
-5. **One letter at the end,** in an old royal style, with the note and the quotation in it, to save. Happy Birthday.
-6. **Exact Cloudflare steps,** and what each visitor costs.
+1. **Real key pictures, a short help on every control,** and Auld Lang Syne.
+2. **Easier music of your own:** drop a file anywhere, and links to open libraries.
+3. **One letter at the end,** in an old royal style, with the note and the quotation in it, to save. Happy Birthday.
+4. **Exact Cloudflare steps,** and what each visitor costs.
 
 ## Waiting for Vedansh's word
 
@@ -59,6 +57,8 @@ Small steps, each on `main` as soon as it works, so that Vedansh can stop and pu
 
 ## Done
 
+- A title screen with one way in and one sentence that can be changed, over a filmed concert. A velvet curtain that opens on
+  the hall and leads you to the podium.
 - Your own camera picture with your arms drawn on it, and a figure that shows the move. Your own eyes are the first view.
 - Passing the baton between friends, with a title for everyone and playful lists.
 - A note after the bow with a real quotation. Pages for support, community, what comes next and privacy.

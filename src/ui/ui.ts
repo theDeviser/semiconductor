@@ -10,14 +10,14 @@ import { PLACES } from '../places';
 import { CREDITS } from './credits';
 import type { PlaceId } from '../places';
 import type { Shape } from '../clip';
-import { NAME, REVIVAL, TAGLINE } from '../brand';
+import { NAME, TAGLINE } from '../brand';
 import { asset } from '../score';
 import type { Eye } from './eye';
 import { FriendsUi } from './friends';
 import type { FriendHooks } from './friends';
 
 export type Way = 'camera' | 'pointer' | 'keys';
-export type Screen = 'door' | 'house' | 'ready' | 'play' | 'after' | 'watch' | 'clip' | 'own' | 'credits' | 'gather' | 'pass' | 'board' | 'note' | 'none';
+export type Screen = 'door' | 'house' | 'music' | 'hall' | 'hands' | 'ready' | 'play' | 'after' | 'watch' | 'clip' | 'own' | 'credits' | 'gather' | 'pass' | 'board' | 'note' | 'none';
 
 const TONES = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
 export const toneOf = (tonic: string): number => ({ C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 })[tonic[0] as 'C']! + (/[♯#]/.test(tonic) ? 1 : /[♭b]/.test(tonic.slice(1)) ? -1 : 0);
@@ -41,7 +41,11 @@ const logo = (): HTMLElement => {
   return el('picture', '', '', still, img);
 };
 
+const away = (text: string, href: string): HTMLAnchorElement => { const a = el('a', '', text); a.href = href; a.target = '_blank'; a.rel = 'noopener noreferrer'; return a; };
+
 export interface Hooks {
+  /** Another screen is up. */
+  shown?(s: Screen): void;
   pick(id: string): void; size(s: SizeId): void; key(by: number): void; way(w: Way): void;
   place(p: PlaceId): void; name(n: string): void; practise(): void; skipPractice(): void;
   file(f: File): void; role(part: number, r: Role): void; from(bar: number): void; seat(ok: boolean): void;
@@ -54,7 +58,7 @@ export class Ui {
   private at: Record<Exclude<Screen, 'none'>, HTMLElement>;
   private rows = new Map<string, HTMLButtonElement>();
   private $ = {
-    players: el('span'), sizeName: el('b'), slider: el('input'), key: el('b'), ways: new Map<Way, HTMLButtonElement>(), private: el('p', 'fine'),
+    players: el('span'), sizeName: el('b'), slider: el('input'), key: el('b'), ways: new Map<Way, HTMLButtonElement>(),
     head: el('h2'), sub: el('p'), bar: el('i'), barBox: el('div', 'bar'), readySkip: null as HTMLButtonElement | null,
     cues: el('span'), through: el('i'), piece: el('b'), feel: el('span'), mark: el('div', 'mark'), say: el('div', 'say'), pKey: el('span'), pSize: el('span'), mute: null as HTMLButtonElement | null, view: null as HTMLButtonElement | null,
     bravo: el('h2'), line: el('p', 'line'), facts: el('div', 'facts num'), acts: el('div', 'acts'), replay: null as HTMLButtonElement | null, clip: null as HTMLButtonElement | null,
@@ -62,8 +66,10 @@ export class Ui {
   private film = { frame: el('div', 'frame'), head: el('h3'), sub: el('p', 'fine'), bar: el('i'), acts: el('div', 'acts') };
   private own = { pick: el('input'), row: null as HTMLButtonElement | null, head: el('h3'), sub: el('p', 'fine'), parts: el('div', 'parts'), when: el('div', 'when'), acts: el('div', 'acts') };
   private url = '';
-  private who = { input: el('input'), row: el('p', 'who-row'), name: el('b'), change: null as HTMLButtonElement | null };
-  private where = { ways: new Map<PlaceId, HTMLButtonElement>(), line: el('p', 'fine') };
+  private who = { input: el('input') };
+  private where = { ways: new Map<PlaceId, HTMLButtonElement>() };
+  /** The words of the sentence on the title. */
+  private tonight = { piece: el('b'), hall: el('b'), name: el('b'), way: el('b') };
   private learn = { dots: el('div', 'dots'), skip: null as HTMLButtonElement | null };
   /** Your own camera picture, if it's there. */
   eye: Eye | null = null;
@@ -85,10 +91,8 @@ export class Ui {
     const form = el('form', 'door-form', '', who.input, btn('go', 'Come in', () => form.requestSubmit()));
     form.onsubmit = (e) => { e.preventDefault(); h.name(who.input.value); };
     const door = el('section', 'door', '', el('div', '', '', el('p', 'tonight', 'The players are warming up.'), el('h2', '', 'Who’s conducting tonight?'), form, el('p', 'fine', 'Your name stays on this device.'), btn('quiet', 'Skip', () => h.name(''))));
-    who.change = btn('quiet', 'Change', () => { this.show('door'); who.input.select(); });
-    who.row.append(el('span', '', 'Tonight’s conductor'), who.name, who.change, btn('quiet mine', 'Open your own music', () => this.own.pick.click()));
-    const halls = el('div', 'ways halls');
-    for (const p of PLACES) { const b = btn('', p.name.replace('The ', '').replace(/^./, (x) => x.toUpperCase()), () => h.place(p.id)); where.ways.set(p.id, b); halls.append(b); }
+    const halls = el('div', 'halls');
+    for (const p of PLACES) { const b = btn('', '', () => h.place(p.id)); b.append(el('b', '', p.name.replace('The ', '').replace(/^./, (x) => x.toUpperCase())), el('span', '', p.line)); where.ways.set(p.id, b); halls.append(b); }
     learn.skip = btn('quiet', 'Skip the practice', () => h.skipPractice());
     // programme
     const list = el('div', 'scroll');
@@ -110,20 +114,28 @@ export class Ui {
     const roll = el('div', 'roll'); roll.tabIndex = 0;
     for (const { head, lines } of CREDITS) { roll.append(el('h4', '', head)); for (const l of lines) { const p = el('p'); for (const x of l) if (typeof x === 'string') p.append(x); else { const a = el('a', '', x[0]); a.href = x[1]; a.target = '_blank'; a.rel = 'noopener noreferrer'; p.append(a); } roll.append(p); } }
     const credits = el('section', 'own credits', '', el('div', 'panel', '', el('h3', '', 'Credits'), roll, el('div', 'acts', '', btn('go', 'Back', () => this.show('house')))));
-    // the orchestra
+    // the title: a name, one way in, and one sentence that can be changed
+    const word = (b: HTMLElement, to: Screen, label: string) => { const x = btn('word', '', () => this.show(to), label); x.append(b); return x; };
+    const { tonight } = this;
+    const name = el('h1', '', '', logo());
+    const line = el('p', 'tonight', '', document.createTextNode('Tonight: '), word(tonight.piece, 'music', 'Choose the music'), document.createTextNode(' in the '), word(tonight.hall, 'hall', 'Choose the hall'), document.createTextNode(', conducted by '), word(tonight.name, 'door', 'Change your name'), document.createTextNode(' with '), word(tonight.way, 'hands', 'Choose how you conduct'), document.createTextNode('.'));
+    const house = el('section', 'house', '', el('div', 'open', '', name, el('p', 'tag', TAGLINE), btn('go', 'Take the podium', () => h.start()), line, el('p', 'more', '', btn('quiet', 'Play with friends', () => h.pass()), btn('quiet', 'Just listen', () => h.listen()))),
+      el('footer', '', '', el('p', '', '', document.createTextNode('With thanks to '), away('Google Creative Lab', 'https://experiments.withgoogle.com/semi-conductor'), document.createTextNode(', who made the first one in 2018. This one is independent, by Vedansh.')), el('nav', '', '', ...PAGES.map(([t, to]) => { const a = el('a', '', t); a.href = to; return a; }), btn('quiet', 'Credits', () => this.show('credits')))));
+    // what the sentence opens
+    const sheet = (cls: string, head: string, ...kids: Node[]) => el('section', `drawer ${cls}`, '', el('div', 'panel', '', el('h2', '', head), ...kids, btn('go', 'Done', () => this.show('house'))));
     const s = $.slider; s.type = 'range'; s.min = '0'; s.max = '3'; s.step = '1'; s.setAttribute('aria-label', 'Size of the orchestra');
     s.oninput = () => h.size(+s.value as SizeId);
     const sizes = el('div', 'sizes', '', el('div', 'row', '', $.sizeName, $.players), s);
     const key = el('div', 'row', '', el('span', '', 'Key'), el('div', 'step', '', btn('', '−', () => h.key(-1), 'Lower the key'), $.key, btn('', '+', () => h.key(1), 'Raise the key')));
     key.style.alignItems = 'center';
-    const ways = el('div', 'ways');
-    for (const [w, t] of [['camera', 'Camera'], ['pointer', touch ? 'Touch' : 'Mouse'], ['keys', 'Keyboard']] as [Way, string][]) {
+    const music = sheet('music', 'The music', list, key);
+    const hall = sheet('hall', 'The hall', halls, sizes);
+    const ways = el('div', 'halls');
+    for (const [w, t, l] of [['camera', 'Your hands', 'The camera sees your arms. The picture stays on this device.'], ['pointer', touch ? 'A finger' : 'The mouse', 'Up and down beats time.'], ['keys', 'The keyboard', 'The space bar beats time, the arrows shape the sound.']] as [Way, string, string][]) {
       if (w === 'keys' && touch) continue;
-      const b = btn('', t, () => h.way(w)); $.ways.set(w, b); ways.append(b);
+      const b = btn('', '', () => h.way(w)); b.append(el('b', '', t), el('span', '', l)); $.ways.set(w, b); ways.append(b);
     }
-    const panel = el('div', 'panel', '', el('div', 'hall-pick', '', halls, where.line), sizes, key, ways, btn('go', 'Take the podium', () => h.start()), el('div', 'last', '', btn('quiet', 'Practise first', () => h.practise()), btn('quiet', 'With friends', () => h.pass()), btn('quiet', 'Just listen', () => h.listen())), $.private, el('p', 'fine cue', '', $.cues, btn('quiet', 'Change', () => h.cues(), 'Turn the glow before entries on or off'), document.createTextNode(' '), btn('quiet', 'Credits', () => this.show('credits'))), el('nav', 'fine pages', '', ...PAGES.map(([t, to]) => { const a = el('a', '', t); a.href = to; return a; })));
-    const name = el('h1', '', '', logo());
-    const house = el('section', 'house', '', el('header', 'title', '', name, el('p', '', TAGLINE), el('p', 'revival', REVIVAL), who.row), el('div', 'programme', '', list), panel);
+    const hands = sheet('hands', 'How you conduct', ways, el('p', 'fine cue', '', $.cues, btn('quiet', 'Change', () => h.cues(), 'Turn the glow before entries on or off')), btn('pill', 'Practise first', () => h.practise()));
     // getting ready
     $.barBox.append($.bar);
     $.readySkip = btn('quiet', 'Use the mouse instead', () => h.skip());
@@ -144,26 +156,27 @@ export class Ui {
     fm.head.setAttribute('aria-live', 'polite');
     $.say.setAttribute('role', 'status');
     const { gather, pass, board, note } = this.friends;
-    this.at = { door, house, ready, play, after, watch, clip, own, credits, gather, pass, board, note };
+    this.at = { door, house, music, hall, hands, ready, play, after, watch, clip, own, credits, gather, pass, board, note };
     root.append(...Object.values(this.at), $.say);
   }
 
   /** The screen that is up. */
   on: Screen = 'none';
-  show(s: Screen): void { this.on = s; for (const [k, e] of Object.entries(this.at)) { e.classList.toggle('on', k === s); (e as any).inert = k !== s; } if (s !== 'play' && s !== 'after') this.quiet(); (document.activeElement as HTMLElement | null)?.blur?.(); }
+  show(s: Screen): void { this.on = s; for (const [k, e] of Object.entries(this.at)) { e.classList.toggle('on', k === s); (e as any).inert = k !== s; } if (s !== 'play' && s !== 'after') this.quiet(); (document.activeElement as HTMLElement | null)?.blur?.(); this.hooks.shown?.(s); if (s === 'music') this.near(); }
+  /** Brings the chosen piece into sight. */
+  private near(): void { for (const b of this.rows.values()) if (b.getAttribute('aria-pressed') === 'true') b.scrollIntoView({ block: 'center' }); }
 
   pick(p: PieceInfo): void {
     for (const [id, b] of this.rows) b.setAttribute('aria-pressed', String(id === p.id));
-    this.rows.get(p.id)!.scrollIntoView({ block: 'center', inline: 'center', behavior: 'smooth' });
-    this.$.piece.textContent = p.title;
+    this.$.piece.textContent = this.tonight.piece.textContent = p.title; this.tonight.piece.dir = 'auto';
   }
   orchestra(size: SizeId, players: number): void {
     const $ = this.$; $.slider.value = String(size); $.slider.style.setProperty('--k', `${(size / 3) * 100}%`); $.slider.setAttribute('aria-valuetext', `${SIZES[size].name}, ${players} players`);
     $.sizeName.textContent = SIZES[size].name; $.players.textContent = players === 1 ? 'one player' : `${players} players`; $.pSize.textContent = `${players} players`;
   }
-  name(n: string): void { this.who.name.textContent = n || 'You'; this.who.input.value = n; this.who.change!.textContent = n ? 'Change' : 'Add your name'; }
+  name(n: string): void { this.tonight.name.textContent = n || 'you'; this.tonight.name.dir = 'auto'; this.who.input.value = n; }
   focusName(): void { this.who.input.focus({ preventScroll: true }); }
-  place(p: PlaceId): void { for (const [k, b] of this.where.ways) b.setAttribute('aria-pressed', String(k === p)); this.where.line.textContent = PLACES.find((x) => x.id === p)!.line; }
+  place(p: PlaceId): void { for (const [k, b] of this.where.ways) b.setAttribute('aria-pressed', String(k === p)); this.tonight.hall.textContent = PLACES.find((x) => x.id === p)!.name.replace('The ', '').toLowerCase(); }
   /** Dots for the practice; null hides them. */
   practice(step: number | null, of = 4): void {
     const { dots, skip } = this.learn; skip!.style.display = step === null ? 'none' : ''; dots.style.display = step === null ? 'none' : '';
@@ -175,9 +188,11 @@ export class Ui {
   key(name: string): void { this.$.key.textContent = name; this.$.pKey.textContent = name; }
   way(w: Way): void {
     for (const [k, b] of this.$.ways) b.setAttribute('aria-pressed', String(k === w));
-    this.$.private.textContent = w === 'camera' ? 'Your camera picture stays on this device.' : w === 'keys' ? 'Space beats time. Arrows shape the sound.' : 'Move up and down to beat time.';
+    this.tonight.way.textContent = w === 'camera' ? 'bare hands' : w === 'keys' ? 'the keyboard' : matchMedia('(pointer: coarse)').matches ? 'a finger' : 'the mouse';
   }
   ready(head: string, sub = '', skip = ''): void { const $ = this.$; if ($.head.textContent !== head) $.head.textContent = head; $.sub.textContent = sub; $.readySkip!.textContent = skip; $.readySkip!.style.visibility = skip ? 'visible' : 'hidden'; }
+  /** The words lie on the closed curtain, like the first page of a programme. */
+  drawn(on: boolean): void { this.at.ready.classList.toggle('drawn', on); }
   load(k: number | null): void { this.$.barBox.style.opacity = k === null ? '0' : '1'; if (k !== null) this.$.bar.style.transform = `scaleX(${k})`; }
   playing(through: number, feel: string, mark: string): void { const $ = this.$; $.through.style.transform = `scaleX(${through})`; if ($.feel.textContent !== feel) $.feel.textContent = feel; if ($.mark.textContent !== mark) $.mark.textContent = mark; }
   /** The button names the view it leads to. */

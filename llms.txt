@@ -45,6 +45,7 @@ This file is the map of the repository. How to work in it, and the rules, are in
 - [src/site.ts](src/site.ts): reads [site.json](site.json), the few things only the owner fills in: donation link, contact address, counting key
 - [src/count.ts](src/count.ts): counting visits, off until there's a key
 - [src/pages/](src/pages/): style and shell of the plain pages: [support.html](support.html), [community.html](community.html), [next.html](next.html), [privacy.html](privacy.html). Approved performances go in `featured.json`
+- [src/silent.ts](src/silent.ts): plays a piece without a sound, for the film behind the title. The shots are in `src/stage/film.ts`, the curtain in `src/stage/curtain.ts`
 - [src/ui/](src/ui/): screens, styles and the credits page
 
 ## Files the website serves, in public/

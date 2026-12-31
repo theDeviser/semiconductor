@@ -77,3 +77,15 @@ reader knows no outside entities, and damaged files give what they can or a plai
 The first screen is under 1 MB. A piece then brings 5 to 14 MB of sound, and the camera about 10 MB more.
 Second takes of the same note arrive after the music has begun, and phones do without them. Keep it that way:
 hosting is paid by the gigabyte.
+
+## The title and the curtain
+
+- **One way in.** The title has a name, a button and one sentence: "Tonight: Ode to Joy in the wooden hall, conducted by you
+  with bare hands." Each underlined word opens the one thing it names. Everything else stays out of sight.
+- **A film, not a photograph.** Behind it the orchestra plays the chosen piece without a sound (`src/silent.ts`). A storyboard
+  works out eleven shots from where the players really sit, with cuts, slow moves, a pull of focus and a lens that blurs what
+  isn't sharp. The blur is the first thing to go on a slow machine. People who asked for less movement get one still shot.
+- **The curtain is the loading screen.** It closes when you take the podium, everything arrives behind it, and it opens on
+  the whole hall before the camera walks you to your place. The first time takes about ten seconds, later about four, and it
+  can be skipped.
+- **Your own eyes come first.** From behind and the score are one key away.

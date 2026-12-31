@@ -71,7 +71,7 @@ unless Vedansh says otherwise. The newest decision wins.
 
 ## Still open
 
-- The tagline, the web address, and the licence for the code (MIT is suggested).
+- The tagline, the web address, and the licence for the code: decided to be a non-commercial one, added on the day it goes public.
 - Whether to make a Google AI Studio edition. It could please Google's team, but it would be a second version to
   keep up. Nothing is planned.
 - When to launch, and when to let search engines in.
