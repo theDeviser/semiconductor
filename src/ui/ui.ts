@@ -21,7 +21,7 @@ import { FriendsUi } from './friends';
 import type { FriendHooks } from './friends';
 
 export type Way = 'camera' | 'pointer' | 'keys';
-export type Screen = 'door' | 'house' | 'music' | 'hall' | 'hands' | 'dear' | 'ready' | 'play' | 'after' | 'watch' | 'clip' | 'own' | 'credits' | 'gather' | 'pass' | 'board' | 'note' | 'bow' | 'none';
+export type Screen = 'door' | 'house' | 'music' | 'hall' | 'hands' | 'dear' | 'ready' | 'play' | 'after' | 'watch' | 'clip' | 'own' | 'credits' | 'gather' | 'pass' | 'board' | 'note' | 'bow' | 'halt' | 'none';
 
 const TONES = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
 export const toneOf = (tonic: string): number => ({ C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 })[tonic[0] as 'C']! + (/[♯#]/.test(tonic) ? 1 : /[♭b]/.test(tonic.slice(1)) ? -1 : 0);
@@ -53,7 +53,7 @@ export interface Hooks {
   pick(id: string): void; size(s: SizeId): void; key(by: number): void; way(w: Way): void;
   place(p: PlaceId): void; name(n: string): void; dear(n: string): void; practise(): void; skipPractice(): void;
   file(f: File): void; role(part: number, r: Role): void; from(bar: number): void; seat(ok: boolean): void;
-  view(): void; bowed(): void; second(): void; cues(): void; start(): void; listen(): void; stop(): void; mute(): void; again(): void; watch(): void; clip(): void; film(w: Want): void; filmMe(on: boolean): void; home(): void; skip(): void;
+  view(): void; bowed(): void; second(): void; cues(): void; gaze(): void; rest: { on(): void; bow(): void }; start(): void; listen(): void; stop(): void; mute(): void; again(): void; watch(): void; clip(): void; film(w: Want): void; filmMe(on: boolean): void; home(): void; skip(): void;
   friends: FriendHooks; pass(): void; letter(): void;
 }
 
@@ -64,7 +64,7 @@ export class Ui {
   private $ = {
     players: el('span'), sizeName: el('b'), slider: el('input'), key: el('b'), ways: new Map<Way, HTMLButtonElement>(),
     head: el('h2'), sub: el('p'), bar: el('i'), barBox: el('div', 'bar'), readySkip: null as HTMLButtonElement | null,
-    cues: el('span'), through: el('i'), piece: el('b'), feel: el('span'), mark: el('div', 'mark'), say: el('div', 'say'), pKey: el('span'), pSize: el('span'), mute: null as HTMLButtonElement | null, view: null as HTMLButtonElement | null, second: null as HTMLButtonElement | null, secondEarly: null as HTMLButtonElement | null,
+    cues: el('span'), gaze: el('span'), through: el('i'), piece: el('b'), feel: el('span'), mark: el('div', 'mark'), say: el('div', 'say'), pKey: el('span'), pSize: el('span'), mute: null as HTMLButtonElement | null, view: null as HTMLButtonElement | null, second: null as HTMLButtonElement | null, secondEarly: null as HTMLButtonElement | null,
     bravo: el('h2'), line: el('p', 'line'), facts: el('div', 'facts num'), acts: el('div', 'acts'), replay: null as HTMLButtonElement | null, clip: null as HTMLButtonElement | null,
   };
   private film = { frame: el('div', 'frame'), head: el('h3'), sub: el('p', 'fine'), bar: el('i'), acts: el('div', 'acts') };
@@ -161,7 +161,7 @@ export class Ui {
       if (w === 'keys' && touch) continue;
       const b = btn('', '', () => h.way(w)); b.append(el('b', '', t), el('span', '', l)); $.ways.set(w, b); ways.append(b);
     }
-    const hands = sheet('hands', 'How you conduct', ways, new KeyMap(false).box, el('p', 'fine cue', '', $.cues, btn('quiet', 'Change', () => h.cues(), 'Turn the glow before entries on or off')), el('div', 'pair', '', btn('pill', 'Practise first', () => h.practise()), ($.secondEarly = btn('pill second', 'Score on another screen', () => h.second()))));
+    const hands = sheet('hands', 'How you conduct', ways, new KeyMap(false).box, el('p', 'fine cue', '', $.cues, btn('quiet', 'Change', () => h.cues(), 'Turn the glow before entries on or off')), el('p', 'fine cue', '', $.gaze, btn('quiet', 'Change', () => h.gaze(), 'Turn looking left and right on or off')), el('div', 'pair', '', btn('pill', 'Practise first', () => h.practise()), ($.secondEarly = btn('pill second', 'Score on another screen', () => h.second()))));
     // getting ready
     $.barBox.append($.bar);
     $.readySkip = btn('quiet', 'Use the mouse instead', () => h.skip());
@@ -181,7 +181,7 @@ export class Ui {
     explain(keyTool, 'The key. The whole piece moves higher or lower. The tune stays the same, and it sounds a little brighter or darker.');
     explain(sizeTool, 'The orchestra. More players sound big and warm, fewer sound close and clear.');
     explain($.mute, 'Turns the sound off for you. They play on.');
-    explain(stop, 'Ends the performance and takes you back to the title.');
+    explain(stop, 'Pauses them, and asks. You can take a bow now and keep the film.');
     explain(key, 'The whole piece moves higher or lower. The tune stays the same, and it sounds a little brighter or darker.', false);
     const play = el('section', 'play', '', this.sheet, el('div', 'through', '', $.through), el('div', 'now', '', $.piece, $.feel), $.mark, tools);
     root.append(this.keymap.box);
@@ -195,8 +195,8 @@ export class Ui {
     fm.head.setAttribute('aria-live', 'polite');
     $.say.setAttribute('role', 'status');
     const { gather, pass, board, note } = this.friends;
-    const bow = this.bow.box;
-    this.at = { door, house, music, hall, hands, dear, ready, play, after, watch, clip, own, credits, gather, pass, board, note, bow };
+    const bow = this.bow.box, halt = this.halt;
+    this.at = { door, house, music, hall, hands, dear, ready, play, after, watch, clip, own, credits, gather, pass, board, note, bow, halt };
     root.append(...Object.values(this.at), $.say);
   }
 
@@ -227,6 +227,16 @@ export class Ui {
     this.$.readySkip!.style.display = step === null ? '' : 'none'; this.$.barBox.style.display = step === null ? '' : 'none';
   }
   cues(on: boolean): void { this.$.cues.textContent = on ? 'Sections glow before they come in. ' : 'Sections come in without a glow. '; }
+  gaze(on: boolean): void { this.$.gaze.textContent = on ? 'Your view turns when you look to one side. ' : 'Your view stays straight ahead. '; }
+  private halt = el('section', 'pass halt');
+  /** Stopped before the end: bow now, go on, or leave. @param bow whether there's something to bow for. @param film whether it's enough for a film, and with them in it. */
+  stopping(bow: boolean, film: 'no' | 'short' | 'hall' | 'me'): void {
+    const r = this.hooks.rest, on = btn(bow ? 'pill' : 'go', 'Keep conducting', () => r.on()), leave = btn('pill', 'Leave', () => this.hooks.home());
+    const line = bow ? 'Take your bow for what you’ve played so far, or carry on from here.' : 'The evening isn’t over. If you leave now, it isn’t kept.';
+    const fine = film === 'me' ? 'After the bow you can watch it, and make a film with you in it. If you leave, all of it is thrown away.' : film === 'hall' ? 'After the bow you can watch it and make a film. If you leave, all of it is thrown away.' : film === 'short' ? 'A film needs about ten seconds of music, so there isn’t one yet.' : '';
+    this.halt.replaceChildren(el('div', 'card', '', el('h2', '', 'Stop here?'), el('p', 'line', line), el('div', 'acts', '', ...(bow ? [btn('go', 'Take a bow', () => r.bow())] : []), on, leave), el('p', 'fine', fine)));
+    this.show('halt'); on.focus({ preventScroll: true });
+  }
   key(name: string): void { this.$.key.textContent = name; this.$.pKey.textContent = name; }
   way(w: Way): void {
     for (const [k, b] of this.$.ways) b.setAttribute('aria-pressed', String(k === w));

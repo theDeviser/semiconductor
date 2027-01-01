@@ -23,6 +23,7 @@ import type { Seat } from './players';
 import { BEAM_F, BEAM_V, BODY_F, BODY_V, DOT_F, DUST_V, FINISH, GRAIN_V, PETAL_F, PETAL_V, SHAPE_F, SPARK_V } from './shaders';
 
 export type Quality = 'full' | 'balanced' | 'light';
+const UP = new THREE.Vector3(0, 1, 0);
 interface Tier { pixels: number; bloom: boolean; shadows: boolean; haze: boolean; mirror: boolean; grains: number; people: number; dust: number; petals: number; msaa: number; /** Fineness of the bodies, in metres. */ cell: number }
 /** What each kind of machine is asked to draw. */
 export const TIERS: Record<Quality, Tier> = {
@@ -50,6 +51,8 @@ export class Stage {
   readonly renderer: THREE.WebGLRenderer;
   readonly camera = new THREE.PerspectiveCamera(46, 1, 0.1, 260);
   readonly you: ConductorFigure;
+  /** Which way you look, from -1 (left) to 1 (right), and how far your view has turned, in radians. */
+  gaze = 0; turned = 0; private turning = 0;
   /** Whose eyes the performance is seen through: from behind the conductor, or the conductor's own. */
   eyes: 'behind' | 'own' = 'behind';
   readonly desk: ConductorDesk;
@@ -451,7 +454,14 @@ export class Stage {
   /** Moves the picture aside, to leave room for the words. */
   private aside(): [number, number] { return this.view !== 'film' || this.film ? [0, 0] : this.camera.aspect > 1.1 ? [-0.15, 0] : [0, 0.17]; }
 
-  private snap(): void { if (this.view === 'film') return; const s = this.spot(this.view); this.camera.position.copy(s.pos); this.look.copy(s.look); this.setFov(s.fov); this.camera.lookAt(this.look); }
+  private snap(): void { this.turned = this.turning = 0; if (this.view === 'film') return; const s = this.spot(this.view); this.camera.position.copy(s.pos); this.look.copy(s.look); this.setFov(s.fov); this.camera.lookAt(this.look); }
+  /** Turns your own eyes toward the side you look at, and back. It starts and stops gently. */
+  private turnHead(dt: number): void {
+    const own = this.view === 'podium' && this.eyes === 'own' && !this.replaying && !this.shelf && !this.film && !this.calm;
+    const tall = Math.max(0, Math.min(1, (1.25 - this.camera.aspect) / 0.75)), goal = own ? this.gaze * (0.62 + 0.2 * tall) : 0, d = Math.min(dt, 0.05), w = own ? 4.2 : 7;
+    this.turning += ((goal - this.turned) * w * w - 2 * w * this.turning) * d; this.turned += this.turning * d;
+    if (Math.abs(this.turned) > 1e-4) this.camera.rotateOnWorldAxis(UP, -this.turned);
+  }
   private setFov(f: number): void { if (Math.abs(f - this.camera.fov) < 0.01) return; this.camera.fov = f; this.camera.updateProjectionMatrix(); this.u.uPix.value = this.renderer.domElement.height / (2 * Math.tan((f * Math.PI) / 360)); }
 
   /** Steps into the conductor's own eyes, or back out behind. The music never notices. */
@@ -599,7 +609,7 @@ export class Stage {
     }
     this.hall?.tick?.(t, dt, u.uLoud.value, this.joy);
     this.throwRoses(dt);
-    this.moveCamera(dt, now);
+    this.moveCamera(dt, now); this.turnHead(dt);
     this.you.first = this.view === 'podium' && this.eyes === 'own' && !this.replaying && Math.hypot(this.camera.position.x, this.camera.position.z) < 0.75;
     // the stand is there for your own eyes; from anywhere else it would only hide you
     this.desk.group.visible = this.view === 'podium' && this.eyes === 'own' && !this.replaying && !this.shelf;

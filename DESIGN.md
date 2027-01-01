@@ -87,6 +87,9 @@ hosting is paid by the gigabyte.
   the buttons (`src/ui/eye.ts`).
 - **The ending** puts you on the whole screen, with your name, a title and roses. Raised arms make the hall cheer louder. Without a
   camera, the figure of light takes the bow (`src/ui/bow.ts`).
+- **Stopping early** asks first, and the music and the camera rest meanwhile. A bow then gives the same ending, letter and film as
+  a whole performance. The film ends just after the last beat, so nobody sees the walk to the button. Time spent asking is left out of
+  the take and of your own picture alike, which keeps the two in step (`away` in `src/main.ts`, `at()` in `src/self.ts`).
 - **The film** comes in three styles: Concert, Cinematic and Quick cuts. Cuts wait for a beat, and no shot is shorter than 1.2
   seconds (`src/edit.ts`, `src/clip.ts`).
 
@@ -101,6 +104,10 @@ hosting is paid by the gigabyte.
   the whole hall before the camera walks you to your place. The first time takes about ten seconds, later about four, and it
   can be skipped.
 - **Your own eyes come first.** From behind and the score are one key away.
+- **Where you look, the view goes.** A small turn or tilt of the head becomes up to 36° on a wide screen. Small movements are ignored,
+  and it starts and stops gently. It learns where straight ahead is, because few people sit right in front of their camera. Looking leans
+  the sound that way, but a beat still does the asking, so nobody comes in because you glanced at them. Off for people who
+  prefer less motion, and by a switch (`src/conduct/gaze.ts`, `turnHead()` in `src/stage/stage.ts`).
 - **The light of music.** What rises from a player is the note they just played: open for long ones, with a tail for quick ones,
   in the colour of their section. Some stay plain sparks, so that it never looks like confetti. Hearts join in for romantic
   pieces and whenever a performance is for somebody. A slow wave of light runs from each player's heart out to the hands.

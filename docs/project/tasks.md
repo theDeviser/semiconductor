@@ -29,6 +29,8 @@ Everything finished is on `main`, tested and ready to go live. The open work, in
 - **Put it online,** by the steps in [going-live.md](going-live.md). Netlify works too: add a new project, import the repository,
   and leave everything as it's filled in.
 - **Send the address.** It then gets a live test: camera, sounds, a full performance, headers.
+- **Try turning and tilting your head** while you conduct. Is it comfortable, and is it enough? The numbers to change are `FREE`, `FULL` and `TILT` in
+  `src/conduct/gaze.ts` and the 0.62 in `turnHead()` in `src/stage/stage.ts`.
 - **Try it and listen,** on a laptop with a camera. Nobody has judged the sound by ear yet, or the trailer's.
 - **Repository settings:** paste the description below, and delete the empty `tutti` repository.
 - **`site.json`:** the donation link, and whether letters may come to the contact address. The PostHog token goes into the host's settings.
@@ -51,6 +53,8 @@ Once it's public, with the licence in:
 
 ## Done
 
+- Stopping before the end: a question first, then a bow, the letter and the film of what was played.
+- Looking left and right through your own eyes, by turning or tilting the head.
 - The music is chosen right on the title. The camera window can be moved, sized and hidden.
 - A full-screen ending with your own camera, where raised arms make the hall cheer louder.
 - A film of your performance with you in it, in three styles.

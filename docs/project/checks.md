@@ -33,6 +33,8 @@ Last updated 1 January 2027. Rows without a date are from 30 and 31 December 202
 | The first visits' eight fixes | Tests in `tests/visitors.test.ts`, and one visit played through by a script: practice, a silent section, the ending | All hold. No fresh visitor has tried them yet |
 | Slow computers | The camera slowed until most beats were missed | The orchestra plays on while the arms move. It can't follow a speed that it doesn't see |
 | The app's own work per frame | Measured without drawing | About 3 ms |
+| Stopping early | Whole visits with a drawn figure and by keys: after 3 and 14 seconds, going on twice, the page hidden meanwhile, walking away and coming back, upright, among friends, leaving | All right. Before and after a rest, your own picture is within a tenth of a second of the music |
+| Looking left and right | The same figure turning and tilting its head, the mouse, the keys, and `tests/gaze.test.ts` | Turning reaches 25 to 35°, tilting 11 to 18°, and it comes back to the middle. The drawn face is hard to read, so a real one still has to be tried, for comfort above all |
 
 ## Not checked by anyone
 

@@ -13,6 +13,10 @@ export class Take {
 
   keep(m: Moment): void { if (this.moments.length < 60 * 60 * 9) this.moments.push(m); }
 
+  /** Where the music really ends: soon after the last beat. What follows is somebody walking over to press Stop. */
+  get end(): number { const m = this.moments[this.moments.length - 1]?.t ?? 0, b = this.beats[this.beats.length - 1]?.t; return b === undefined ? m : Math.min(m, b + 1.5); }
+  trim(): void { const end = this.end; while (this.moments.length > 1 && this.moments[this.moments.length - 1].t > end) this.moments.pop(); }
+
   /** Something kind and true to say about it. */
   summary(written: (pos: number) => number, list: Entry[] | null = null): { line: string; facts: [string, string][]; joy: number } {
     const met = list?.filter((e) => e.near) ?? [], entries: [number, number] | null = met.length > 1 ? [met.filter((e) => e.done).length, met.length] : null;

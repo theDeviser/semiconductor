@@ -32,7 +32,7 @@ export const QUOTES: Record<string, Quote> = {
 const ANY: Quote = { words: 'Music, even in the most awful situations, must not offend the ear but always please.', who: 'Wolfgang Amadeus Mozart', where: 'to his father, 26 September 1781', source: KERST_MOZART };
 export const quoteFor = (id: string): Quote => QUOTES[id] ?? ANY;
 
-export interface Evening { name: string; dear: string; piece: string; by: string; hall: string; players: number; when: Date; looked: boolean }
+export interface Evening { name: string; dear: string; piece: string; by: string; hall: string; players: number; when: Date; looked: boolean; /** How much of the piece was played, if they stopped before the end. */ part?: number }
 export interface Letter { from: string; to: string; body: string[]; after: string; quote: Quote }
 const COUNT = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'], TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
 const inWords = (n: number): string => (n < 20 ? COUNT[n] : n < 100 ? TENS[Math.floor(n / 10)] + (n % 10 ? `-${COUNT[n % 10]}` : '') : String(n));
@@ -53,6 +53,7 @@ export function letter(take: Take, score: Score, entries: Entry[], e: Evening): 
   add(d.right > 0.18 ? d.right : 0, 'you gave the cellos your particular favour, and the violins are bearing it nobly');
   add(d.pace > 1.22 ? 0.4 : 0, 'you took it faster than it is written, and we arrived together, if a little out of breath');
   add(d.pace < 0.8 ? 0.4 : 0, 'you took it slower than it is written, and showed us things in it that we usually hurry past');
+  add(e.part ? 0.45 : 0, 'you laid down the baton when you wished to, which is a conductor’s right, and left us wanting more');
   const best = out.sort((a, b) => b[0] - a[0]).slice(0, 2).map((x) => x[1]); if (!best.length) best.push('you stood up before us and began, which most people never do');
   const next = !d.tried.includes('called on the violins') && !d.tried.includes('called on the cellos') ? 'When you return, lean toward one side of us, and see who looks up.' : !d.tried.includes('made them whisper') ? 'When you return, try hardly moving at all. We shall come down with you.' : !d.tried.includes('left them hanging on a note') ? 'When you return, stop in the middle and make us wait. We rather enjoy it.' : !e.looked ? 'When you return, look about you: the view can be changed.' : 'Come back soon. We are here all evening.';
   const day = e.when.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
@@ -60,7 +61,7 @@ export function letter(take: Take, score: Score, entries: Entry[], e: Evening): 
     from: `From the ${e.hall}, on the evening of ${day}`,
     to: e.name ? `To ${e.name}, Conductor` : 'To our Conductor',
     body: [
-      `Be it known to all who love music that on this evening you took the podium before ${e.players === 1 ? 'a single player' : `${inWords(e.players)} players`}, and conducted ${e.piece}${e.by ? ` by ${e.by}` : ''}${e.dear ? `, in honour of ${e.dear}` : ''}.`,
+      `Be it known to all who love music that on this evening you took the podium before ${e.players === 1 ? 'a single player' : `${inWords(e.players)} players`}, and conducted ${e.part ? (e.part < 0.2 ? 'the opening of ' : e.part < 0.65 ? 'the first part of ' : 'most of ') : ''}${e.piece}${e.by ? ` by ${e.by}` : ''}${e.dear ? `, in honour of ${e.dear}` : ''}.`,
       `We set down here, so that it may not be forgotten, that ${best.join('; and that ')}. It was well done, and the players thank you for it.`,
       'This house was built for one purpose: that anyone who wishes may stand before an orchestra, and that creativity may spread a little further than it did yesterday. Thank you for trying it. If the evening gave you joy, you can help the next one come about.',
     ],

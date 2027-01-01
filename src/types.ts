@@ -73,6 +73,8 @@ export interface Frame {
   crouch: number;
   /** Which way the body leans, in shoulder widths. */
   lean: number;
+  /** Which way the head looks, from -1 (left) to 1 (right). Only the camera knows. */
+  look?: number;
   /** Joints for drawing, same units as the hands. Missing for mouse and keyboard. */
   joints?: Float32Array;
 }

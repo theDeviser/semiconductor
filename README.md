@@ -29,10 +29,13 @@ Stand where your camera sees your head and both hands. A short practice shows yo
 | Move your hands up, then down | Plays at your speed |
 | Go big, or go small | Gets louder, or softer |
 | Reach to one side | That section steps forward |
+| Turn or tilt your head | You see the players on that side |
 | Keep still | Waits for you, holding its breath |
 | Bring your hands together | Ends the held note |
 | Put both hands on your head | Changes your view |
 | Raise your arms at the end | The hall cheers louder |
+
+No need to finish the piece. **Stop** whenever you like, take your bow, and the film and the letter are yours all the same.
 
 **No camera?** Use the mouse, a finger or the keyboard: space beats time, the arrows change loudness and side, V changes the view.
 

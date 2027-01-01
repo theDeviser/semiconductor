@@ -88,6 +88,17 @@ unless Vedansh says otherwise. The newest decision wins.
 | V: yes to three styles: Concert, Cinematic, Quick cuts | Each from the stage's own close-ups, with cuts on the conductor's beats | |
 | A: a film is made by playing the performance again, so it takes as long as it lasts | The same picture and sound as on the stage, and every shape and length from one performance | |
 
+## 1 January 2027: stopping early, and looking left and right
+
+| Decision | Why | Turned down |
+| --- | --- | --- |
+| V: a question before stopping, and the film even when the piece isn't finished | Nobody should have to play to the end to keep their evening | |
+| A: an evening with friends can only be continued or left | The ending is made for everybody's part | |
+| A: a performance that was stopped isn't counted as one | The count should mean what it says | |
+| V: the view turns with the head | So that you can face the players you're asking | |
+| A: tilting works as well as turning, and a small movement goes a long way | Turn far, and you no longer see the screen | The same angle as the head |
+| A: looking alone brings nobody in | A glance isn't a request | |
+
 ## 1 January 2027: the licence
 
 | Decision | Why | Turned down |

@@ -1,6 +1,7 @@
 import type { PoseLandmarker, NormalizedLandmark } from '@mediapipe/tasks-vision';
 import { asset } from '../score';
 import type { Frame } from '../types';
+import { Gaze } from './gaze';
 
 /** Joints we keep, in the order the stage draws them. */
 export const JOINTS = [0, 7, 8, 11, 12, 13, 14, 15, 16, 19, 20, 23, 24, 25, 26] as const;
@@ -26,6 +27,7 @@ export class Camera {
   private stream: MediaStream | null = null;
   private going = false;
   private scale = 0.2;
+  private gaze = new Gaze();
   private home: { x: number; y: number; s: number } | null = null;
   private spreadSince = 0;
   private headSince = 0;
@@ -77,7 +79,7 @@ export class Camera {
   get live(): MediaStream | null { return this.stream; }
 
   /** Forget the size and place of the last person. */
-  recentre(): void { this.home = null; this.spreadSince = 0; this.spread = false; }
+  recentre(): void { this.home = null; this.gaze.reset(); this.spreadSince = 0; this.spread = false; }
 
   close(): void {
     this.going = false;
@@ -145,6 +147,7 @@ export class Camera {
       joints[i * 3 + 1] = (Y(j) - cy) / k;
       joints[i * 3 + 2] = p[j].visibility ?? 0;
     });
+    const spot = (i: number) => ({ x: X(i), y: Y(i), sure: p[i].visibility ?? 0 });
     const hand = (wrist: number, tip: number) => {
       const inside = p[wrist].y > -0.12 && p[wrist].y < 1.08 && p[wrist].x > -0.12 && p[wrist].x < 1.12;
       return { x: ((X(wrist) * 0.6 + X(tip) * 0.4) - cx) / k, y: ((Y(wrist) * 0.6 + Y(tip) * 0.4) - cy) / k, seen: inside && p[wrist].visibility > 0.35 };
@@ -158,6 +161,6 @@ export class Camera {
     const far = (w: number, e: number) => Math.hypot(X(w) - X(e), Y(w) - Y(e)) / k;
     const atop = p[15].visibility > 0.4 && p[16].visibility > 0.4 && far(15, 7) < 0.75 && far(16, 8) < 0.75 && Y(15) > Y(7) - 0.12 * k && Y(16) > Y(8) - 0.12 * k && Math.abs(left.x - right.x) < 1.15;
     if (!atop) this.headSince = 0; else if (!this.headSince) this.headSince = t; else if (this.headSince > 0 && t - this.headSince > 0.7) { this.headSince = -1; this.onHead(); }
-    this.onFrame({ t, left, right, crouch: (this.home.y - cy) / k, lean: (cx - this.home.x) / k, joints });
+    this.onFrame({ t, left, right, crouch: (this.home.y - cy) / k, lean: (cx - this.home.x) / k, look: this.gaze.push(spot(0), [spot(7), spot(8)], [spot(3), spot(6)], t), joints });
   }
 }

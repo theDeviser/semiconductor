@@ -15,7 +15,7 @@ export class Self {
   from = 0; to = 0; bow = 0;
   /** The recording, ready to be drawn. Null until `end` has finished, and after `forget`. */
   video: HTMLVideoElement | null = null;
-  private rec: MediaRecorder | null = null; private bits: Blob[] = []; private url = ''; private late: ReturnType<typeof setTimeout> | undefined; private turn = 0; private jumped = 0;
+  private rec: MediaRecorder | null = null; private bits: Blob[] = []; private url = ''; private late: ReturnType<typeof setTimeout> | undefined; private turn = 0; private jumped = 0; private gap = 0; private since = 0;
   constructor(private clock: () => number, private changed: () => void) {}
   static get can(): boolean { return !!kind(); }
   get filming(): boolean { return !!this.rec; }
@@ -24,7 +24,7 @@ export class Self {
     if (!this.wanted || this.rec || this.video || !stream?.active) return;
     try {
       const rec = new MediaRecorder(new MediaStream(stream.getVideoTracks()), { mimeType: kind(), videoBitsPerSecond: 2_500_000 });
-      this.bits = []; this.from = this.to = this.bow = 0;
+      this.bits = []; this.from = this.to = this.bow = this.gap = this.since = 0;
       rec.onstart = () => { this.from = this.clock(); };
       rec.ondataavailable = (e) => { if (e.data.size) this.bits.push(e.data); };
       rec.onerror = () => this.forget();
@@ -32,13 +32,18 @@ export class Self {
     } catch (e) { console.warn(e); this.wanted = false; }
     this.changed();
   }
-  /** The hall's clock stops while the page is hidden, so this does too. */
-  pause(on: boolean): void { if (on && this.rec?.state === 'recording') this.rec.pause(); else if (!on && this.rec?.state === 'paused') this.rec.resume(); }
+  /** While the page is hidden the hall's clock stops, and so does this. When the performance rests the clock goes on, and that time is left out. */
+  pause(on: boolean): void {
+    if (on && this.rec?.state === 'recording') { this.rec.pause(); this.since = this.clock(); }
+    else if (!on && this.rec?.state === 'paused') { this.rec.resume(); this.gap += this.clock() - this.since; this.since = 0; }
+  }
+  /** A moment on the hall's clock, without the rests. */
+  at(t: number): number { return t - this.gap - (this.since ? Math.max(0, t - this.since) : 0); }
 
   /** Stops filming and gets the picture ready. */
   async end(): Promise<void> {
     const rec = this.rec, mine = this.turn; if (!rec) return;
-    this.rec = null; clearTimeout(this.late); this.to = this.clock();
+    this.rec = null; clearTimeout(this.late); this.to = this.at(this.clock());
     if (rec.state !== 'inactive') await new Promise<void>((done) => { rec.onstop = () => done(); rec.stop(); });
     if (mine !== this.turn) return;
     const blob = new Blob(this.bits, { type: rec.mimeType.split(';')[0] }); this.bits = [];
