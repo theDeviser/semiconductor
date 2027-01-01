@@ -14,11 +14,11 @@ When a step works, merge it into `next`, and into `main` once it's tested. Two l
 
 ## State of what's on this branch
 
-All of it compiles and the 108 tests pass. **None of it has been seen working in a browser yet**, so try each one by hand first.
+All of it compiles and the 108 tests pass. **Only the parts marked as tried have been seen working in a browser**, so try each of the others by hand first.
 
 | Part | Where | State |
 | --- | --- | --- |
-| Choosing the music on the title: a card with the piece, arrows either way, and "See all pieces" | `src/ui/ui.ts` (`bill`), `.bill` in `style.css` | Written, untried |
+| Choosing the music on the title: a card with the piece, arrows either way, and "See all pieces" | `src/ui/ui.ts` (`bill`), `.bill` in `style.css` | **Tried in a browser on 1 January, and fixed** for a phone on its side. Waits for Vedansh's own try |
 | Camera window: drag, corner button, size grip, top left at first, remembered | `src/ui/eye.ts`, `.eye` in `style.css` | Written, untried |
 | Hiding the guide and bringing it back | `src/ui/eye.ts` | Written, untried |
 | Full-screen ending with your camera, name, title, roses and a hint to bow; the figure of light instead when there's no camera | `src/ui/bow.ts`, `applause()` and `leaveBow()` in `src/main.ts`, `blind` in `src/stage/stage.ts` | Written, untried. The hardest one: check timing, skipping, Escape, and that friends' evenings skip it |

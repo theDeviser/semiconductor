@@ -11,6 +11,7 @@ As of 30 December 2026, for the version named "Name it Semiconductor". Add to it
 | Camera | A test video and a drawn figure as the camera | Follows at about the video's 120 beats a minute |
 | Opening files | 13 real MIDI and MusicXML files | All open |
 | Layout | Six laptop and phone sizes, all three places | Fits |
+| Choosing the music on the title | 1 January, in one browser at seven window sizes: all 15 pieces by the arrows, both ends, the whole list, and a choice kept on the way back | Works. On a phone on its side the name was pushed off the top; now all fits, down to 568 by 320 |
 | The clip | Five made at a realistic frame rate, two at slowed speeds | Whole, with sound |
 | Hosting | Cloudflare's own test tool, and a clean copy built from nothing | Headers, 404 page and camera all right. No request leaves the site |
 | Weight | The finished build, compressed as a host does it, 1 January | First screen 0.4 MB, a piece 10 to 12 MB |
