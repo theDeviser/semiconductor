@@ -288,7 +288,7 @@ async function drawShut(mine: number): Promise<void> {
 /** It opens on the whole hall and everybody in it, and then you walk up to the podium. Shorter for people who have been here before, and anyone can hurry it along. */
 async function raise(mine: number, to: 'setup' | 'podium'): Promise<void> {
   const early = new Promise<void>((r) => { hurry = r; }), rest = (s: number) => Promise.race([wait(s), early]), first = !been; been = true;
-  let skipped = false; void early.then(() => { skipped = true; });
+  let skipped = false; void early.then(() => { skipped = true; ui.ready('', ''); }); // the button goes at once: a second press would mean the mouse instead of the camera
   if (stage.calm) { stage.go(to, 0); stage.curtainCloth.draw(true, 0.01, stage.time); ui.drawn(false); ui.ready('', ''); lightUp(); hurry = null; return; }
   await rest(first ? 1.1 : 0.4);
   stage.curtainCloth.draw(true, first ? 3 : 1.8, stage.time); ui.ready('', '', first ? 'Skip' : ''); ui.drawn(false);
