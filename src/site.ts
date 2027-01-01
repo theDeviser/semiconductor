@@ -1,8 +1,10 @@
 import raw from '../site.json';
 
-/** The host's build settings, put in by vite.config.ts. They win over site.json, so a key never has to be in the repository. */
+/** The host's build settings, put in by vite.config.ts. They win over site.json. The key in that file counts only for Vedansh's own site:
+ * anybody's copy counts nothing, unless they set a key of their own where it's built. */
+const HOME = 'https://semiconductor.vedansh.cv';
 declare const __COUNTING__: { key?: string; host?: string } | undefined;
-export const built = (env: Record<string, string | undefined>): { key?: string; host?: string } => ({ key: env.POSTHOG_KEY?.trim() || undefined, host: env.POSTHOG_HOST?.trim() || undefined });
+export const built = (env: Record<string, string | undefined>): { key?: string; host?: string } => ({ key: env.POSTHOG_KEY?.trim() || (env.SITE_URL?.trim().replace(/\/+$/, '') === HOME ? undefined : ''), host: env.POSTHOG_HOST?.trim() || undefined });
 
 /** The few things only the owner can fill in. They live in site.json, and whatever is empty doesn't show. */
 export interface Settings { /** The page on GitHub Sponsors. */ sponsor: string; /** The page on Buy Me a Coffee. */ coffee: string; contact: string; /** Whether ideas, performances and offers to work together may be sent to the contact address. */ lettersOpen: boolean; repositoryOpen: boolean; researchOpen: boolean; posthog: { key: string; host: string; countArrivals: boolean }; cloudflareCounts: boolean }

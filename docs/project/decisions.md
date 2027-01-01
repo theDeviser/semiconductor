@@ -128,6 +128,5 @@ nothing without a performance beside it. The site answers at two addresses, so e
 
 ## Still open
 
-- When to make the repository public. The licence is in.
 - Whether to make a Google AI Studio edition. It could please Google's team, but it would be a second version to
   keep up. Nothing is planned.

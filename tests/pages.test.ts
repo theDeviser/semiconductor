@@ -67,6 +67,11 @@ test('a key set where the site is built wins, and with none nothing is counted',
   expect(settle(withBuilt(none, built({ POSTHOG_KEY: 'phc_abcdefabcdef1234' }))).posthog.host).toBe('https://eu.i.posthog.com');
   for (const e of [{}, { POSTHOG_KEY: '' }, { POSTHOG_KEY: 'phx_a_private_key_by_mistake' }, { ...env, POSTHOG_HOST: 'https://x.org; script-src *' }]) expect(settle(withBuilt(none, built(e))).posthog.key).toBe('');
 });
+test('the key in the repository counts for our own site only, never for a copy', () => {
+  const key = (env: Record<string, string>) => settle(withBuilt(raw as Settings, built(env))).posthog.key;
+  for (const u of ['https://semiconductor.vedansh.cv', 'https://semiconductor.vedansh.cv/']) expect(key({ SITE_URL: u })).toMatch(/^phc_/);
+  for (const e of [{}, { SITE_URL: '' }, { SITE_URL: 'https://copy.example.org' }, { SITE_URL: 'https://semiconductor.vedansh.cv.example.org' }]) expect(key(e as Record<string, string>)).toBe('');
+});
 test('the address gives away the site, the page and our own labels, and nothing else', () => {
   const u = new URL('https://semiconductor.vedansh.cv/?utm_source=instagram&utm_campaign=new%20year&name=Asha&utm_term=asha%40example.org&utm_content=' + 'x'.repeat(80) + '#Asha');
   expect(where(u)).toEqual({ $host: 'semiconductor.vedansh.cv', $pathname: '/', $current_url: 'https://semiconductor.vedansh.cv/' });

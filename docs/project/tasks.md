@@ -14,16 +14,14 @@ Everything finished is on `main`, tested and live. The open work, in order, is i
 - **Five suggestions** from the first visits: see [the diaries](../../research/round1/diaries.md#suggestions-not-made).
 - **The research paper** gets its place in the app once Vedansh has read it: `researchOpen` in `site.json`.
 
-## Before the repository goes public
+## The repository is public, since 2 January 2027
 
-- **Move the PostHog token** from `site.json` to Cloudflare's build settings, or every copy of the site would count into Vedansh's project.
 - **The licence is in,** prepared on 1 January 2027 with Vedansh's yes: PolyForm Noncommercial 1.0.0 for the code, CC BY-NC 4.0
-  for the artwork and text, and [LICENSE.md](../../LICENSE.md) says which is which. Opening the repository still waits for their word.
+  for the artwork and text, and [LICENSE.md](../../LICENSE.md) says which is which.
 - A licence like that isn't "open source" as most people use the words. Say that the code is open to read, learn from
   and build on, for non-commercial use.
 - It doesn't cover what belongs to others: the recordings (CC0), the scores (CC0, public domain, and Spring under CC BY-SA 4.0),
   the fonts and music signs (SIL Open Font License), three.js (MIT) and MediaPipe (Apache 2.0).
-- Then set `repositoryOpen` in `site.json`, which switches on the forms and the links to the code.
 
 ## Vedansh's
 
@@ -32,7 +30,6 @@ Everything finished is on `main`, tested and live. The open work, in order, is i
   `src/conduct/gaze.ts` and the 0.62 in `turnHead()` in `src/stage/stage.ts`.
 - **Repository settings:** paste the description below, and delete the empty `tutti` repository.
 - **`site.json`:** the donation link, and whether letters may come to the contact address.
-- **Tell Google,** if you like: add the site in Google Search Console and give it `sitemap.xml`. It's found without that too, only later.
 - **Launch post,** crediting the original makers.
 
 > Wave your arms and conduct an orchestra, right in your browser. A revival of Google's 2018 experiment, with real recorded

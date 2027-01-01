@@ -50,8 +50,7 @@ Without `POSTHOG_KEY` nothing is counted and the question isn't asked. To change
    - **Somewhere else:** add one record there. Type `CNAME`, name `semiconductor`, value the project's address ending in
      `.pages.dev`. The rest of vedansh.cv, and its mail, stay as they are.
 
-From then on every push to `main` goes live by itself. Work in progress stays on `next`, which gets a preview address that
-anybody with the link can open.
+From then on every push to `main` goes live by itself.
 
 ## 3. The switches
 
@@ -61,13 +60,13 @@ All in `site.json`, one file, and the pages follow.
 | --- | --- |
 | `donate` | You have a donation link. Until then that part of the page is hidden |
 | `lettersOpen` | Letters about ideas and partnerships may come to the contact address |
-| `repositoryOpen` | The repository is public. The licence is already in |
+| `repositoryOpen` | On since 2 January 2027, the day the repository went public |
 | `researchOpen` | You've read the research paper and want it on the site |
-| `posthog.key` | Filled in since 2 January 2027 with the public token of the shared project. Before the repository goes public, move it to the build settings above, or every copy of the site would count into it. **Discard client IP data** is already on in the shared project, so there's nothing to do |
+| `posthog.key` | Filled in since 2 January 2027 with the public token of the shared project. It counts only when `SITE_URL` is semiconductor.vedansh.cv, so copies of the site count nothing. **Discard client IP data** is already on in the shared project, so there's nothing to do |
 | `posthog.countArrivals` | Off. On, every arrival is counted without asking, and the privacy page says so by itself |
 | `cloudflareCounts` | Before you enable Web Analytics under **Metrics**. Without it the page's own security rules block the counter |
 
-Search engines are welcome since 2 January 2027. The build writes `robots.txt` and `sitemap.xml` and gives each page its one true address, all from
+Search engines are welcome since 2 January 2027. Vedansh added the site to Google Search Console the same day. The build writes `robots.txt` and `sitemap.xml` and gives each page its one true address, all from
 `SITE_URL`. The score page and the "not found" page stay out. To hide the site again, add `X-Robots-Tag: noindex` under `/*` in `public/_headers`.
 
 ## What a visitor costs
