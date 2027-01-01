@@ -32,24 +32,38 @@ export const QUOTES: Record<string, Quote> = {
 const ANY: Quote = { words: 'Music, even in the most awful situations, must not offend the ear but always please.', who: 'Wolfgang Amadeus Mozart', where: 'to his father, 26 September 1781', source: KERST_MOZART };
 export const quoteFor = (id: string): Quote => QUOTES[id] ?? ANY;
 
-/** What the players write to you. Every sentence rests on something that happened. */
-export function letter(take: Take, score: Score, entries: Entry[], looked: boolean, name = ''): { to: string; lines: string[]; from: string } {
-  const m = take.moments, d = deeds(m, take.beats, score, { t0: m[0]?.t ?? 0, t1: m[m.length - 1]?.t ?? 0, first: false }, entries, looked), out: [number, string][] = [];
+export interface Evening { name: string; dear: string; piece: string; by: string; hall: string; players: number; when: Date; looked: boolean }
+export interface Letter { from: string; to: string; body: string[]; after: string; quote: Quote }
+const COUNT = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'], TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+const inWords = (n: number): string => (n < 20 ? COUNT[n] : n < 100 ? TENS[Math.floor(n / 10)] + (n % 10 ? `-${COUNT[n % 10]}` : '') : String(n));
+
+/** A letter as a court would once have sent to a musician. Every praise in it rests on something that happened, and nothing in it is a composer's but the quotation. */
+export function letter(take: Take, score: Score, entries: Entry[], e: Evening): Letter {
+  const m = take.moments, d = deeds(m, take.beats, score, { t0: m[0]?.t ?? 0, t1: m[m.length - 1]?.t ?? 0, first: false }, entries, e.looked), out: [number, string][] = [];
   const add = (k: number, s: string) => { if (k > 0) out.push([k, s]); };
-  add((d.fast / Math.max(1, d.slow) - 1.12) * 1.4, `You took us from ${d.slow} to ${d.fast} beats a minute. We like a conductor who goes somewhere.`);
-  add(d.loud - d.quiet - 0.35, 'You went from almost nothing to everything we have. That takes nerve.');
-  add(d.loud > 0.8 && d.quiet > 0.45 ? 0.35 : 0, 'You kept us loud nearly all the way. The brass want you to know that they’re available any evening.');
-  add(d.loud < 0.45 ? 0.35 : 0, 'You kept us so soft that we could hear each other think. That’s harder than it looks.');
-  add(d.entries.length ? 0.3 + d.entries.length * 0.1 : 0, d.entries[0] === 'everyone' ? 'You looked up just before we all came in. You wouldn’t believe how much that helps.' : `You turned to the ${d.entries[0]} just before they came in. They noticed. They always notice.`);
-  add(d.hold > 1 ? Math.min(0.6, 0.2 + d.hold / 10) : 0, `Once you kept us on a note for ${Math.round(d.hold) < 2 ? 'a good second' : `${Math.round(d.hold)} seconds`}. Nobody blinked.`);
-  add((d.steady ?? 0) > 0.75 ? 0.4 : 0, 'Your beat was as steady as a good walk. We could have played it with our eyes shut.');
-  add(d.steady !== null && d.steady < 0.35 ? 0.3 : 0, 'No two of your beats were alike, so we watched you closely. That’s no bad thing in a conductor.');
-  add(d.left > 0.18 ? d.left : 0, 'You spent a lot of the evening with the violins. The cellos understand.');
-  add(d.right > 0.18 ? d.right : 0, 'You spent a lot of the evening with the cellos. The violins are pretending not to mind.');
-  add(d.pace > 1.22 ? 0.4 : 0, 'You took it faster than it’s written. We arrived together, a little out of breath.');
-  add(d.pace < 0.8 ? 0.4 : 0, 'You took it slower than it’s written, and we heard things in it that we usually run past.');
-  const lines = out.sort((a, b) => b[0] - a[0]).slice(0, 2).map((x) => x[1]);
-  if (!lines.length) lines.push('You stood up in front of us and began. Most people never do.');
-  const next = !d.tried.includes('called on the violins') && !d.tried.includes('called on the cellos') ? 'Next time, lean toward one side of us and see who looks up.' : !d.tried.includes('made them whisper') ? 'Next time, try hardly moving at all. We’ll come down with you.' : !d.tried.includes('left them hanging on a note') ? 'Next time, stop in the middle and make us wait. We rather enjoy it.' : !looked ? 'Next time, put both hands on your head. Trust us.' : 'Come back soon. We’re here all evening.';
-  return { to: name ? `Dear ${name},` : 'Dear conductor,', lines: [...lines, next], from: 'Your orchestra' };
+  add((d.fast / Math.max(1, d.slow) - 1.12) * 1.4, `you led us from ${d.slow} beats a minute to ${d.fast}, and we followed gladly`);
+  add(d.loud - d.quiet - 0.35, 'you took us from a whisper to a thunder that was felt in the last row');
+  add(d.loud > 0.8 && d.quiet > 0.45 ? 0.35 : 0, 'you let us play with a full heart nearly all the way, for which the brass are for ever in your debt');
+  add(d.loud < 0.45 ? 0.35 : 0, 'you held us to a hush so fine that we could hear the candles');
+  add(d.entries.length ? 0.3 + d.entries.length * 0.1 : 0, d.entries[0] === 'everyone' ? 'you looked up just before we all came in, a kindness that few think of' : `you turned to the ${d.entries[0]} just before their entry, a courtesy they will speak of for years`);
+  add(d.hold > 1 ? Math.min(0.6, 0.2 + d.hold / 10) : 0, `you kept us upon one note for ${Math.round(d.hold) < 2 ? 'a long second' : `${inWords(Math.round(d.hold))} seconds`}, and nobody dared to breathe`);
+  add((d.steady ?? 0) > 0.75 ? 0.4 : 0, 'your beat was as steady as a good horse on a good road');
+  add(d.steady !== null && d.steady < 0.35 ? 0.3 : 0, 'no two of your beats were alike, so that we never once took our eyes from you');
+  add(d.left > 0.18 ? d.left : 0, 'you gave the violins your particular favour, and they have not stopped mentioning it');
+  add(d.right > 0.18 ? d.right : 0, 'you gave the cellos your particular favour, and the violins are bearing it nobly');
+  add(d.pace > 1.22 ? 0.4 : 0, 'you took it faster than it is written, and we arrived together, if a little out of breath');
+  add(d.pace < 0.8 ? 0.4 : 0, 'you took it slower than it is written, and showed us things in it that we usually hurry past');
+  const best = out.sort((a, b) => b[0] - a[0]).slice(0, 2).map((x) => x[1]); if (!best.length) best.push('you stood up before us and began, which most people never do');
+  const next = !d.tried.includes('called on the violins') && !d.tried.includes('called on the cellos') ? 'When you return, lean toward one side of us, and see who looks up.' : !d.tried.includes('made them whisper') ? 'When you return, try hardly moving at all. We shall come down with you.' : !d.tried.includes('left them hanging on a note') ? 'When you return, stop in the middle and make us wait. We rather enjoy it.' : !e.looked ? 'When you return, look about you: the view can be changed.' : 'Come back soon. We are here all evening.';
+  const day = e.when.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  return {
+    from: `From the ${e.hall}, on the evening of ${day}`,
+    to: e.name ? `To ${e.name}, Conductor` : 'To our Conductor',
+    body: [
+      `Be it known to all who love music that on this evening you took the podium before ${e.players === 1 ? 'a single player' : `${inWords(e.players)} players`}, and conducted ${e.piece}${e.by ? ` by ${e.by}` : ''}${e.dear ? `, in honour of ${e.dear}` : ''}.`,
+      `We set down here, so that it may not be forgotten, that ${best.join('; and that ')}. It was well done, and the players thank you for it.`,
+      'This house was built for one purpose: that anyone who wishes may stand before an orchestra, and that creativity may spread a little further than it did yesterday. Thank you for trying it. If the evening gave you joy, you can help the next one come about.',
+    ],
+    after: next, quote: quoteFor(e.piece === score.title ? score.id : ''),
+  };
 }

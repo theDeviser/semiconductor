@@ -1,6 +1,7 @@
 import { FUN, MOST } from '../baton';
 import type { Friend, List, Prize } from '../baton';
-import type { Quote } from '../note';
+import type { Letter } from '../note';
+import { spoken, write } from './letter';
 import { SITE_LINKS } from '../site';
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = '', ...kids: Node[]): HTMLElementTagNameMap[K] => {
@@ -13,7 +14,7 @@ export interface FriendHooks { gather(f: Friend[]): void; leave(): void; taken()
 
 /** The screens for passing the baton, and the note after the bow. */
 export class FriendsUi {
-  readonly gather = el('section', 'own gather'); readonly pass = el('section', 'pass'); readonly board = el('section', 'board'); readonly note = el('section', 'own letter');
+  readonly gather = el('section', 'own gather'); readonly pass = el('section', 'pass'); readonly board = el('section', 'board'); readonly note = el('section', 'letter');
   private rows = el('div', 'names'); private more: HTMLButtonElement; private go: HTMLButtonElement;
   constructor(private h: FriendHooks) {
     this.more = btn('quiet', 'One more friend', () => { this.row(); this.count(); (this.rows.lastElementChild!.querySelector('input') as HTMLInputElement).focus(); });
@@ -60,18 +61,23 @@ export class FriendsUi {
     this.board.scrollTop = 0;
   }
 
-  letter(l: { to: string; lines: string[]; from: string }, q: Quote, ask: () => boolean): void {
-    const to = el('p', 'to', l.to); to.dir = 'auto';
-    const a = el('a', '', 'Source'); a.href = q.source; a.target = '_blank'; a.rel = 'noopener noreferrer';
+  /** The letter from the house, and under it the few things that are theirs to do. */
+  async letter(l: Letter, ask: () => boolean): Promise<void> {
+    const narrow = innerWidth < 700, here = /^(localhost|127\.|\[)/.test(location.hostname) ? '' : location.host, sheet = el('div', 'sheet-of'), a = el('a', '', 'Where the quotation is from'); a.href = l.quote.source; a.target = '_blank'; a.rel = 'noopener noreferrer';
+    sheet.setAttribute('role', 'img'); sheet.setAttribute('aria-label', spoken(l));
+    const keep = btn('go', 'Keep the letter', () => {
+      const c = sheet.querySelector('canvas'); if (!c) return;
+      c.toBlob((blob) => { if (!blob) return; const url = URL.createObjectURL(blob), d = el('a'); d.href = url; d.download = 'Letter from Semiconductor.png'; d.click(); setTimeout(() => URL.revokeObjectURL(url), 20000); keep.textContent = 'Saved'; setTimeout(() => (keep.textContent = 'Keep the letter'), 3500); }, 'image/png');
+    }); keep.disabled = true;
     const after = el('div', 'after-fun'), may = el('div', 'may');
-    this.note.replaceChildren(el('div', 'panel', '', el('div', 'roll', '', to, ...l.lines.map((t) => el('p', '', t)), el('p', 'from', l.from),
-      el('figure', '', '', el('blockquote', '', `“${q.words}”`), el('figcaption', '', '', el('b', '', q.who), document.createTextNode(`, ${q.where}. ${q.ours ? 'Our translation. ' : ''}`), a)),
+    const scroll = el('div', 'desk', '', sheet, el('div', 'acts', '', keep, btn('pill', 'Back to the applause', () => this.h.closeNote())), el('p', 'fine', '', a, document.createTextNode(l.quote.ours ? '. Our translation.' : '')),
       this.ask('And how was it for you?', '', (i) => {
         this.h.felt(i);
         if (ask()) may.replaceChildren(el('p', 'fine', 'May we count how it went? Only the piece, the hall, camera or mouse, and your answer above. Never your name or your picture.'), el('div', 'chips', '', ...['Yes, count it', 'No, thanks'].map((t, k) => btn('chip', t, () => { this.h.count(!k); may.replaceChildren(el('p', 'fine', k ? 'Fine. Nothing is sent.' : 'Thank you. You can change your mind on the privacy page.')); }))));
         const links = SITE_LINKS.filter((x) => (i < 2 ? x.id === 'idea' : x.id === 'support')).map((x) => { const k = el('a', 'quiet', x.text); k.href = x.href; return k; });
         after.replaceChildren(el('p', 'fine', i < 2 ? 'Thank you for being honest. That’s the most useful answer there is.' : i < 4 ? 'We’re glad. Do you know somebody who should stand up there too?' : 'The orchestra is already back in its seats.'), el('div', 'acts', '', ...(i >= 2 ? [btn('pill', 'Tell a friend', () => this.h.share())] : []), ...links));
-      }), after, may), el('div', 'acts', '', btn('go', 'Back to the applause', () => this.h.closeNote()))));
+      }), after, may); scroll.tabIndex = 0; this.note.replaceChildren(scroll); scroll.scrollTop = 0;
+    const c = await write(l, narrow, here); sheet.replaceChildren(c); keep.disabled = false;
   }
   told(text: string): void { const f = this.note.querySelector('.after-fun .fine'); if (f) f.textContent = text; }
 }

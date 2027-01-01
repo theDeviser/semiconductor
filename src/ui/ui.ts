@@ -164,7 +164,7 @@ export class Ui {
     // curtain
     $.replay = btn('pill', 'Watch yourself', () => h.watch());
     $.clip = btn('pill', 'Make a clip', () => h.clip());
-    $.acts.append(btn('go', 'A note for you', () => h.letter()), $.replay, $.clip, btn('pill', 'Conduct again', () => h.again()), btn('pill', 'Back to the programme', () => h.home()));
+    $.acts.append(btn('go', 'A letter for you', () => h.letter()), $.replay, $.clip, btn('pill', 'Conduct again', () => h.again()), btn('pill', 'Back to the programme', () => h.home()));
     const after = el('section', 'after', '', el('div', 'card', '', $.bravo, this.by, $.line, $.facts), $.acts);
     const watch = el('section', 'watch', '', el('div', 'cap', '', el('b', '', 'You, as the hall saw you'), btn('pill', 'Done', () => h.stop())));
     const fm = this.film, clip = el('section', 'clip', '', fm.frame, el('div', 'side', '', fm.head, fm.sub, el('div', 'bar', '', fm.bar), fm.acts));

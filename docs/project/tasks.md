@@ -63,7 +63,7 @@ Small steps, each on `main` as soon as it works, so that Vedansh can stop and pu
   the hall and leads you to the podium.
 - Your own camera picture with your arms drawn on it, and a figure that shows the move. Your own eyes are the first view.
 - Passing the baton between friends, with a title for everyone and playful lists.
-- A note after the bow with a real quotation. Pages for support, community, what comes next and privacy.
+- A letter after the bow, on old paper under a wax seal, with what you really did and a real quotation, to keep as a picture. Pages for support, community, what comes next and privacy.
 - Counting visits, switched off until there's a key.
 - Research into the original, sounds, scores, tracking and looks.
 - 21 instruments and 13 pieces, with 44 notes corrected.

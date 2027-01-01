@@ -28,6 +28,7 @@ The practice music was written for this project.
 - three.js, MIT
 - MediaPipe Tasks and the Pose Landmarker model, Google, Apache 2.0
 - Instrument Serif and Instrument Sans, SIL Open Font License 1.1
+- IM Fell English and IM Fell DW Pica, in the letter: Igino Marini's revival of types from the 1600s, SIL Open Font License 1.1
 - The signs in the score view (`public/notes`) are cut from Bravura by Steinberg Media Technologies, SIL Open
   Font License 1.1. As that licence asks, our cut goes by another name, and `public/notes/OFL.txt` holds the licence
 

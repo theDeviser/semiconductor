@@ -16,7 +16,7 @@ import { Encore, Take } from './take';
 import { deeds, FUN, lists, prizes, share, together } from './baton';
 import type { Friend, Turn } from './baton';
 import { arrived, decide, mayAsk, performed } from './count';
-import { letter, quoteFor } from './note';
+import { letter } from './note';
 import { BOW, canFilm, hasPicture, FRAME, highlight, MUSIC, Reel } from './clip';
 import type { Shape } from './clip';
 import { arrange, clockOf, LONGEST, match } from './open/arrange';
@@ -487,8 +487,8 @@ function anotherRound(): void { baton.close(); band?.silence(0.6); gather([...fr
 // --- the note -----------------------------------------------------------------
 
 function openNote(): void {
-  const d = letter(take, score, cuesOn && entries ? entries.list : [], looked, name);
-  baton.close(); ui.friends.letter(d, quoteFor(piece.id), mayAsk); ui.show('note');
+  const l = letter(take, score, cuesOn && entries ? entries.list : [], { name, dear, piece: piece.title, by: piece.id === 'own' ? '' : piece.composer === 'Scottish traditional' ? '' : piece.composer, hall: PLACES.find((p) => p.id === place)!.name.replace('The ', '').replace(/\b\w/g, (x) => x.toUpperCase()), players: players(), when: new Date(), looked });
+  baton.close(); void ui.friends.letter(l, mayAsk); ui.show('note');
 }
 /** Goes out at most once for a performance, and only if they've said yes to being counted. */
 let counted = true;
