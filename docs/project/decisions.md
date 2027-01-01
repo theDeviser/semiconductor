@@ -76,6 +76,15 @@ unless Vedansh says otherwise. The newest decision wins.
 | V: semiconductor.vedansh.cv | | |
 | V: no MIT licence. Free for play and creativity, not for making money | | |
 
+## 1 January 2027: the film of a performance
+
+| Decision | Why | Turned down |
+| --- | --- | --- |
+| V: a film with your own camera picture and the orchestra, in different lengths and styles | You want to see yourself conduct. This replaces "never camera footage" of 30 December | |
+| A, agreed by V: it asks each time, off until you press it, and stays on the device | The camera promise has to stay true for everybody who doesn't ask for a film | Remembering the answer |
+| A: no camera picture in films of an evening with friends | One person can't say yes for the others | |
+| A: a film is made by playing the performance again, so it takes as long as it lasts | The same picture and sound as on the stage, and every shape and length from one performance | |
+
 ## This repository
 
 | Time | Decision | Why | Turned down |

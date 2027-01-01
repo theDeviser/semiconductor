@@ -52,7 +52,8 @@ left and right pick a side, V changes the view and Esc stops.
   full screen, and conduct through your own eyes on the first.
 - **Three views.** From behind, through your own eyes, or with the full conductor's score open in
   front of you, turning its own pages.
-- **Keep it.** Watch yourself back as the hall saw you, or save a short clip to share.
+- **Keep it.** Watch yourself back as the hall saw you, or make a film to save and share: the best of it or the whole piece, tall or wide,
+  and with your own camera picture in it if you said yes to that.
 
 | Through your own eyes | With the score open |
 | --- | --- |
@@ -105,7 +106,7 @@ scores were made.
 ## Privacy
 
 The camera picture is read in your browser and thrown away. Your name, your music files, your letter and
-your clips stay on your device too. A security policy stops the page from talking to any other server.
+your films stay on your device too. Your camera picture is kept only if you ask to be in the film, and only until you leave. A security policy stops the page from talking to any other server.
 
 Visitor counting is built in and switched off: it does nothing until `POSTHOG_KEY` is set where the site is built, and then only
 after a visitor's yes. The page

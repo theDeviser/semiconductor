@@ -9,7 +9,7 @@ import type { Role } from '../open/arrange';
 import { PLACES } from '../places';
 import { CREDITS } from './credits';
 import type { PlaceId } from '../places';
-import type { Shape } from '../clip';
+import type { Want } from '../clip';
 import { NAME, TAGLINE } from '../brand';
 import { asset } from '../score';
 import type { Eye } from './eye';
@@ -53,7 +53,7 @@ export interface Hooks {
   pick(id: string): void; size(s: SizeId): void; key(by: number): void; way(w: Way): void;
   place(p: PlaceId): void; name(n: string): void; dear(n: string): void; practise(): void; skipPractice(): void;
   file(f: File): void; role(part: number, r: Role): void; from(bar: number): void; seat(ok: boolean): void;
-  view(): void; bowed(): void; second(): void; cues(): void; start(): void; listen(): void; stop(): void; mute(): void; again(): void; watch(): void; clip(s?: Shape): void; home(): void; skip(): void;
+  view(): void; bowed(): void; second(): void; cues(): void; start(): void; listen(): void; stop(): void; mute(): void; again(): void; watch(): void; clip(): void; film(w: Want): void; filmMe(on: boolean): void; home(): void; skip(): void;
   friends: FriendHooks; pass(): void; letter(): void;
 }
 
@@ -81,6 +81,13 @@ export class Ui {
   readonly keymap = new KeyMap();
   readonly bow = new Bow(() => this.hooks.bowed());
   /** Your own camera picture, if it's there. */
+  /** The question whether they want to be in the film, and the button that stops it. */
+  private ask = { box: el('div', 'askfilm'), yes: btn('pill', '', () => {}), note: el('p', 'fine'), stop: btn('tool text rec', 'Stop filming me', () => {}) };
+  /** @param on null hides the question */
+  askFilm(on: boolean | null, filming = false): void {
+    const a = this.ask; a.box.hidden = on === null; a.stop.hidden = !filming; a.yes.setAttribute('aria-pressed', String(!!on)); a.yes.textContent = on ? 'You’ll be in the film' : 'Film me too';
+    a.note.textContent = on ? 'Your picture is kept from when you begin until your bow, only on this device and only until you leave.' : 'So that you can make a film of you and the orchestra. Nothing is kept unless you say so.';
+  }
   eye: Eye | null = null;
   watching(e: Eye): void { this.eye = e; const tools = this.at.play.querySelector('.tools')!; e.clear = () => (this.on === 'play' ? tools.getBoundingClientRect() : null); document.getElementById('ui')!.append(e.box); tools.prepend(e.toggle); e.tools.forEach(([b, help]) => explain(b, help)); explain(e.toggle, 'See yourself, with your arms drawn the way the app follows them.'); }
   /** Where the open score lies. */
@@ -158,7 +165,9 @@ export class Ui {
     // getting ready
     $.barBox.append($.bar);
     $.readySkip = btn('quiet', 'Use the mouse instead', () => h.skip());
-    const ready = el('section', 'ready', '', el('div', '', '', learn.dots, $.head, $.sub, $.barBox, $.readySkip, learn.skip));
+    const ready = el('section', 'ready', '', el('div', '', '', learn.dots, $.head, $.sub, $.barBox, this.ask.box, $.readySkip, learn.skip));
+    this.ask.box.append(this.ask.yes, this.ask.note); this.ask.yes.onclick = () => h.filmMe(this.ask.yes.getAttribute('aria-pressed') !== 'true');
+    this.ask.stop.onclick = () => h.filmMe(false);
     $.head.setAttribute('aria-live', 'polite');
     // performance
     $.mute = btn('tool text', 'Mute', () => h.mute());
@@ -167,6 +176,7 @@ export class Ui {
     const tools = el('div', 'tools', '', $.view, $.second, el('div', 'tool num', '', btn('', '−', () => h.key(-1), 'Lower the key'), $.pKey, btn('', '+', () => h.key(1), 'Raise the key')), el('div', 'tool num', '', btn('', '−', () => h.size(-1 as SizeId), 'Fewer players'), $.pSize, btn('', '+', () => h.size(9 as SizeId), 'More players')), $.mute, btn('tool text', 'Stop', () => h.stop()));
     const [, , keyTool, sizeTool, , stop] = [...tools.children] as HTMLElement[];
     explain($.view, 'See the hall through your own eyes, from behind yourself, or read the full score.');
+    tools.prepend(this.ask.stop); explain(this.ask.stop, 'Stops filming you, and throws away what was filmed. They play on.');
     explain($.second, 'Opens the full score in its own window. Move it to your other screen, and keep the hall on this one.');
     explain(keyTool, 'The key. The whole piece moves higher or lower. The tune stays the same, and it sounds a little brighter or darker.');
     explain(sizeTool, 'The orchestra. More players sound big and warm, fewer sound close and clear.');
@@ -177,7 +187,7 @@ export class Ui {
     root.append(this.keymap.box);
     // curtain
     $.replay = btn('pill', 'Watch yourself', () => h.watch());
-    $.clip = btn('pill', 'Make a clip', () => h.clip());
+    $.clip = btn('pill', 'Make a film', () => h.clip());
     $.acts.append(btn('go', 'A letter for you', () => h.letter()), $.replay, $.clip, btn('pill', 'Conduct again', () => h.again()), btn('pill', 'Back to the programme', () => h.home()));
     const after = el('section', 'after', '', el('div', 'card', '', $.bravo, this.by, $.line, $.facts), $.acts, ...(SITE.give ? [support()] : []));
     const watch = el('section', 'watch', '', el('div', 'cap', '', el('b', '', 'You, as the hall saw you'), btn('pill', 'Done', () => h.stop())));
@@ -267,27 +277,39 @@ export class Ui {
     this.show('own');
   }
   castable(ok: boolean): void { const b = this.own.acts.querySelector<HTMLButtonElement>('.go'); if (b) b.disabled = !ok; }
+  /** What the film should be, with a picture of it. @param best seconds of a short one @param whole seconds of a long one, or 0 if there's no such choice */
+  chooseFilm(preview: HTMLCanvasElement, w: Want, can: { me: boolean; best: number; whole: number }, change: (w: Want) => void, forget: () => void): void {
+    const f = this.film, long = (s: number) => { const m = Math.round(s / 60); return s < 90 ? `${Math.round(s)} seconds` : `about ${m} minutes`; };
+    this.dropClip(); f.frame.className = `frame ${w.shape}`; f.frame.replaceChildren(preview); f.head.textContent = 'Your film'; f.bar.parentElement!.style.display = 'none';
+    const pick = (label: string, opts: [string, boolean, Partial<Want>][]) => { const g = el('div', 'ways'); g.setAttribute('role', 'group'); g.setAttribute('aria-label', label); for (const [t, on, to] of opts) { const b = btn('', t, () => { const k = [...f.acts.querySelectorAll('button')].indexOf(b); change({ ...w, ...to }); f.acts.querySelectorAll('button')[k]?.focus(); }); b.setAttribute('aria-pressed', String(on)); g.append(b); } return g; };
+    const secs = w.whole ? can.whole : can.best; f.sub.textContent = `It lasts ${long(secs)}, and takes as long to make. Keep this page in front until it’s done.`;
+    f.acts.replaceChildren(
+      ...(can.me ? [pick('Who is in it', [['You and the orchestra', w.me, { me: true }], ['Only the orchestra', !w.me, { me: false }]])] : []),
+      ...(can.whole ? [pick('How long', [['The best of it', !w.whole, { whole: false }], ['The whole piece', w.whole, { whole: true }]])] : []),
+      pick('Its shape', [['Tall', w.shape === 'tall', { shape: 'tall' }], ['Wide', w.shape === 'wide', { shape: 'wide' }]]),
+      btn('go', 'Make it', () => this.hooks.film(w)), btn('pill', 'Back', () => this.hooks.stop()), ...(can.me ? [btn('quiet', 'Throw my picture away', forget)] : []));
+    if (this.on !== 'clip') this.show('clip');
+  }
   /** Filming, with the picture as it is being made. */
-  filming(canvas: HTMLCanvasElement, shape: Shape): void {
+  filming(canvas: HTMLCanvasElement, w: Want): void {
     const f = this.film; this.dropClip();
-    f.frame.className = `frame ${shape}`; f.frame.replaceChildren(canvas);
-    f.head.textContent = 'Making your clip.'; f.sub.textContent = 'The best moments of your performance, then your bow. It is made here, on this device.';
+    f.frame.className = `frame ${w.shape}`; f.frame.replaceChildren(canvas);
+    f.head.textContent = 'Making your film.'; f.sub.textContent = `${w.whole ? 'The whole piece' : 'The best moments of your performance'}, then your bow. It’s made here, on this device. Keep this page in front until it’s done.`;
     f.bar.parentElement!.style.display = ''; f.bar.style.transform = 'scaleX(0)';
     f.acts.replaceChildren(btn('pill', 'Cancel', () => this.hooks.stop())); this.show('clip');
   }
   filmed(k: number): void { this.film.bar.style.transform = `scaleX(${k})`; }
-  clipReady(file: File, shape: Shape): void {
+  clipReady(file: File): void {
     const f = this.film, v = el('video'); this.url = URL.createObjectURL(file);
-    Object.assign(v, { src: this.url, controls: true, loop: true, playsInline: true }); v.setAttribute('aria-label', 'Your clip');
+    Object.assign(v, { src: this.url, controls: true, loop: true, playsInline: true }); v.setAttribute('aria-label', 'Your film');
     f.frame.replaceChildren(v); void v.play().catch(() => {});
-    f.head.textContent = 'Your clip is ready.'; f.sub.textContent = 'Only you have it. It goes nowhere unless you share it.'; f.bar.parentElement!.style.display = 'none';
+    f.head.textContent = 'Your film is ready.'; f.sub.textContent = 'Only you have it. It goes nowhere unless you share it.'; f.bar.parentElement!.style.display = 'none';
     const save = el('a', 'go', 'Save it'); save.href = this.url; save.download = file.name;
     save.onclick = () => { save.textContent = 'Saved'; f.sub.textContent = 'Look in your downloads. Only you have it.'; setTimeout(() => (save.textContent = 'Save it again'), 4000); };
     const share = navigator.canShare?.({ files: [file] }) ? btn('pill', 'Share', () => { v.pause(); void navigator.share({ files: [file] }).catch(() => {}); }) : null;
-    const other: Shape = shape === 'tall' ? 'wide' : 'tall';
-    f.acts.replaceChildren(save, ...(share ? [share] : []), btn('pill', `Make a ${other} one`, () => this.hooks.clip(other)), btn('pill', 'Back', () => this.hooks.stop()));
+    f.acts.replaceChildren(save, ...(share ? [share] : []), btn('pill', 'Make another', () => this.hooks.clip()), btn('pill', 'Back', () => this.hooks.stop()));
   }
-  clipFailed(): void { const f = this.film; f.frame.replaceChildren(); f.head.textContent = 'The clip didn’t work this time.'; f.sub.textContent = 'This browser stopped recording. Trying again often helps.'; f.bar.parentElement!.style.display = 'none'; f.acts.replaceChildren(btn('pill', 'Try again', () => this.hooks.clip()), btn('pill', 'Back', () => this.hooks.stop())); }
+  clipFailed(): void { const f = this.film; f.frame.replaceChildren(); f.head.textContent = 'The film didn’t work this time.'; f.sub.textContent = 'This browser stopped recording. Trying again often helps.'; f.bar.parentElement!.style.display = 'none'; f.acts.replaceChildren(btn('pill', 'Try again', () => this.hooks.clip()), btn('pill', 'Back', () => this.hooks.stop())); }
   dropClip(): void { this.film.frame.replaceChildren(); if (this.url) URL.revokeObjectURL(this.url); this.url = ''; }
   bravo(head: string, by: string, line: string, facts: [string, string][], replay: boolean, film = false): void {
     const $ = this.$; $.bravo.textContent = head; this.by.textContent = by; this.by.style.display = by ? '' : 'none'; $.line.textContent = line; $.facts.replaceChildren(...facts.map(([k, v]) => el('span', '', `${k} `, el('b', '', v)))); $.replay!.style.display = replay ? '' : 'none'; $.clip!.style.display = film ? '' : 'none';

@@ -18,8 +18,9 @@ import { deeds, FUN, lists, prizes, share, together } from './baton';
 import type { Friend, Turn } from './baton';
 import { arrived, decide, mayAsk, performed } from './count';
 import { letter } from './note';
-import { BOW, canFilm, hasPicture, FRAME, highlight, MUSIC, Reel } from './clip';
-import type { Shape } from './clip';
+import { BOW, canFilm, compose, hasPicture, FRAME, highlight, MUSIC, Reel, stageSize } from './clip';
+import { Self } from './self';
+import type { Want } from './clip';
 import { arrange, clockOf, LONGEST, match } from './open/arrange';
 import type { Role } from './open/arrange';
 import { readMusic } from './open/file';
@@ -234,6 +235,7 @@ async function begin(listen: boolean): Promise<void> {
   band ??= new Orchestra();
   const resumed = band.ctx.resume();
   if (first) band.onNote = (n) => { stage.strike(n, n.at - band!.now); if (phase === 'playing') take.notes++; };
+  calmSince = 0; self.forget(); // a yes counts for one performance
   practice = null; stage.lesson = null; ui.practice(null);
   ui.show('ready'); ui.drawn(true); ui.ready(piece.title, [turns.length ? `${turns[0].name} begins` : name && !listen ? `conducted by ${name}` : '', dear && !listen ? `for ${dear}` : ''].filter(Boolean).join(', ') || 'The players are taking their seats.'); ui.load(0);
   let watching: Promise<string> | null = null;
@@ -301,7 +303,7 @@ async function raise(mine: number, to: 'setup' | 'podium'): Promise<void> {
 }
 
 function usePointer(trouble: string): void {
-  way = 'pointer'; ui.way(way); camera.close();
+  way = 'pointer'; ui.way(way); self.forget(); camera.close();
   const hand = touch ? 'your finger' : 'the mouse';
   ui.ready(trouble === 'blocked' ? 'The camera is switched off for this page.' : trouble === 'missing' ? 'There’s no camera here.' : 'The camera couldn’t start.', `That’s fine. Conduct with ${hand} instead.`);
 }
@@ -309,6 +311,7 @@ function usePointer(trouble: string): void {
 function toPodium(): void {
   stage.attentive = true; glowing = null;
   if (schooling()) return rehearse();
+  self.start(camera.live);
   const mine = run; // a breath of silence, so that a hand still moving from before doesn't begin the piece
   setTimeout(() => { if (mine === run) armed = true; }, 900);
   calmSince = 1;
@@ -384,7 +387,7 @@ function prepare(now: number): void {
 /** The first downbeat of the piece, or of the next friend's part. */
 function firstBeat(at: number): void {
   startedAt = at;
-  phase = 'playing';
+  phase = 'playing'; askFilm();
   ui.show('play');
   looked = turn ? looked : false; lookedNow = false;
   away = turn ? away + at - leftAt : 0;
@@ -482,7 +485,7 @@ function taken(): void {
 const people = () => turns.map((t) => t.name);
 function evening(): void {
   const won = prizes(turns.map((t) => t.deeds!));
-  ui.friends.show(`${piece.title}, conducted by ${together(people())}`, turns.map((t, i) => ({ name: t.name, first: t.first, prize: won[i], tried: t.deeds!.tried })), lists(turns, hired), take.moments.length > 600 && canFilm());
+  ui.friends.show(`${piece.title}, conducted by ${together(people())}`, turns.map((t, i) => ({ name: t.name, first: t.first, prize: won[i], tried: t.deeds!.tried })), lists(turns, hired), filmable() && canFilm());
   ui.show('board');
 }
 function hire(i: number): void { hired.push(i); if (hired.length >= turns.length) evening(); else ui.friends.hire(people(), hired.length); }
@@ -588,15 +591,16 @@ function applause(now: number): void {
   if (curtainStep === 1 && t > 2.6) { curtainStep = 2; }
   // then a moment for you alone: as large as the screen, with your name, under the roses
   if (curtainStep === 2 && t > 4.6 && !listening && !turns.length && !portrait) {
-    portrait = now; upright = roared = false; cheering = lastUp = keyLift = 0; const mirror = way === 'camera' && eye.open && !!camera.marks;
+    portrait = bowFrom = now; upright = roared = false; cheering = lastUp = keyLift = 0; const mirror = way === 'camera' && eye.open && !!camera.marks;
     ui.bow.open({ stream: mirror ? camera.video.srcObject as MediaStream : null, name, as: `Conductor of ${piece.id === 'own' ? 'tonight’s orchestra' : piece.title}`, hint: mirror ? 'They’re on their feet. Take a bow, or raise your arms to make them louder.' : way === 'keys' ? 'They’re on their feet. Press down to bow, and up to make them louder.' : touch ? 'They’re on their feet. Draw your finger down to bow, and up to make them louder.' : 'They’re on their feet. Draw the mouse down to bow, and up to make them louder.' });
     if (!mirror) stage.go('bow', 2.4); stage.blind = mirror; ui.show('bow');
   }
   if (portrait > 0 && curtainStep === 2 && now > Math.min(Math.max(portrait + 45, thanked + 5), Math.max(thanked ? thanked + 5 : portrait + 15, lastUp + 5))) leaveBow();
   if (curtainStep === 2 && t > 5 && (!portrait || portrait < 0)) {
     curtainStep = 3;
+    if (self.filming) { const end = clock(), at = thanked ? thanked - 1.5 : portrait === -1 ? bowFrom : endedAt; self.bow = Math.max(endedAt, Math.min(at, end - BOW)); void self.end(); }
     if (turns.length) { ui.friends.verdict(turns[turn].name); ui.show('pass'); return; }
-    ui.bravo('Bravo.', name && !listening ? name : '', listening ? 'Now it’s your turn. They’re still in their seats.' : s.line, listening ? [] : s.facts, !listening && take.moments.length > 300, !listening && take.moments.length > 600 && canFilm());
+    ui.bravo('Bravo.', name && !listening ? name : '', listening ? 'Now it’s your turn. They’re still in their seats.' : s.line, listening ? [] : s.facts, !listening && take.moments.length > 300, !listening && filmable() && canFilm());
     ui.show('after');
     if (!listening) ui.say('', 0.01);
   }
@@ -624,7 +628,7 @@ function applause(now: number): void {
   if (bow < 0.3) bowing = false;
 }
 /** When the portrait went up; -1 once it's over, 0 before. */
-let portrait = 0, thanked = 0, keyBow = 0;
+let portrait = 0, thanked = 0, keyBow = 0, bowFrom = 0;
 /** How high the nose is over the shoulders while they conduct, and whether they've stood straight since the portrait went up. */
 let tallness = 0.7, upright = false;
 /** How loud the arms ask the cheering to be, and when they last did. */
@@ -650,57 +654,82 @@ const VIEWS = ['desk', 'wing', 'podium', 'gallery'] as const;
 
 // --- the clip ---------------------------------------------------------------
 
-let reel: Reel | null = null, clipAt = 0, clipStep = 0, clipShape: Shape = touch ? 'tall' : 'wide';
-let clipAgain = false;
-function makeClip(shape: Shape = clipShape, again = false): void {
-  if (!band || take.moments.length < 600) return;
+let reel: Reel | null = null, clipAt = 0, clipStep = 0, clipFrom = 0, clipShots: [number, () => void][] = [];
+let clipWant: Want = { shape: touch ? 'tall' : 'wide', whole: false, me: false };
+let clipAgain = false, choosing: CanvasRenderingContext2D | null = null;
+/** Your own picture, if you said yes to it for this performance. */
+const self = new Self(clock, askFilm);
+function askFilm(): void { const could = way === 'camera' && !listening && !turns.length && Self.can && canFilm(); ui?.askFilm(could && (phase === 'loading' || phase === 'setup') ? self.wanted : null, self.filming); }
+function filmMe(on: boolean): void { if (!on) return self.forget(); self.wanted = true; if (armed || calmSince) self.start(camera.live); askFilm(); }
+/** Ten seconds of music, however few pictures a slow device drew of them. */
+const filmable = (): boolean => { const m = take.moments; return m.length > 60 && m[m.length - 1].t - m[0].t > 10; };
+/** Where the whole piece begins in what was kept, and how long it goes on. */
+function wholeTake(): [number, number] { const m = take.moments, from = Math.max(m[0].t, (take.beats[0]?.t ?? m[0].t) - 1.6); return [from, m[m.length - 1].t - from + 0.4]; }
+async function chooseClip(): Promise<void> {
+  if (!band || !filmable()) return;
+  endClip(); const mine = ++run; if (self.video) await self.cue(highlight(take) + 1.5);
+  if (mine !== run) return;
+  const c = document.createElement('canvas'), me = !!self.video, whole = wholeTake()[1];
+  const show = (w: Want) => {
+    clipWant = w; [c.width, c.height] = FRAME[w.shape]; choosing = c.getContext('2d')!;
+    ui.chooseFilm(c, w, { me, best: Math.min(MUSIC, whole) + BOW, whole: whole > MUSIC + 4 ? whole + BOW : 0 }, show, () => { self.forget(); void chooseClip(); });
+    choosing = c.getContext('2d')!;
+  };
+  show({ ...clipWant, me: me && (clipWant.me || !chosen), whole: clipWant.whole && whole > MUSIC + 4 });
+}
+/** Whether they've made one before, and so have a choice of their own. */
+let chosen = false;
+async function makeClip(want: Want = clipWant, again = false): Promise<void> {
+  if (!band || !filmable()) return;
   endClip();
-  run++; clipShape = shape; clipAgain = again;
+  const mine = ++run; if (!self.video) want = { ...want, me: false }; clipWant = want; clipAgain = again; chosen = true;
+  const [start, length] = want.whole ? wholeTake() : [highlight(take), MUSIC]; clipFrom = start;
+  if (want.me) { await self.cue(start); if (mine !== run) return; }
   baton.close(); band.silence(0.3); band.setScore(score);
-  stage.reset(); stage.replaying = true; stage.film = FRAME[shape]; stage.resize();
-  encore = new Encore(take, band.now + 0.6, highlight(take));
+  stage.reset(); stage.replaying = true; stage.film = stageSize(want); stage.resize();
+  encore = new Encore(take, band.now + 0.6, start);
   band.seek(encore.pos);
   clipAt = band.now + 0.6; clipStep = 0;
-  reel = new Reel(stage.canvas, band.out, shape, { app: NAME, piece: piece.title, by: piece.composer, name: turns.length ? together(people()) : name });
-  ui.filming(reel.canvas, shape);
+  reel = new Reel(stage.canvas, band.out, want, { app: NAME, piece: piece.title, by: piece.composer, name: turns.length ? together(people()) : name }, length, want.me ? self.video : null);
+  clipShots = shots(want.whole, length);
+  ui.filming(reel.canvas, want);
   phase = 'clip';
   stage.cut('podium');
 }
-/** What the camera and the figures do at each second of the clip. */
-const SHOTS: [number, () => void][] = [
-  [0, () => reel!.start()],
-  [4.6, () => stage.cut('desk')],
-  [8.8, () => stage.cut('gallery')],
-  [10.9, () => stage.cut('podium')],
-  [MUSIC, () => { band!.silence(1.1); encore = null; stage.replaying = false; frame = null; stage.cut('bow'); band!.applaud(1, BOW + 1); stage.curtain(1); }],
-];
+/** What the camera and the figures do at each second of the film. */
+function shots(whole: boolean, music: number): [number, () => void][] {
+  const cuts: [number, () => void][] = whole ? [] : [[4.6, () => stage.cut('desk')], [8.8, () => stage.cut('gallery')], [10.9, () => stage.cut('podium')]];
+  if (whole) for (let t = 9, i = 0; t < music - 5; t += 9, i++) { const view = (['desk', 'gallery', 'podium', 'wing'] as const)[i % 4]; cuts.push([t, () => stage.cut(view)]); }
+  return [[0, () => reel!.start()], ...cuts, [music, () => { band!.silence(1.1); encore = null; stage.replaying = false; frame = null; stage.cut('bow'); band!.applaud(1, BOW + 1); stage.curtain(1); }]];
+}
 function filming(now: number): void {
-  const t = now - clipAt;
-  while (clipStep < SHOTS.length && t >= SHOTS[clipStep][0]) SHOTS[clipStep++][1]();
-  if (t > MUSIC) {
+  const t = now - clipAt, music = reel!.music;
+  while (clipStep < clipShots.length && t >= clipShots[clipStep][0]) clipShots[clipStep++][1]();
+  if (clipWant.me && t >= 0) self.follow(t > music ? self.bow + t - music : clipFrom + t);
+  if (t > music) {
     stage.you.facing += (-1 - stage.you.facing) * 0.08;
-    stage.you.bow = Math.sin(clamp((t - MUSIC - 1.5) / 2.6) * Math.PI);
+    stage.you.bow = Math.sin(clamp((t - music - 1.5) / 2.6) * Math.PI);
   }
-  if (t > MUSIC + BOW) void finishClip();
+  if (t > music + BOW) void finishClip();
 }
 async function finishClip(): Promise<void> {
-  const r = reel!, mine = run; reel = null; phase = 'curtain'; curtainStep = 3;
+  const r = reel!, mine = run; reel = null; self.video?.pause(); phase = 'curtain'; curtainStep = 3;
   backToWindow();
   try {
     const file = await r.stop(), good = await hasPicture(file);
     if (mine !== run) return;
     // now and then a browser records the sound and drops the picture: film it once more before giving up
-    if (good) ui.clipReady(file, r.shape); else if (!clipAgain) makeClip(r.shape, true); else ui.clipFailed();
+    if (good) ui.clipReady(file); else if (!clipAgain) void makeClip(r.want, true); else ui.clipFailed();
   }
   catch (e) { console.warn(e); if (mine === run) ui.clipFailed(); }
 }
 function backToWindow(): void { stage.film = null; stage.resize(); stage.reset(); stage.cut('curtain'); }
-function endClip(): void { if (reel) { reel.cancel(); reel = null; encore = null; backToWindow(); } ui.dropClip(); }
+function endClip(): void { if (reel) { reel.cancel(); reel = null; encore = null; backToWindow(); } self.video?.pause(); choosing = null; ui.dropClip(); }
 
 // --- leaving ----------------------------------------------------------------
 
 function home(): void {
-  countLast(); leaveBow();
+  countLast(); leaveBow(); self.forget();
   run++;
   phase = 'house';
   band?.silence(0.5); band?.setMuted(muted);
@@ -794,8 +823,9 @@ function loop(ms: number): void {
   if (reel && phase === 'clip') {
     const t = now - clipAt;
     reel.frame(t); // from before the start, so that the recorder never opens on an empty stream
-    ui.filmed(clamp(t / (MUSIC + BOW)));
+    ui.filmed(clamp(t / (reel.music + BOW)));
   }
+  if (choosing) compose(choosing, stage.canvas, clipWant.me ? self.video : null, clipWant.shape);
 }
 /** The move to make right now: in time with the music, as big as the page asks, and toward whoever comes in next. */
 function model(next: number): { frame: Frame; text: string } | null {
@@ -828,15 +858,15 @@ export const ready: Promise<void> = (async () => {
     file: (f) => void openFile(f), role: (i, r) => { if (draft) { draft.roles[i] = r; cast(false); } }, from: (b) => { if (draft) { draft.from = b; cast(false); } }, seat: seatOwn,
     view: nextLook, bowed: leaveBow, second: openSecond, cues: toggleCues, start: takePodium, listen: () => void begin(true), stop, home,
     mute: () => { muted = !muted; band?.setMuted(muted); ui.muted(muted); },
-    friends: { gather, leave: home, taken, fun: rate, hire, again: anotherRound, clip: () => makeClip(), board: evening, closeNote, share: () => void tellFriend(), felt: (i) => { felt = FUN[i]; }, count: decide },
+    friends: { gather, leave: home, taken, fun: rate, hire, again: anotherRound, clip: chooseClip, board: evening, closeNote, share: () => void tellFriend(), felt: (i) => { felt = FUN[i]; }, count: decide },
     pass: () => { ui.friends.open(friends, name); ui.show('gather'); }, letter: openNote,
-    again: () => { baton.close(); band?.silence(0.6); void begin(listening); }, watch: watchBack, clip: (s) => makeClip(s),
+    again: () => { baton.close(); band?.silence(0.6); void begin(listening); }, watch: watchBack, clip: chooseClip, film: (w) => void makeClip(w), filmMe,
     // music plays on behind the sheets. Only the hall is shown whole, while you choose it
     shown: (s) => { if (phase !== 'house' || !stage.place) return; if (s === 'hall') stage.go('house', 2.6); else if (s === 'house' && stage.view !== 'film') { void dim(0.3).then(() => { if (phase === 'house') { stage.roll(); lightUp(); } }); } },
-    skip: () => { if (hurry) { hurry(); return; } if (phase === 'house') { home(); return; } way = 'pointer'; ui.way(way); camera.close(); frame = null; gestures.reset(); gestures.latency = 0; baton.open(); toPodium(); },
+    skip: () => { if (hurry) { hurry(); return; } if (phase === 'house') { home(); return; } way = 'pointer'; ui.way(way); self.forget(); camera.close(); frame = null; gestures.reset(); gestures.latency = 0; baton.open(); toPodium(); },
   }, touch);
   ui.watching(eye);
-  if (ask.has('debug')) (window as any).semiconductor = { get band() { return band; }, stage, get follower() { return follower; }, get phase() { return phase; }, gestures, camera, get take() { return take; }, clip: (s?: Shape) => makeClip(s), get entries() { return entries; }, FRAME, get practice() { return practice; } };
+  if (ask.has('debug')) (window as any).semiconductor = { get band() { return band; }, stage, get follower() { return follower; }, get phase() { return phase; }, gestures, camera, get take() { return take; }, clip: (w?: Want) => makeClip(w), self, get entries() { return entries; }, FRAME, get practice() { return practice; } };
   const w = ask.get('way') as Way | null;
   setWay(w ?? way);
   if (PLACES.some((p) => p.id === ask.get('place'))) place = ask.get('place') as PlaceId;
@@ -873,4 +903,4 @@ addEventListener('keydown', (e) => {
   if (e.key === 'Escape' && phase !== 'house') stop();
   if (e.key.toLowerCase() === 'v' && !e.repeat && !e.metaKey && !e.ctrlKey) nextLook();
 });
-document.addEventListener('visibilitychange', () => { if (!band) return; if (document.hidden) { if (phase === 'clip') { stop(); } void band.ctx.suspend(); } else void band.ctx.resume(); });
+document.addEventListener('visibilitychange', () => { if (!band) return; if (document.hidden) { if (phase === 'clip') { stop(); } self.pause(true); void band.ctx.suspend(); } else { self.pause(false); void band.ctx.resume(); } });

@@ -64,7 +64,7 @@ Once it's public, with the licence in:
 - 21 instruments and 13 pieces, with 44 notes corrected.
 - Conducting by camera, mouse, touch and keyboard, tested as 20 kinds of people.
 - Three places, any size, any key, three views.
-- Name, practice, final bow, watching yourself back, a clip to share.
+- Name, practice, final bow, watching yourself back, a film to share.
 - Your own MIDI and MusicXML files, dropped anywhere, with links to two open libraries (checked on 1 January 2027). The full score, also in a window for a second screen. Entry cues, and players with moods.
 - Ready for Cloudflare Pages and Netlify. Credits, link preview, first screen under 1 MB.
 - Renamed to Semiconductor, in the concert programme style.

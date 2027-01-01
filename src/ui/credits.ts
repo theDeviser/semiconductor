@@ -19,5 +19,5 @@ export const CREDITS: { head: string; lines: Line[][] }[] = [
   { head: 'The tools', lines: [
     [['three.js', 'https://threejs.org'], ' draws the light. ', ['MediaPipe', 'https://ai.google.dev/edge/mediapipe'], ' finds your hands. The type is Instrument Serif and Instrument Sans, and the notes are cut from Bravura by Steinberg, all under the SIL Open Font License.'],
   ] },
-  { head: 'You', lines: [['Your camera picture never leaves this device. Neither do your name, your music files or your clips. ', ['What’s remembered and what’s counted', './privacy.html'], ', in plain words.']] },
+  { head: 'You', lines: [['Your camera picture never leaves this device. Neither do your name, your music files or your films. ', ['What’s remembered and what’s counted', './privacy.html'], ', in plain words.']] },
 ];

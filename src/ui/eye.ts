@@ -14,7 +14,7 @@ export function elbow(s: P, h: P, side: number, up = 0.58, low = 0.54): P {
   return one[0] * side - one[1] * 0.6 > two[0] * side - two[1] * 0.6 ? one : two;
 }
 
-/** What the camera sees, with your arms as the app follows them, and next to it a figure that shows the move. Nothing here is kept or filmed. */
+/** What the camera sees, with your arms as the app follows them, and next to it a figure that shows the move. Nothing here is kept. */
 export class Eye {
   readonly box = el('div', 'eye'); readonly toggle: HTMLButtonElement;
   private see = el('div', 'see'); private over = el('canvas'); private word = el('p', 'word'); private show = el('div', 'show'); private figure = el('canvas'); private tip = el('p', 'word');

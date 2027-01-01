@@ -8,7 +8,7 @@ export const BONES: [number, number][] = [[3, 4], [3, 5], [5, 7], [7, 9], [4, 6]
 
 export type CameraTrouble = 'none' | 'blocked' | 'missing' | 'failed';
 
-/** Watches one person through the camera. Pictures are read in the browser and never kept or sent. */
+/** Watches one person through the camera. Pictures are read in the browser and never sent. Nothing here keeps them; `self.ts` does, once somebody has asked for that. */
 export class Camera {
   readonly video = document.createElement('video');
   onFrame: (f: Frame) => void = () => {};
@@ -72,6 +72,9 @@ export class Camera {
       runningMode: 'VIDEO', numPoses: 1, minPoseDetectionConfidence: 0.5, minPosePresenceConfidence: 0.5, minTrackingConfidence: 0.5,
     });
   }
+
+  /** The running picture, for a film somebody asked for. */
+  get live(): MediaStream | null { return this.stream; }
 
   /** Forget the size and place of the last person. */
   recentre(): void { this.home = null; this.spreadSince = 0; this.spread = false; }

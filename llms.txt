@@ -41,7 +41,8 @@ This file is the map of the repository. How to work in it, and the rules, are in
 - [src/company.ts](src/company.ts): how the players behave: cues, moods, jokes
 - [src/practice.ts](src/practice.ts): the seven practice moves
 - [src/take.ts](src/take.ts): remembers a performance for watching back
-- [src/clip.ts](src/clip.ts): films the short clip to share
+- [src/clip.ts](src/clip.ts): makes the film to share, short or whole, tall or wide
+- [src/self.ts](src/self.ts): keeps your own camera picture for that film, only after a yes
 - [src/baton.ts](src/baton.ts): passing the baton: sharing a piece among friends, the titles and the lists. `src/ui/friends.ts` shows them
 - [src/note.ts](src/note.ts): the words of the letter after the bow, and every quotation with its source. `src/ui/letter.ts` writes it on paper
 - [src/site.ts](src/site.ts): reads [site.json](site.json), the few things only the owner fills in: donation link, contact address, counting key
