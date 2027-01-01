@@ -83,11 +83,21 @@ Commons non-commercial licence for artwork and text. Don't call it open source.
 **An idea, not approved:** show the engine's live events (beat, tempo, loudness, entries) on the music stand and in the browser's console,
 as the original's demo did.
 
+## One plan for all projects
+
+Vedansh, 1 January: every hosted project gets its own address under vedansh.cv, and all are followed in one PostHog. Semiconductor is first, at
+`semiconductor.vedansh.cv`, then Clawdbar, then agentsys. The details below came from the session that looks after the CV site, the PostHog project and this plan:
+
+- The shared PostHog project is called **Vedansh CV**. It was Clawdbar's, so its public token is the one in `docs/site.js` of `theDeviser/clawdbar`.
+  This replaces the earlier rule here to use a new project. Check the token and the region in PostHog before it goes into the build settings.
+- Every event says `site: semiconductor`, nothing is counted before a yes, `utm_` labels are kept, and no camera picture or typed name is sent. All of this is built.
+- **Still missing:** a clear link back to vedansh.cv in the app.
+- None of this is a yes to going live.
+
 ## Visitor counting
 
 Built, on `main`, and off. `src/count.ts` sends nothing before a visitor's yes after the bow, and every event carries `site: semiconductor`.
-Checked on the finished build with a made-up key and every request caught. It waits for the public token of a **new** PostHog project. Don't
-use the key of any other site. It goes into the host's build settings as `POSTHOG_KEY` and `POSTHOG_HOST`, never into the repository.
+Checked on the finished build with a made-up key and every request caught. It waits for the public token. It goes into the host's build settings as `POSTHOG_KEY` and `POSTHOG_HOST`, never into the repository.
 Turn on "Discard client IP data" in that project.
 
 ## What only Vedansh can supply
