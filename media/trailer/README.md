@@ -8,7 +8,7 @@
 
 Both run 46.7 seconds, 30 frames a second. They're kept out of `public/`, so the website doesn't carry them.
 
-**Don't post them yet.** They end on semiconductor.vedansh.cv, which doesn't open until the site is live.
+They end on semiconductor.vedansh.cv, which opened on 2 January 2027. **Watch both once with sound before posting:** nobody has yet.
 
 ## The story
 

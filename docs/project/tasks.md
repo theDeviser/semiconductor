@@ -5,7 +5,7 @@ Last updated: 1 January 2027.
 
 ## Now
 
-Everything finished is on `main`, tested and ready to go live. The open work, in order, is in [handoff.md](handoff.md).
+Everything finished is on `main`, tested and live. The open work, in order, is in [handoff.md](handoff.md).
 
 ## Waiting for Vedansh's word
 
@@ -26,9 +26,7 @@ Everything finished is on `main`, tested and ready to go live. The open work, in
 
 ## Vedansh's
 
-- **Put it online,** by the steps in [going-live.md](going-live.md). Netlify works too: add a new project, import the repository,
-  and leave everything as it's filled in.
-- **Send the address.** It then gets a live test: camera, sounds, a full performance, headers.
+- **Online** since 1 January 2027, at semiconductor.vedansh.cv since the 2nd. How it's set up: [going-live.md](going-live.md).
 - **Try turning and tilting your head** while you conduct. Is it comfortable, and is it enough? The numbers to change are `FREE`, `FULL` and `TILT` in
   `src/conduct/gaze.ts` and the 0.62 in `turnHead()` in `src/stage/stage.ts`.
 - **Try it and listen,** on a laptop with a camera. Nobody has judged the sound by ear yet, or the trailer's.

@@ -40,7 +40,7 @@ Everything runs in the browser, with no server. Camera picture, to body points (
 
 - Node 22.12 or newer. `npm install`, `npm run dev`. The camera needs `localhost` or `https`.
 - `npm test`, `npx tsc --noEmit` and `npm run build` before every push.
-- `next` is for work, `main` for what's tested and complete. `main` is what goes live once a host is connected.
+- `next` is for work, `main` for what's tested and complete. Every push to `main` goes live by itself.
 - `?debug` in the address puts the app's parts on `window.semiconductor`. Others: `?piece=ode&place=stone&way=keys&quality=light`.
 
 ## Rules
