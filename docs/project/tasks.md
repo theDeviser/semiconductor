@@ -70,7 +70,7 @@ Small steps, each on `main` as soon as it works, so that Vedansh can stop and pu
 - Conducting by camera, mouse, touch and keyboard, tested as 20 kinds of people.
 - Three places, any size, any key, three views.
 - Name, practice, final bow, watching yourself back, a clip to share.
-- Your own MIDI and MusicXML files. The full score. Entry cues, and players with moods.
+- Your own MIDI and MusicXML files. The full score, also in a window for a second screen. Entry cues, and players with moods.
 - Ready for Cloudflare Pages and Netlify. Credits, link preview, first screen under 1 MB.
 - Renamed to Semiconductor, in the concert programme style.
 - Two trailers, wide and phone.

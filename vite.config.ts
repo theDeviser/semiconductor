@@ -11,7 +11,7 @@ const site = (env.SITE_URL || env.URL || pages || '').replace(/\/*$/, '');
 // `base: './'` lets the build run from any folder or host.
 export default defineConfig({
   base: './',
-  build: { target: 'es2022', chunkSizeWarningLimit: 900, rollupOptions: { input: ['index', 'support', 'community', 'next', 'privacy'].map((p) => `${p}.html`) } },
+  build: { target: 'es2022', chunkSizeWarningLimit: 900, rollupOptions: { input: ['index', 'support', 'community', 'next', 'privacy', 'score'].map((p) => `${p}.html`) } },
   // pages are filled in here, from site.json, so that they need no scripts to be read
   plugins: [{ name: 'fill-in', transformIndexHtml: { order: 'pre', handler: (html, { filename }) => fill(html, /(\w+)\.html$/.exec(filename)?.[1] ?? '', /^https:\/\/[\w.-]+$/.test(site) ? `${site}/` : './') } }],
 });

@@ -9,7 +9,7 @@ import type { Settings } from '../src/site';
 
 const none: Settings = { donate: '', contact: '', lettersOpen: false, repositoryOpen: false, researchOpen: false, posthog: { key: '', host: 'https://eu.i.posthog.com', countArrivals: true }, cloudflareCounts: false };
 const all: Settings = { ...none, donate: 'https://example.org/give', contact: 'hello@example.org', lettersOpen: true, repositoryOpen: true, researchOpen: true, posthog: { ...none.posthog, key: 'phc_1234567890abcdef' }, cloudflareCounts: true };
-const PAGES = ['index', 'support', 'community', 'next', 'privacy'], html = (p: string, s: Settings) => fill(readFileSync(`${p}.html`, 'utf8'), p, './', settle(s), []);
+const PAGES = ['index', 'support', 'community', 'next', 'privacy', 'score'], html = (p: string, s: Settings) => fill(readFileSync(`${p}.html`, 'utf8'), p, './', settle(s), []);
 
 test('every page is complete with nothing filled in, and with everything filled in', () => {
   for (const s of [none, all]) for (const p of PAGES) { const h = html(p, s); expect(h, p).not.toMatch(/%[A-Z]+%|<!--(if|else|end)|undefined|href=""/); expect(h, p).toContain('noindex'); }

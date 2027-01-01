@@ -62,6 +62,9 @@ evening, and nobody speaks for players who aren't on stage.
 
 ## The score
 
+`src/ui/second.ts` can also show it in a window of its own. That window runs no code: the hall's window draws
+into it, so both show the same beat, and the keys work in either.
+
 `src/page` writes the full score: `notation.ts` turns notes into signs, `engrave.ts` lays out and draws pages,
 `view.ts` follows the music. A page is drawn once, and only a light moves over it. Parts are written as they
 sound, and say so. Notes that came from MIDI say that details are a guess, and show no slurs. On small screens

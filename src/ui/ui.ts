@@ -50,7 +50,7 @@ export interface Hooks {
   pick(id: string): void; size(s: SizeId): void; key(by: number): void; way(w: Way): void;
   place(p: PlaceId): void; name(n: string): void; dear(n: string): void; practise(): void; skipPractice(): void;
   file(f: File): void; role(part: number, r: Role): void; from(bar: number): void; seat(ok: boolean): void;
-  view(): void; cues(): void; start(): void; listen(): void; stop(): void; mute(): void; again(): void; watch(): void; clip(s?: Shape): void; home(): void; skip(): void;
+  view(): void; second(): void; cues(): void; start(): void; listen(): void; stop(): void; mute(): void; again(): void; watch(): void; clip(s?: Shape): void; home(): void; skip(): void;
   friends: FriendHooks; pass(): void; letter(): void;
 }
 
@@ -61,7 +61,7 @@ export class Ui {
   private $ = {
     players: el('span'), sizeName: el('b'), slider: el('input'), key: el('b'), ways: new Map<Way, HTMLButtonElement>(),
     head: el('h2'), sub: el('p'), bar: el('i'), barBox: el('div', 'bar'), readySkip: null as HTMLButtonElement | null,
-    cues: el('span'), through: el('i'), piece: el('b'), feel: el('span'), mark: el('div', 'mark'), say: el('div', 'say'), pKey: el('span'), pSize: el('span'), mute: null as HTMLButtonElement | null, view: null as HTMLButtonElement | null,
+    cues: el('span'), through: el('i'), piece: el('b'), feel: el('span'), mark: el('div', 'mark'), say: el('div', 'say'), pKey: el('span'), pSize: el('span'), mute: null as HTMLButtonElement | null, view: null as HTMLButtonElement | null, second: null as HTMLButtonElement | null, secondEarly: null as HTMLButtonElement | null,
     bravo: el('h2'), line: el('p', 'line'), facts: el('div', 'facts num'), acts: el('div', 'acts'), replay: null as HTMLButtonElement | null, clip: null as HTMLButtonElement | null,
   };
   private film = { frame: el('div', 'frame'), head: el('h3'), sub: el('p', 'fine'), bar: el('i'), acts: el('div', 'acts') };
@@ -142,7 +142,7 @@ export class Ui {
       if (w === 'keys' && touch) continue;
       const b = btn('', '', () => h.way(w)); b.append(el('b', '', t), el('span', '', l)); $.ways.set(w, b); ways.append(b);
     }
-    const hands = sheet('hands', 'How you conduct', ways, new KeyMap(false).box, el('p', 'fine cue', '', $.cues, btn('quiet', 'Change', () => h.cues(), 'Turn the glow before entries on or off')), btn('pill', 'Practise first', () => h.practise()));
+    const hands = sheet('hands', 'How you conduct', ways, new KeyMap(false).box, el('p', 'fine cue', '', $.cues, btn('quiet', 'Change', () => h.cues(), 'Turn the glow before entries on or off')), el('div', 'pair', '', btn('pill', 'Practise first', () => h.practise()), ($.secondEarly = btn('pill second', 'Score on another screen', () => h.second()))));
     // getting ready
     $.barBox.append($.bar);
     $.readySkip = btn('quiet', 'Use the mouse instead', () => h.skip());
@@ -151,9 +151,11 @@ export class Ui {
     // performance
     $.mute = btn('tool text', 'Mute', () => h.mute());
     $.view = btn('tool text view', 'Your eyes', () => h.view(), 'Change the view');
-    const tools = el('div', 'tools', '', $.view, el('div', 'tool num', '', btn('', '−', () => h.key(-1), 'Lower the key'), $.pKey, btn('', '+', () => h.key(1), 'Raise the key')), el('div', 'tool num', '', btn('', '−', () => h.size(-1 as SizeId), 'Fewer players'), $.pSize, btn('', '+', () => h.size(9 as SizeId), 'More players')), $.mute, btn('tool text', 'Stop', () => h.stop()));
-    const [, keyTool, sizeTool, , stop] = [...tools.children] as HTMLElement[];
+    $.second = btn('tool text second', 'Second screen', () => h.second(), 'The score on another screen');
+    const tools = el('div', 'tools', '', $.view, $.second, el('div', 'tool num', '', btn('', '−', () => h.key(-1), 'Lower the key'), $.pKey, btn('', '+', () => h.key(1), 'Raise the key')), el('div', 'tool num', '', btn('', '−', () => h.size(-1 as SizeId), 'Fewer players'), $.pSize, btn('', '+', () => h.size(9 as SizeId), 'More players')), $.mute, btn('tool text', 'Stop', () => h.stop()));
+    const [, , keyTool, sizeTool, , stop] = [...tools.children] as HTMLElement[];
     explain($.view, 'See the hall through your own eyes, from behind yourself, or read the full score.');
+    explain($.second, 'Opens the full score in its own window. Move it to your other screen, and keep the hall on this one.');
     explain(keyTool, 'The key. The whole piece moves higher or lower. The tune stays the same, and it sounds a little brighter or darker.');
     explain(sizeTool, 'The orchestra. More players sound big and warm, fewer sound close and clear.');
     explain($.mute, 'Turns the sound off for you. They play on.');
@@ -214,6 +216,8 @@ export class Ui {
   /** The button names the view it leads to. */
   view(next: string, reading = false): void { this.$.view!.textContent = next; this.at.play.classList.toggle('reading', reading); this.at.play.classList.toggle('stand', next === 'The score'); }
   muted(m: boolean): void { this.$.mute!.textContent = m ? 'Unmute' : 'Mute'; }
+  /** The score is open in a window of its own. */
+  twoScreens(on: boolean): void { this.$.second!.textContent = on ? 'Close the score' : 'Second screen'; this.$.secondEarly!.textContent = on ? 'Close the score window' : 'Score on another screen'; }
   say(text: string, secs = 4.2): void { clearTimeout(this.hush); this.$.say.textContent = text; this.$.say.classList.add('on'); this.hush = window.setTimeout(() => this.quiet(), secs * 1000); }
   quiet(): void { this.$.say.classList.remove('on'); }
   /** Adds the person's own piece to the programme, or changes the one that is there. */

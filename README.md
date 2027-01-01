@@ -47,6 +47,8 @@ left and right pick a side, V changes the view and Esc stops.
   theatre under the stars inspired by Epidaurus. Each has its own light and its own echo.
 - **Any size and any key.** From one player to a part up to a full symphony, and six semitones either
   way, even while the music plays.
+- **A second screen.** The full score opens in a window of its own. Move it to another monitor, make it
+  full screen, and conduct through your own eyes on the first.
 - **Three views.** From behind, through your own eyes, or with the full conductor's score open in
   front of you, turning its own pages.
 - **Keep it.** Watch yourself back as the hall saw you, or save a short clip to share.

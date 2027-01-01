@@ -60,7 +60,7 @@ This file is the map of the repository. How to work in it, and the rules, are in
 
 ## Everything else
 
-- [index.html](index.html): the page itself
+- [index.html](index.html): the page itself. [score.html](score.html) is the window for a second screen, filled by `src/ui/second.ts`
 - [tests/](tests/): run with `npm test`. `conducting` and `feel` conduct as many kinds of people, `visitors` guards what puzzled the first test visitors
 - [dev/](dev/): `stage.html` shows the stage by itself
 - [scripts/](scripts/): copies the tracking library in before a build

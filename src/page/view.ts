@@ -46,7 +46,7 @@ export class PageView {
   follow(pos: number, rate: number): void {
     if (!this.sheet) return;
     const w = this.root.clientWidth, h = this.root.clientHeight - 14; if (w < 50 || h < 50) return;
-    const scale = Math.min(2, devicePixelRatio || 1);
+    const scale = Math.min(2, (this.root.ownerDocument.defaultView ?? window).devicePixelRatio || 1);
     if (this.size !== `${w}/${h}`) { this.size = `${w}/${h}`; this.leaves = paginate(this.sheet, w - 16, h, w < 600 ? 5 : 4); this.at = -1; this.ready = null; }
     const spot = (t: number) => { const i = this.leaves.findIndex((l) => { const last = this.sheet!.bars[l.to - 1]; return t * 24 < last.t + last.len - 1e-3; }); return i < 0 ? this.leaves.length - 1 : i; };
     // the page turns a moment before the last note on it is over, as it does on a real stand

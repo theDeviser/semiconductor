@@ -1,4 +1,5 @@
 import type { Frame, Group, Inst, PieceInfo, Score, SizeId } from './types';
+import { SecondScreen } from './ui/second';
 import { GROUP } from './types';
 import { loadIndex, loadScore, marking, writtenLevel, writtenRate } from './score';
 import { Orchestra, SEATS } from './audio/orchestra';
@@ -170,6 +171,14 @@ function setLook(l: Look): void {
   stage.see(l === 'behind' ? 'behind' : 'own'); stage.shelf = l === 'score' ? 0.77 : 0;
   ui.view(LABEL[LOOKS[(LOOKS.indexOf(l) + 1) % LOOKS.length]], l === 'score');
   if (l !== 'behind') void openPages();
+}
+
+/** The full score in its own window, for somebody with another screen. The hall then shows the players. */
+const second = new SecondScreen((open) => ui.twoScreens(open));
+function openSecond(): void {
+  const was = second.open;
+  if (!second.toggle()) return ui.say('Your browser kept the window closed. Allow pop-ups for this page, then press it again.', 7);
+  if (!was && look === 'score') setLook('own');
 }
 
 // the written score is only fetched by those who look at it
@@ -692,6 +701,7 @@ function loop(ms: number): void {
   const now = clock();
   let level = 0.3, aim = 0, pull = 0, next = 0, guide = 0, loud = 0;
 
+  second.follow(follower && (phase === 'playing' || phase === 'setup') ? score : null, key, follower?.pos ?? 0, phase === 'playing' && follower?.state === 'playing' ? follower.rate : 0);
   if (band) {
     loud = clamp(band.loudness() * 4.2);
     if (auto && follower && phase !== 'house') hear(auto.frame(now));
@@ -786,7 +796,7 @@ export const ready: Promise<void> = (async () => {
     pick: (id) => void pick(id), size: (s) => void setSize(s), key: shiftKey, way: setWay,
     place: (p) => void setPlace(p), name: setName, dear: (n) => { dear = tidy(n); keep('dear', dear); ui.dear(dear); stage.love = !!dear || !!piece.romantic; ui.show('house'); }, practise: () => { wantPractice = true; void begin(false); }, skipPractice: () => practised(),
     file: (f) => void openFile(f), role: (i, r) => { if (draft) { draft.roles[i] = r; cast(false); } }, from: (b) => { if (draft) { draft.from = b; cast(false); } }, seat: seatOwn,
-    view: nextLook, cues: toggleCues, start: takePodium, listen: () => void begin(true), stop, home,
+    view: nextLook, second: openSecond, cues: toggleCues, start: takePodium, listen: () => void begin(true), stop, home,
     mute: () => { muted = !muted; band?.setMuted(muted); ui.muted(muted); },
     friends: { gather, leave: home, taken, fun: rate, hire, again: anotherRound, clip: () => makeClip(), board: evening, closeNote, share: () => void tellFriend(), felt: (i) => { felt = FUN[i]; }, count: decide },
     pass: () => { ui.friends.open(friends, name); ui.show('gather'); }, letter: openNote,
