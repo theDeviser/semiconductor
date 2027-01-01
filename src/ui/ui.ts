@@ -13,6 +13,7 @@ import type { Shape } from '../clip';
 import { NAME, TAGLINE } from '../brand';
 import { asset } from '../score';
 import type { Eye } from './eye';
+import { explain, KeyMap } from './help';
 import { FriendsUi } from './friends';
 import type { FriendHooks } from './friends';
 
@@ -72,9 +73,11 @@ export class Ui {
   private tonight = { piece: el('b'), hall: el('b'), name: el('b'), way: el('b'), dear: el('b') };
   private dearIn = el('input');
   private learn = { dots: el('div', 'dots'), skip: null as HTMLButtonElement | null };
+  /** The keys, for people who play with them. */
+  readonly keymap = new KeyMap();
   /** Your own camera picture, if it's there. */
   eye: Eye | null = null;
-  watching(e: Eye): void { this.eye = e; document.getElementById('ui')!.append(e.box); this.at.play.querySelector('.tools')!.prepend(e.toggle); }
+  watching(e: Eye): void { this.eye = e; document.getElementById('ui')!.append(e.box); this.at.play.querySelector('.tools')!.prepend(e.toggle); explain(e.toggle, 'See yourself, with your arms drawn the way the app follows them.'); }
   /** Where the open score lies. */
   readonly sheet = el('div', 'sheet');
   private by = el('p', 'by');
@@ -135,11 +138,11 @@ export class Ui {
     const music = sheet('music', 'The music', list, key);
     const hall = sheet('hall', 'The hall', halls, sizes);
     const ways = el('div', 'halls');
-    for (const [w, t, l] of [['camera', 'Your hands', 'The camera sees your arms. The picture stays on this device.'], ['pointer', touch ? 'A finger' : 'The mouse', 'Up and down beats time.'], ['keys', 'The keyboard', 'The space bar beats time, the arrows shape the sound.']] as [Way, string, string][]) {
+    for (const [w, t, l] of [['camera', 'Your hands', 'The camera sees your arms. The picture stays on this device.'], ['pointer', touch ? 'A finger' : 'The mouse', 'Up and down beats time.'], ['keys', 'The keyboard', 'Tap the beat, and shape the sound with the arrows.']] as [Way, string, string][]) {
       if (w === 'keys' && touch) continue;
       const b = btn('', '', () => h.way(w)); b.append(el('b', '', t), el('span', '', l)); $.ways.set(w, b); ways.append(b);
     }
-    const hands = sheet('hands', 'How you conduct', ways, el('p', 'fine cue', '', $.cues, btn('quiet', 'Change', () => h.cues(), 'Turn the glow before entries on or off')), btn('pill', 'Practise first', () => h.practise()));
+    const hands = sheet('hands', 'How you conduct', ways, new KeyMap(false).box, el('p', 'fine cue', '', $.cues, btn('quiet', 'Change', () => h.cues(), 'Turn the glow before entries on or off')), btn('pill', 'Practise first', () => h.practise()));
     // getting ready
     $.barBox.append($.bar);
     $.readySkip = btn('quiet', 'Use the mouse instead', () => h.skip());
@@ -149,7 +152,15 @@ export class Ui {
     $.mute = btn('tool text', 'Mute', () => h.mute());
     $.view = btn('tool text view', 'Your eyes', () => h.view(), 'Change the view');
     const tools = el('div', 'tools', '', $.view, el('div', 'tool num', '', btn('', '−', () => h.key(-1), 'Lower the key'), $.pKey, btn('', '+', () => h.key(1), 'Raise the key')), el('div', 'tool num', '', btn('', '−', () => h.size(-1 as SizeId), 'Fewer players'), $.pSize, btn('', '+', () => h.size(9 as SizeId), 'More players')), $.mute, btn('tool text', 'Stop', () => h.stop()));
+    const [, keyTool, sizeTool, , stop] = [...tools.children] as HTMLElement[];
+    explain($.view, 'See the hall through your own eyes, from behind yourself, or read the full score.');
+    explain(keyTool, 'The key. The whole piece moves higher or lower. The tune stays the same, and it sounds a little brighter or darker.');
+    explain(sizeTool, 'The orchestra. More players sound big and warm, fewer sound close and clear.');
+    explain($.mute, 'Turns the sound off for you. They play on.');
+    explain(stop, 'Ends the performance and takes you back to the title.');
+    explain(key, 'The whole piece moves higher or lower. The tune stays the same, and it sounds a little brighter or darker.', false);
     const play = el('section', 'play', '', this.sheet, el('div', 'through', '', $.through), el('div', 'now', '', $.piece, $.feel), $.mark, tools);
+    root.append(this.keymap.box);
     // curtain
     $.replay = btn('pill', 'Watch yourself', () => h.watch());
     $.clip = btn('pill', 'Make a clip', () => h.clip());

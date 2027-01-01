@@ -740,6 +740,8 @@ function loop(ms: number): void {
     if (way === 'keys' && !listening && (phase === 'setup' || phase === 'playing' || phase === 'practice')) frame = keyed(next, level);
   }
   eye.place(way === 'camera' && !listening && (phase === 'setup' || phase === 'practice' || phase === 'playing')); eye.update(dt, phase === 'practice' ? { frame: wider(practice!.show(now)), text: 'Do it like this' } : model(next));
+  ui.keymap.box.classList.toggle('on', way === 'keys' && !listening && (phase === 'practice' || phase === 'playing' || (phase === 'setup' && armed)));
+  ui.keymap.want(phase === 'practice' && practice ? { beat: ['Space'], loud: ['ArrowUp'], soft: ['ArrowDown'], left: ['ArrowLeft'], right: ['ArrowRight'], hold: ['Space'], close: ['Space'] }[practice.lesson] : phase === 'setup' ? ['Space'] : []);
   // the concert behind the title goes on until the curtain has closed on it
   let still: Frame | null = null;
   if ((phase === 'house' || phase === 'loading') && score && stage.place && !stage.curtainCloth.shut) {
