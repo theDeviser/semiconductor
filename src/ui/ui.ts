@@ -132,13 +132,13 @@ export class Ui {
     for (const { head, lines } of CREDITS) { roll.append(el('h4', '', head)); for (const l of lines) { const p = el('p'); for (const x of l) if (typeof x === 'string') p.append(x); else { const a = el('a', '', x[0]); a.href = x[1]; a.target = '_blank'; a.rel = 'noopener noreferrer'; p.append(a); } roll.append(p); } }
     const credits = el('section', 'own credits', '', el('div', 'panel', '', el('h3', '', 'Credits'), roll, el('div', 'acts', '', btn('go', 'Back', () => this.show('house')))));
     // the title: a name, one way in, and one sentence that can be changed
-    const word = (b: HTMLElement, to: Screen, label: string) => { const x = btn('word', '', () => this.show(to), label); x.append(b); return x; };
+    const word = (b: HTMLElement, to: Screen, label: string) => { const x = btn('word', '', () => this.show(to)), q = el('span', 'unseen', `${label}: `); x.append(q, b); return x; };
     const { tonight } = this;
     const name = el('h1', '', '', logo());
     const keep = (w: HTMLElement, mark: string) => { const s = el('span', 'keep'); s.append(w, mark); return s; }; // a comma never begins a line
     // the music first, plainly something to choose: one step either way, or the whole list
     const go = (by: number) => { const ids = [...this.rows.keys()], i = ids.indexOf(this.picked); h.pick(ids[(Math.max(0, i) + by + ids.length) % ids.length]); };
-    const what = btn('what-x', '', () => this.show('music'), 'Choose the music'); what.append(this.bill.over, this.bill.title, this.bill.by);
+    const what = btn('what-x', '', () => this.show('music')); what.append(this.bill.over, this.bill.title, this.bill.by);
     const bill = el('div', 'bill', '', btn('step-x', '‹', () => go(-1), 'The piece before'), what, btn('step-x', '›', () => go(1), 'The next piece'), btn('all', `See all ${pieces.length} pieces, or open your own`, () => this.show('music')));
     const line = el('p', 'tonight', '', document.createTextNode('Tonight in the '), keep(word(tonight.hall, 'hall', 'Choose the hall'), ','), document.createTextNode(' for '), keep(word(tonight.dear, 'dear', 'Choose who it’s for'), ','), document.createTextNode(' conducted by '), word(tonight.name, 'door', 'Change your name'), document.createTextNode(' with '), keep(word(tonight.way, 'hands', 'Choose how you conduct'), '.'));
     const support = () => { const a = el('a', 'give', ''); a.href = 'support.html'; a.append(heart(), 'Support'); return a; };

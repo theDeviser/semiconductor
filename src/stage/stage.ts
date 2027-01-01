@@ -23,6 +23,8 @@ import type { Seat } from './players';
 import { BEAM_F, BEAM_V, BODY_F, BODY_V, DOT_F, DUST_V, FINISH, GRAIN_V, PETAL_F, PETAL_V, SHAPE_F, SPARK_V } from './shaders';
 
 export type Quality = 'full' | 'balanced' | 'light';
+/** Lets the page answer whoever is using it before the work goes on. */
+const breathe = (): Promise<void> => new Promise((r) => setTimeout(r, 0));
 const UP = new THREE.Vector3(0, 1, 0);
 interface Tier { pixels: number; bloom: boolean; shadows: boolean; haze: boolean; mirror: boolean; grains: number; people: number; dust: number; petals: number; msaa: number; /** Fineness of the bodies, in metres. */ cell: number }
 /** What each kind of machine is asked to draw. */
@@ -119,13 +121,13 @@ export class Stage {
     this.quality = quality ?? (small ? 'light' : 'full');
     this.tier = { ...TIERS[this.quality] };
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: !this.tier.bloom, powerPreference: 'high-performance' });
+    this.renderer.debug.checkShaderErrors = import.meta.env.DEV; // asking would make the page wait for the graphics card
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = this.tier.bloom ? 1.22 : 1.02;
     this.renderer.shadowMap.enabled = this.tier.shadows;
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.renderer.shadowMap.autoUpdate = false;
     this.scene.background = new THREE.Color(0x050304);
-    this.scene.environment = lampProbe(this.renderer);
     this.scene.environmentIntensity = 0.55;
 
     this.key = new THREE.SpotLight(0xffd2a0, 260, 0, 0.72, 0.75, 1.7);
@@ -228,6 +230,27 @@ export class Stage {
 
   /** Fetches a place. Call setOrchestra afterwards to raise it. */
   async setPlace(id: PlaceId): Promise<void> { this.build = await loadPlace(id); this.place = id; }
+
+  /** Nothing is drawn while this is above 0, and the last picture stays. */
+  private warming = 0;
+  /** Lets the graphics card prepare everything by itself, so that the page stays quick meanwhile. Call it after setOrchestra, in the dark. */
+  async warm(): Promise<void> {
+    this.warming++;
+    try {
+      await breathe();
+      const was = this.renderer.getRenderTarget();
+      this.renderer.setRenderTarget(this.composer?.readBuffer ?? null); // what is drawn into decides which programs are needed
+      const done = this.renderer.compileAsync(this.scene, this.camera);
+      this.renderer.setRenderTarget(was);
+      await Promise.race([done, new Promise((r) => setTimeout(r, 8000))]);
+    } finally { this.warming--; }
+  }
+
+  /** Shapes the players one instrument at a time, with a pause in between, so that setOrchestra finds them ready. */
+  async prepare(insts: Inst[]): Promise<void> {
+    if (!this.scene.environment) { await breathe(); this.scene.environment = lampProbe(this.renderer); await breathe(); }
+    for (const i of new Set(insts)) { figure(i, this.tier.cell); await breathe(); }
+  }
 
   /** Builds the hall and seats the players. Call again for another piece, size or key. */
   setOrchestra(insts: Inst[], size: SizeId): void {
@@ -632,6 +655,7 @@ export class Stage {
     if (this.glare) { const goal = this.you.first ? 0.17 : this.view === 'film' ? 0.32 : 0.42; this.glare.strength += (goal - this.glare.strength) * (1 - Math.exp(-dt * 3)); this.renderer.toneMappingExposure += ((this.you.first ? 0.98 : 1.22) - this.renderer.toneMappingExposure) * (1 - Math.exp(-dt * 3)); }
     if (this.finish) { const f = this.finish.uniforms; f.uTime.value = t; f.uFocus.value = this.focus; f.uLens.value = this.curtainCloth.open > 0.98 ? this.lensNow : 0; f.uAspect.value = this.camera.aspect; (f.uNearFar as { value: unknown }).value = this.nearFar.set(this.camera.near, this.camera.far); f.tDepth.value = this.composer?.readBuffer.depthTexture ?? null; }
     if (this.blind) return;
+    if (this.warming) return;
     if (this.composer) this.composer.render(dt); else this.renderer.render(this.scene, this.camera);
     this.pace(dt);
   }

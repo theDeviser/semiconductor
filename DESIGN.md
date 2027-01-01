@@ -100,6 +100,8 @@ hosting is paid by the gigabyte.
 - **A film, not a photograph.** Behind it the orchestra plays the chosen piece without a sound (`src/silent.ts`). A storyboard
   works out eleven shots from where the players really sit, with cuts, slow moves, a pull of focus and a lens that blurs what
   isn't sharp. The blur is the first thing to go on a slow machine. People who asked for less movement get one still shot.
+- **The title never waits for the hall.** The graphics card prepares the hall by itself, the players are shaped one instrument at a time,
+  and the hall fades in when it's ready (`warm()` and `prepare()` in `src/stage/stage.ts`).
 - **The curtain is the loading screen.** It closes when you take the podium, everything arrives behind it, and it opens on
   the whole hall before the camera walks you to your place. The first time takes about ten seconds, later about four, and it
   can be skipped.

@@ -102,10 +102,10 @@ async function pick(id: string): Promise<void> {
   if (mine !== picking) return;
   score = s; silent = null;
   if (!stage.place) await stage.setPlace(place);
-  await dim(0.12);
+  await Promise.all([dim(0.12), stage.prepare(insts())]);
   if (mine !== picking) return;
   seat();
-  lightUp();
+  void stage.warm().then(() => { if (mine === picking) lightUp(); });
 }
 
 async function setPlace(p: PlaceId): Promise<void> {
@@ -115,7 +115,8 @@ async function setPlace(p: PlaceId): Promise<void> {
   if (place !== p) return;
   await stage.setPlace(p);
   band?.setPlace(p);
-  seat(); stage.go('house', 0); lightUp();
+  seat(); stage.go('house', 0);
+  await stage.warm(); if (place === p) lightUp();
 }
 
 // the picture fades while the hall is rebuilt
@@ -930,6 +931,7 @@ export const ready: Promise<void> = (async () => {
   lightGoal = 0; stage.light = 0;
   await Promise.all([document.fonts.ready, pick(pieces.some((p) => p.id === ask.get('piece')) ? ask.get('piece')! : 'ode')]);
   if (ask.has('key')) shiftKey(+ask.get('key')!);
+  // the title can be used at once, and the hall fades in behind it
   stage.roll(); ui.show('house');
   requestAnimationFrame(loop);
 })();

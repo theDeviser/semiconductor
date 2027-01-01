@@ -53,6 +53,7 @@ Once it's public, with the licence in:
 
 ## Done
 
+- Lighthouse: the title can be used while the hall is still being prepared. See [checks.md](checks.md).
 - Stopping before the end: a question first, then a bow, the letter and the film of what was played.
 - Looking left and right through your own eyes, by turning or tilting the head.
 - The music is chosen right on the title. The camera window can be moved, sized and hidden.

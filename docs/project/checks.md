@@ -35,6 +35,7 @@ Last updated 1 January 2027. Rows without a date are from 30 and 31 December 202
 | The app's own work per frame | Measured without drawing | About 3 ms |
 | Stopping early | Whole visits with a drawn figure and by keys: after 3 and 14 seconds, going on twice, the page hidden meanwhile, walking away and coming back, upright, among friends, leaving | All right. Before and after a rest, your own picture is within a tenth of a second of the music |
 | Looking left and right | The same figure turning and tilting its head, the mouse, the keys, and `tests/gaze.test.ts` | Turning reaches 25 to 35°, tilting 11 to 18°, and it comes back to the middle. The drawn face is hard to read, so a real one still has to be tried, for comfort above all |
+| Lighthouse, 2 January | The finished build, served compressed on a laptop, as a phone and as a desktop, the title three times each | Title: speed 97 on desktop and 88 on a phone (middle of three; before, 50 and 35). Every other page 100. Accessibility and best practices 100 everywhere. Search 63, only because we keep search engines out until launch; 100 with those marks taken away. A busy computer lowers the title's speed by up to 30 points, so run it several times |
 
 ## Not checked by anyone
 
