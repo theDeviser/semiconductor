@@ -5,3 +5,4 @@ public/mediapipe
 *.log
 media/trailer/out
 __pycache__
+.wrangler

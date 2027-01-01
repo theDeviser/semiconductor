@@ -48,6 +48,7 @@ This file is the map of the repository. How to work in it, and the rules, are in
 - [src/baton.ts](src/baton.ts): passing the baton: sharing a piece among friends, the titles and the lists. `src/ui/friends.ts` shows them
 - [src/note.ts](src/note.ts): the words of the letter after the bow, and every quotation with its source. `src/ui/letter.ts` writes it on paper
 - [src/site.ts](src/site.ts): reads [site.json](site.json), the few things only the owner fills in: donation link, contact address, counting key
+- [wrangler.jsonc](wrangler.jsonc): how Cloudflare serves the finished site
 - [src/count.ts](src/count.ts): counting visits, off until there's a key
 - [src/pages/](src/pages/): style and shell of the plain pages: [support.html](support.html), [community.html](community.html), [next.html](next.html), [privacy.html](privacy.html). Approved performances go in `featured.json`
 - [src/silent.ts](src/silent.ts): plays a piece without a sound, for the film behind the title. The shots are in `src/stage/film.ts`, the curtain in `src/stage/curtain.ts`
