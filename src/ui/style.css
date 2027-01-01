@@ -226,6 +226,8 @@ body.drop::after { content: 'Let go, and they’ll play it.'; position: fixed; i
 @media (max-width: 860px), (orientation: portrait) { .eye { gap: 6px; --w: min(42vw, 250px); } .eye .word { font-size: 13px; padding: 16px 8px 7px; } .say { top: 34%; } }
 @media (max-height: 520px) and (orientation: landscape) { .eye { --w: 25vw; } }
 @media (min-width: 861px) and (orientation: landscape) { .eyed .ready:not(.learning) { place-items: end start; text-align: left; } .eyed .ready:not(.learning) > div { justify-items: start; max-width: 50vw; } .eyed.eyelow:not(.eyeright) .ready:not(.learning) { place-items: end; text-align: right; } .eyed.eyelow:not(.eyeright) .ready:not(.learning) > div { justify-items: end; } }
+/* with the window at the bottom left, the piece and the loudness go to the right */
+.eyed.eyelow:not(.eyeright) .play :is(.now, .mark) { left: auto; right: max(28px, env(safe-area-inset-right)); text-align: right; }
 @media (max-width: 860px), (orientation: portrait) { .eyed .ready.learning > div { margin-top: 36vw; } }
 @media (max-width: 860px) and (orientation: portrait) { .play.stand .now { display: none; } .play.stand .mark { text-shadow: 0 0 10px #000, 0 0 26px #000, 0 1px 3px #000; } }
 @media (max-width: 860px), (orientation: portrait) {

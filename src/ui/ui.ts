@@ -82,7 +82,7 @@ export class Ui {
   readonly bow = new Bow(() => this.hooks.bowed());
   /** Your own camera picture, if it's there. */
   eye: Eye | null = null;
-  watching(e: Eye): void { this.eye = e; document.getElementById('ui')!.append(e.box); this.at.play.querySelector('.tools')!.prepend(e.toggle); e.tools.forEach(([b, help]) => explain(b, help)); explain(e.toggle, 'See yourself, with your arms drawn the way the app follows them.'); }
+  watching(e: Eye): void { this.eye = e; const tools = this.at.play.querySelector('.tools')!; e.clear = () => (this.on === 'play' ? tools.getBoundingClientRect() : null); document.getElementById('ui')!.append(e.box); tools.prepend(e.toggle); e.tools.forEach(([b, help]) => explain(b, help)); explain(e.toggle, 'See yourself, with your arms drawn the way the app follows them.'); }
   /** Where the open score lies. */
   readonly sheet = el('div', 'sheet');
   private by = el('p', 'by');
@@ -192,7 +192,7 @@ export class Ui {
 
   /** The screen that is up. */
   on: Screen = 'none';
-  show(s: Screen): void { this.on = s; for (const [k, e] of Object.entries(this.at)) { e.classList.toggle('on', k === s); (e as any).inert = k !== s; } if (s !== 'play' && s !== 'after') this.quiet(); (document.activeElement as HTMLElement | null)?.blur?.(); this.hooks.shown?.(s); if (s === 'music') this.near(); }
+  show(s: Screen): void { this.on = s; for (const [k, e] of Object.entries(this.at)) { e.classList.toggle('on', k === s); (e as any).inert = k !== s; } if (s !== 'play' && s !== 'after') this.quiet(); (document.activeElement as HTMLElement | null)?.blur?.(); this.hooks.shown?.(s); this.eye?.lay(); if (s === 'music') this.near(); }
   /** Brings the chosen piece into sight. */
   private near(): void { for (const b of this.rows.values()) if (b.getAttribute('aria-pressed') === 'true') b.scrollIntoView({ block: 'center' }); }
 

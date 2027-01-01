@@ -19,7 +19,7 @@ export class Eye {
   readonly box = el('div', 'eye'); readonly toggle: HTMLButtonElement;
   private see = el('div', 'see'); private over = el('canvas'); private word = el('p', 'word'); private show = el('div', 'show'); private figure = el('canvas'); private tip = el('p', 'word');
   private grip = el('button', 'grip'); private guideBack: HTMLButtonElement; readonly tools: [HTMLElement, string][] = [];
-  /** Where the box is, as a share of the free room from the left and from the top, its width as a share of the window, and whether the figure shows. */
+  /** Where your picture is, as a share of the free room from the left and from the top, its width as a share of the window, and whether the figure shows. The figure finds its own place beside it. */
   private at = { x: 0, y: 0, w: 0, guide: true };
   private g = this.over.getContext('2d')!; private f = this.figure.getContext('2d')!; private lost = [0, 0]; private none = 0; private said = '';
   constructor(private camera: Camera, public open: boolean, private change: (open: boolean) => void, was = '', private moved: (at: string) => void = () => {}) {
@@ -42,26 +42,45 @@ export class Eye {
   private keep(): void { const { x, y, w, guide } = this.at; this.moved([x, y, w].map((n) => n.toFixed(3)).join() + (guide ? ',1' : ',0')); }
   /** Top left, top right, bottom right, bottom left. */
   private corner(): void { const a = this.at, right = a.x > 0.5, low = a.y > 0.5; [a.x, a.y] = !right && !low ? [1, 0] : right && !low ? [1, 1] : right ? [0, 1] : [0, 0]; this.keep(); this.lay(); }
-  /** The free room around the box. */
-  private room(): { m: number; w: number; h: number } { const m = innerWidth < 860 ? 14 : 22; return { m, w: Math.max(1, innerWidth - this.box.offsetWidth - 2 * m), h: Math.max(1, innerHeight - this.box.offsetHeight - 2 * m) }; }
-  private lay(): void {
-    const { x, y, w, guide } = this.at, b = this.box, r = this.room(), c = document.body.classList;
-    if (w) b.style.setProperty('--w', `${Math.max(130, Math.min(w * innerWidth, innerWidth * (guide ? 0.58 : 0.9), (innerHeight - 60) * 1.25))}px`); else b.style.removeProperty('--w');
-    b.style.transform = `translate(${Math.round(r.m + x * r.w)}px, ${Math.round(r.m + y * r.h)}px)`; b.classList.toggle('right', x > 0.5); b.classList.toggle('low', y > 0.5); b.classList.toggle('small', this.see.offsetWidth < 210);
-    c.toggle('eyeright', x > 0.5); c.toggle('eyelow', y > 0.5); this.guideBack.hidden = guide;
+  /** The side and height it counts as. They wait while it's being sized, so that the corner in your hand stays the same one. */
+  private right = false; private low = false; private sizing = false;
+  /** The widest your picture may be. */
+  private most(): number { return Math.min(innerWidth * (this.at.guide ? 0.58 : 0.9), (innerHeight - 60) * 1.25); }
+  /** The margin, and the free room around your picture. */
+  private room(): { m: number; w: number; h: number } { const m = innerWidth < 860 ? 14 : 22; return { m, w: Math.max(1, innerWidth - this.see.offsetWidth - 2 * m), h: Math.max(1, innerHeight - this.see.offsetHeight - 2 * m) }; }
+  /** Buttons that it never lies on, if they're on screen. */
+  clear: () => DOMRect | null = () => null;
+  lay(): void {
+    const { x, y, w, guide } = this.at, b = this.box, c = document.body.classList;
+    if (w) b.style.setProperty('--w', `${Math.max(130, Math.min(w * innerWidth, this.most()))}px`); else b.style.removeProperty('--w');
+    if (!this.sizing) { this.right = x > 0.5; this.low = y > 0.5; }
+    const { right, low } = this, r = this.room(), beside = b.offsetWidth - this.see.offsetWidth; // the figure and the gap
+    const left = Math.max(r.m, Math.min(innerWidth - r.m - b.offsetWidth, r.m + x * r.w - (right ? beside : 0)));
+    let top = r.m + y * r.h; const t = this.clear(), tall = b.offsetHeight;
+    if (t && left < t.right + 8 && left + b.offsetWidth > t.left - 8 && top < t.bottom + 8 && top + tall > t.top - 8) top = t.top < innerHeight / 2 ? Math.min(t.bottom + 10, innerHeight - r.m - tall) : Math.max(r.m, t.top - 10 - tall);
+    b.style.transform = `translate(${Math.round(left)}px, ${Math.round(top)}px)`; b.classList.toggle('right', right); b.classList.toggle('low', low); b.classList.toggle('small', this.see.offsetWidth < 210);
+    c.toggle('eyeright', right); c.toggle('eyelow', low); this.guideBack.hidden = guide;
+  }
+  /** Sizes your picture. The corner opposite the grip stays where it is, and nothing grows out of the window. */
+  private resize(w: number, from: { left: number; top: number; right: number; bottom: number }): void {
+    const { m } = this.room(), { right, low } = this, k = this.at.guide ? 1.56 : 1, gap = this.at.guide ? 8 : 0;
+    const wide = ((right ? from.right : innerWidth - from.left) - m - gap) / k, high = ((low ? from.bottom : innerHeight - from.top) - m) / 0.75;
+    w = Math.max(130, Math.min(w, wide, high, this.most())); this.at.w = Math.min(1, w / innerWidth);
+    const to = (at: number, free: number) => Math.max(0, Math.min(1, (at - m) / Math.max(1, free - 2 * m)));
+    this.at.x = to(right ? from.right - w : from.left, innerWidth - w); this.at.y = to(low ? from.bottom - w * 0.75 : from.top, innerHeight - w * 0.75);
+    this.lay();
   }
   private handle(): void {
     const b = this.box, hold = (e: PointerEvent, go: (dx: number, dy: number) => void) => {
       e.preventDefault(); e.stopPropagation(); const t = e.target as HTMLElement, x = e.clientX, y = e.clientY; t.setPointerCapture(e.pointerId); b.classList.add('held');
-      const on = (m: PointerEvent) => { m.stopPropagation(); go(m.clientX - x, m.clientY - y); this.lay(); }, off = () => { t.removeEventListener('pointermove', on); b.classList.remove('held'); this.keep(); };
+      const on = (m: PointerEvent) => { m.stopPropagation(); go(m.clientX - x, m.clientY - y); }, off = () => { t.removeEventListener('pointermove', on); b.classList.remove('held'); this.sizing = false; this.keep(); this.lay(); };
       t.addEventListener('pointermove', on); t.addEventListener('pointerup', off, { once: true }); t.addEventListener('pointercancel', off, { once: true });
     };
     const to = (n: number) => Math.max(0, Math.min(1, n));
-    b.addEventListener('pointerdown', (e) => { if ((e.target as Element).closest('button') || e.button) return; const { x, y } = this.at, r = this.room(); hold(e, (dx, dy) => { this.at.x = to(x + dx / r.w); this.at.y = to(y + dy / r.h); }); });
-    const size = (w: number) => { this.at.w = Math.max(130 / innerWidth, Math.min(0.9, w / innerWidth)); };
-    // the corner opposite the grip stays where it is, so the box grows into the free room
-    this.grip.addEventListener('pointerdown', (e) => { const w = this.see.offsetWidth, s = this.at.x > 0.5 ? -1 : 1; hold(e, (dx) => size(w + dx * s)); });
-    this.grip.addEventListener('keydown', (e) => { const d = { ArrowUp: 24, ArrowRight: 24, ArrowDown: -24, ArrowLeft: -24 }[e.key]; if (!d) return; e.preventDefault(); e.stopPropagation(); size(this.see.offsetWidth + d); this.keep(); this.lay(); });
+    b.addEventListener('pointerdown', (e) => { if ((e.target as Element).closest('button') || e.button) return; const r = this.room(), was = this.see.getBoundingClientRect(), x = (was.left - r.m) / r.w, y = (was.top - r.m) / r.h; hold(e, (dx, dy) => { this.at.x = to(x + dx / r.w); this.at.y = to(y + dy / r.h); this.lay(); }); });
+    // whichever way you pull further decides
+    this.grip.addEventListener('pointerdown', (e) => { const from = this.see.getBoundingClientRect(), a = this.right ? -1 : 1, d = this.low ? -1 : 1; this.sizing = true; hold(e, (dx, dy) => { const h = dx * a, v = (dy * d) / 0.75; this.resize(from.width + (Math.abs(h) > Math.abs(v) ? h : v), from); }); });
+    this.grip.addEventListener('keydown', (e) => { const d = { ArrowUp: 24, ArrowRight: 24, ArrowDown: -24, ArrowLeft: -24 }[e.key]; if (!d) return; e.preventDefault(); e.stopPropagation(); const from = this.see.getBoundingClientRect(); this.resize(from.width + d, from); this.keep(); this.lay(); });
   }
   /** Shown only while the camera is running. */
   place(on: boolean): void { this.box.classList.toggle('on', on && this.open); document.body.classList.toggle('eyed', on && this.open); this.toggle.hidden = !on || this.open; }

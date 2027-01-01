@@ -19,16 +19,15 @@ All of it compiles and the 108 tests pass. **Only the parts marked as tried have
 | Part | Where | State |
 | --- | --- | --- |
 | Choosing the music on the title: a card with the piece, arrows either way, and "See all pieces" | `src/ui/ui.ts` (`bill`), `.bill` in `style.css` | **Tried in a browser on 1 January, and fixed** for a phone on its side. Waits for Vedansh's own try |
-| Camera window: drag, corner button, size grip, top left at first, remembered | `src/ui/eye.ts`, `.eye` in `style.css` | Written, untried |
-| Hiding the guide and bringing it back | `src/ui/eye.ts` | Written, untried |
+| Camera window: drag, corner button, size grip, top left at first, remembered | `src/ui/eye.ts`, `.eye` in `style.css` | **Tried in a browser on 1 January with a drawn figure as the camera, and fixed.** Waits for a real camera |
+| Hiding the guide and bringing it back | `src/ui/eye.ts` | **Tried in a browser on 1 January with a drawn figure as the camera, and fixed.** Waits for a real camera |
 | Full-screen ending with your camera, name, title, roses and a hint to bow; the figure of light instead when there's no camera | `src/ui/bow.ts`, `applause()` and `leaveBow()` in `src/main.ts`, `blind` in `src/stage/stage.ts` | Written, untried. The hardest one: check timing, skipping, Escape, and that friends' evenings skip it |
 | Heart button for support, top right on the title and after the bow | `src/ui/heart.ts`, `.give` in `style.css`, `support.html` | Written, hidden until a link is set |
 | The orchestra gets quieter sooner | `src/conduct/gestures.ts` | In and tested by the test suite, not by hand |
 | The chosen piece loads at the title | `docs/project/patches/2-head-start.patch` | **Not applied** |
 | Benchmark page and scripts | `docs/project/patches/3-benchmarks.patch` | **Not applied** |
 
-Not yet updated for this work: `privacy.html` (it should say that the browser also remembers where the camera window is and whether the
-guide shows), README, DESIGN.md, decisions.md, checks.md, tasks.md.
+Not yet updated for this work: README, DESIGN.md, decisions.md, tasks.md.
 
 ## Open work, in order
 
