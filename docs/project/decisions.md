@@ -105,6 +105,11 @@ unless Vedansh says otherwise. The newest decision wins.
 | --- | --- | --- |
 | V: a line on the title and one after the bow, only for somebody conducting with a finger | They could leave without knowing about the arms | A pop-up, or a "best on a desktop" banner: nobody should feel they came to the wrong place |
 
+## 2 January 2027: open to search engines
+
+Vedansh's word, once the site had its own address and they had conducted it themselves. Every page may be found but the score, which means
+nothing without a performance beside it. The site answers at two addresses, so each page names semiconductor.vedansh.cv as the one that counts.
+
 ## 1 January 2027: the licence
 
 | Decision | Why | Turned down |
@@ -126,4 +131,3 @@ unless Vedansh says otherwise. The newest decision wins.
 - When to make the repository public. The licence is in.
 - Whether to make a Google AI Studio edition. It could please Google's team, but it would be a second version to
   keep up. Nothing is planned.
-- When to launch, and when to let search engines in.

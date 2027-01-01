@@ -31,7 +31,7 @@ Everything finished is on `main`, tested and live. The open work, in order, is i
   `src/conduct/gaze.ts` and the 0.62 in `turnHead()` in `src/stage/stage.ts`.
 - **Repository settings:** paste the description below, and delete the empty `tutti` repository.
 - **`site.json`:** the donation link, and whether letters may come to the contact address. The PostHog token goes into the host's settings.
-- **Decide:** when to let search engines in.
+- **Tell Google,** if you like: add the site in Google Search Console and give it `sitemap.xml`. It's found without that too, only later.
 - **Launch post,** crediting the original makers.
 
 > Wave your arms and conduct an orchestra, right in your browser. A revival of Google's 2018 experiment, with real recorded

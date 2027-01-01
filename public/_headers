@@ -1,7 +1,5 @@
 # Read by both Netlify and Cloudflare Pages.
-# The X-Robots-Tag keeps search engines away until launch. Remove it, and the robots tag in index.html, then.
 /*
-  X-Robots-Tag: noindex, nofollow
   Permissions-Policy: camera=(self), microphone=(), geolocation=()
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer

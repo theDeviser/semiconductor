@@ -3,7 +3,7 @@ import { expect, test } from 'vitest';
 import raw from '../site.json';
 import { cameFrom, campaign, may, message, press, visit, where } from '../src/count';
 import { QUOTES, quoteFor } from '../src/note';
-import { fill, policy } from '../src/pages/shell';
+import { fill, FOUND, policy, robots, sitemap } from '../src/pages/shell';
 import { built, settle, withBuilt } from '../src/site';
 import type { Settings } from '../src/site';
 
@@ -12,7 +12,13 @@ const all: Settings = { ...none, sponsor: 'https://example.org/give', coffee: 'h
 const PAGES = ['index', 'support', 'community', 'next', 'privacy', 'score'], html = (p: string, s: Settings) => fill(readFileSync(`${p}.html`, 'utf8'), p, './', settle(s), []);
 
 test('every page is complete with nothing filled in, and with everything filled in', () => {
-  for (const s of [none, all]) for (const p of PAGES) { const h = html(p, s); expect(h, p).not.toMatch(/%[A-Z]+%|<!--(if|else|end)|undefined|href=""/); expect(h, p).toContain('noindex'); }
+  for (const s of [none, all]) for (const p of PAGES) { const h = html(p, s); expect(h, p).not.toMatch(/%[A-Z]+%|<!--(if|else|end)|undefined|href=""/); }
+});
+test('search engines may find every page but the score, and each page names one address', () => {
+  const at = 'https://semiconductor.vedansh.cv/', on = (p: string, a = at) => fill(readFileSync(`${p}.html`, 'utf8'), p, a, settle(none), []);
+  for (const p of Object.keys(FOUND)) { expect(on(p), p).not.toContain('noindex'); expect(on(p).match(/rel="canonical" href="([^"]*)"/)?.[1], p).toBe(at + FOUND[p]); expect(on(p, './')).not.toContain('canonical'); }
+  expect(on('score')).toContain('noindex'); expect(on('score')).not.toContain('canonical'); expect(readFileSync('public/404.html', 'utf8')).toContain('noindex'); expect(readFileSync('public/_headers', 'utf8')).not.toMatch(/robots/i);
+  expect(robots(at)).toContain(`Sitemap: ${at}sitemap.xml`); expect(sitemap(at).match(/<loc>/g)).toHaveLength(5); expect(sitemap(at)).not.toContain('score');
 });
 test('what is empty doesn’t show, and with no key nothing may leave the page', () => {
   expect(html('support', none)).not.toMatch(/Sponsor|coffee|mailto:|github\.com/); expect(html('support', all)).toContain('https://example.org/give');

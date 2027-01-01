@@ -67,7 +67,8 @@ All in `site.json`, one file, and the pages follow.
 | `posthog.countArrivals` | Off. On, every arrival is counted without asking, and the privacy page says so by itself |
 | `cloudflareCounts` | Before you enable Web Analytics under **Metrics**. Without it the page's own security rules block the counter |
 
-Search engines stay out until `X-Robots-Tag` is removed from `public/_headers` and the `robots` line from the pages.
+Search engines are welcome since 2 January 2027. The build writes `robots.txt` and `sitemap.xml` and gives each page its one true address, all from
+`SITE_URL`. The score page and the "not found" page stay out. To hide the site again, add `X-Robots-Tag: noindex` under `/*` in `public/_headers`.
 
 ## What a visitor costs
 

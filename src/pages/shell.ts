@@ -23,11 +23,18 @@ const foot = `<footer><p>${safe(REVIVAL)}. Google didn’t make it and has no pa
 
 const show = (list: Featured[]) => list.filter((f) => /^https:\/\/[\w.-]+\.[a-z]{2,}\//i.test(f.link)).map((f) => `<li><a href="${safe(f.link)}" target="_blank" rel="noopener noreferrer"><b dir="auto">${safe(f.name)}</b><span dir="auto">${safe(f.piece)}</span></a></li>`).join('');
 
+/** The pages meant to be found, by the short address that the host sends people to. The score only makes sense beside a performance. */
+export const FOUND: Record<string, string> = { index: '', support: 'support', community: 'community', next: 'next', privacy: 'privacy' };
+/** The site answers at more than one address, so each page says which one counts. */
+const canonical = (page: string, address: string) => (page in FOUND && address.startsWith('https://') ? `  <link rel="canonical" href="${address}${FOUND[page]}" />\n</head>` : '</head>');
+export const robots = (address: string) => `User-agent: *\nAllow: /\n\nSitemap: ${address}sitemap.xml\n`;
+export const sitemap = (address: string) => `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${Object.values(FOUND).map((p) => `  <url><loc>${address}${p}</loc></url>\n`).join('')}</urlset>\n`;
+
 /** `<!--if donate-->…<!--else-->…<!--end-->` keeps one side. */
 export function fill(html: string, page: string, address: string, s: Site = SITE, list: Featured[] = featured): string {
   const is: Record<string, boolean> = { give: s.give, sponsor: !!s.sponsor, coffee: !!s.coffee, contact: !!s.contact, partner: !!s.partner, code: s.repositoryOpen, research: s.researchOpen, forms: !!s.perform, counting: !!s.posthog.key, arrivals: s.posthog.countArrivals, hostcounts: s.cloudflareCounts, featured: !!show(list), quiet: !s.posthog.key && !s.cloudflareCounts };
   const words: Record<string, string> = { SITE: address, NAME, TAGLINE, REVIVAL, SEMI, CONDUCTOR, REPO, SPONSOR: safe(s.sponsor), COFFEE: safe(s.coffee), HEART: `<svg class="heart" viewBox="0 0 24 24" aria-hidden="true"><path d="${HEART}"/></svg>`, CONTACT: safe(s.contact), IDEA: safe(s.idea), PERFORM: safe(s.perform), PROBLEM: safe(s.problem), PARTNER: safe(s.partner), FEATURED: show(list), NAV: nav(page), FOOT: foot, WHERE: /\/\/us\./.test(s.posthog.host) ? ', on computers in the United States' : /\/\/eu\./.test(s.posthog.host) ? ', on computers in Europe' : '', POLICY: policy(s, page === 'index') };
   let out = html, was = '';
   while (was !== out) { was = out; out = out.replace(/<!--if (\w+)-->((?:(?!<!--if )[\s\S])*?)<!--end-->/g, (_, k: string, body: string) => { if (!(k in is)) throw new Error(`No such condition: ${k}`); const [yes, no = ''] = body.split('<!--else-->'); return is[k] ? yes : no; }); }
-  return out.replace(/%([A-Z]+)%/g, (all, k: string) => words[k] ?? all);
+  return out.replace(/%([A-Z]+)%/g, (all, k: string) => words[k] ?? all).replace('</head>', () => canonical(page, address));
 }
