@@ -16,6 +16,7 @@ Everything finished is on `main`, tested and live. The open work, in order, is i
 
 ## Before the repository goes public
 
+- **Move the PostHog token** from `site.json` to Cloudflare's build settings, or every copy of the site would count into Vedansh's project.
 - **The licence is in,** prepared on 1 January 2027 with Vedansh's yes: PolyForm Noncommercial 1.0.0 for the code, CC BY-NC 4.0
   for the artwork and text, and [LICENSE.md](../../LICENSE.md) says which is which. Opening the repository still waits for their word.
 - A licence like that isn't "open source" as most people use the words. Say that the code is open to read, learn from
@@ -30,7 +31,7 @@ Everything finished is on `main`, tested and live. The open work, in order, is i
 - **Try turning and tilting your head** while you conduct. Is it comfortable, and is it enough? The numbers to change are `FREE`, `FULL` and `TILT` in
   `src/conduct/gaze.ts` and the 0.62 in `turnHead()` in `src/stage/stage.ts`.
 - **Repository settings:** paste the description below, and delete the empty `tutti` repository.
-- **`site.json`:** the donation link, and whether letters may come to the contact address. The PostHog token goes into the host's settings.
+- **`site.json`:** the donation link, and whether letters may come to the contact address.
 - **Tell Google,** if you like: add the site in Google Search Console and give it `sitemap.xml`. It's found without that too, only later.
 - **Launch post,** crediting the original makers.
 
@@ -65,7 +66,7 @@ Once it's public, with the licence in:
 - Your own camera picture with your arms drawn on it, and a figure that shows the move. Your own eyes are the first view.
 - Passing the baton between friends, with a title for everyone and playful lists.
 - A letter after the bow, on old paper under a wax seal, with what you really did and a real quotation, to keep as a picture. Pages for support, community, what comes next and privacy.
-- Counting visits, switched off until there's a key.
+- Counting visits, only after a yes.
 - Research into the original, sounds, scores, tracking and looks.
 - 21 instruments and 13 pieces, with 44 notes corrected.
 - Conducting by camera, mouse, touch and keyboard, tested as 20 kinds of people.

@@ -69,8 +69,8 @@ Vedansh, 1 January: every hosted project gets its own address under vedansh.cv, 
 
 ## Visitor counting
 
-Built, on `main`, and off. `src/count.ts` sends nothing before a visitor's yes after the bow, and every event carries `site: semiconductor.vedansh.cv`.
-Checked on the finished build with a made-up key and every request caught. It waits for the public token. It goes into the host's build settings as `POSTHOG_KEY` and `POSTHOG_HOST`, never into the repository.
+Built, and on since 2 January 2027. `src/count.ts` sends nothing before a visitor's yes after the bow, and every event carries `site: semiconductor.vedansh.cv`.
+Checked on the finished build with the real key and every request caught. The public token is in `site.json` while the repository is private. Before it goes public, move it to the host's build settings as `POSTHOG_KEY` and `POSTHOG_HOST`.
 "Discard client IP data" is already on in that project.
 
 ## What only Vedansh can supply

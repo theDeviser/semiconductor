@@ -63,7 +63,7 @@ All in `site.json`, one file, and the pages follow.
 | `lettersOpen` | Letters about ideas and partnerships may come to the contact address |
 | `repositoryOpen` | The repository is public. The licence is already in |
 | `researchOpen` | You've read the research paper and want it on the site |
-| `posthog.key` | Leave it empty: the key comes from the build settings above. **Discard client IP data** is already on in the shared project, so there's nothing to do |
+| `posthog.key` | Filled in since 2 January 2027 with the public token of the shared project. Before the repository goes public, move it to the build settings above, or every copy of the site would count into it. **Discard client IP data** is already on in the shared project, so there's nothing to do |
 | `posthog.countArrivals` | Off. On, every arrival is counted without asking, and the privacy page says so by itself |
 | `cloudflareCounts` | Before you enable Web Analytics under **Metrics**. Without it the page's own security rules block the counter |
 
