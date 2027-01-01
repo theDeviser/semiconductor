@@ -30,20 +30,20 @@ put(T.pen, -0.5, 1.4, 0.8, -0.8, 1, 0.5, 0);
 put(T.fin, -0.62, 0, 0.9, -0.9, 1, 0.75, 0);
 export const STROKES = S;
 // what the hands do where nobody beats time. Rows of [time, rx, ry, lx, ly]
-const f = T.fin;
+const f = T.fin, o = T.title - 1.9;
 const HOLDS = [
   { a: LIFT - 2, b: T.g - 0.14, rows: [[LIFT, .42, -1.45, -.42, -1.45], [LIFT + .75, .78, .35, -.42, -1.42], [LIFT + 1.02, .72, .86, -.6, -.55], [LIFT + 1.2, .7, .95, -.7, .75], [T.g - .14, .68, 1.08, -.68, 1.02]] },
   { a: T.dum1, b: T.f - .1, rows: [[T.dum1, .72, -.42, -.72, -.42], [T.dum1 + .3, 1.12, -.1, -1.12, -.1], [T.f - .42, 1.2, .38, -1.2, .38], [T.f - .1, .66, 1.1, -.66, 1.06]] },
   { a: T.dum2, b: T.run + .02, rows: [[T.dum2, .8, -.55, -.8, -.55], [T.dum2 + .3, 1.25, -.05, -1.25, -.05], [T.run - .42, 1.3, .62, -1.3, .62], [T.run - .14, .75, .2, -.75, .15], [T.run + .02, .6, .2, -.62, .05]] },
   { a: T.hit3, b: T.last - .13, rows: [[T.hit3, .8, -.4, -.8, -.4], [T.hit3 + .34, .98, 1.02, -.98, 1.0], [T.last - .5, .92, 1.22, -.92, 1.2], [T.last - .13, .7, 1.42, -.7, 1.38]] },
-  { a: f, b: 99, rows: [[f, .9, -.62, -.9, -.62], [f + .34, .92, 1.2, -.92, 1.18], [f + .95, 1.0, 1.32, -1.0, 1.3], [f + 1.45, 1.05, .1, -1.05, .1], [f + 1.95, .27, -.3, -1.36, -.42], [f + 3.3, .27, -.3, -1.4, -.5], [f + 4.1, 1.15, -.35, -1.15, -.3], [f + 6.5, 1.2, -.2, -1.2, -.15]] },
+  { a: f, b: 99, rows: [[f, .9, -.62, -.9, -.62], [f + .34, .92, 1.2, -.92, 1.18], [f + .8, 1.0, 1.3, -1.0, 1.28], [f + 1.3, 1.1, .05, -1.1, .05], [f + 2.0, 1.0, 1.3, -1.0, 1.28], [T.bow, 1.05, 1.36, -1.05, 1.34], [T.bow + 1.3, 1.1, .5, -1.1, .5], [o + 1.45, 1.05, .1, -1.05, .1], [o + 1.95, .27, -.3, -1.36, -.42], [o + 3.3, .27, -.3, -1.4, -.5], [o + 4.1, 1.15, -.35, -1.15, -.3], [o + 6.5, 1.2, -.2, -1.2, -.15]] },
 ];
 const BODY = { crouch: [[LIFT, .06], [T.g - .14, -.12]], };
 /** The old, flat one: careful, a little stiff, and then it stops. */
 export function oldHands(t) {
   const beat = 2 / OLD.q, at = OLD.from + 0.0, k = Math.floor((t - at) / beat), p = ((t - at) / beat) - k;
   const y = p < .5 ? -.12 + .5 * Math.sin(p * Math.PI) : .38 - .5 * ((p - .5) * 2) ** 2, x = .16 * Math.sin(p * Math.PI) * (k % 2 ? 1 : -1);
-  const on = sm(.75, 1.15, t), off = sm(OLD.stop + .05, OLD.dead + .15, t), jerk = 1 - .5 * sm(OLD.stop, OLD.dead, t);
+  const on = sm(4.45, 4.85, t), off = sm(OLD.stop + .05, OLD.dead + .15, t), jerk = 1 - .5 * sm(OLD.stop, OLD.dead, t);
   const rx = mix(1.25, .78 + x, on), ry = mix(.12, y * jerk, on), lx = -mix(1.25, .78 - x * .6, on), ly = mix(.12, y * .85 * jerk + .02, on);
   return { rx: mix(rx, .42, off), ry: mix(ry, -1.45, off), lx: mix(lx, -.42, off), ly: mix(ly, -1.45, off), crouch: .06 * off, lean: 0, nod: .1 * off, level: .35 };
 }
@@ -75,7 +75,7 @@ export function hands(t) {
   return { rx, ry, lx, ly, crouch, lean, nod, level: levelAt(t) };
 }
 export const levelAt = (t) => curve([[LIFT, .3], [T.g, .8], [T.run - .2, .85], [T.run, .42], [T.runB, .45], [T.swell, .62], [T.hit1, .95], [T.last, 1], [f, 1], [f + 2, .6]], t);
-export const bowAt = (t) => { const a = f + 1.75; return sm(a, a + .75, t) * (1 - sm(a + 1.35, a + 2.15, t)); };
+export const bowAt = (t) => { const a = o + 1.75; return sm(a, a + .75, t) * (1 - sm(a + 1.35, a + 2.15, t)); };
 /** The app's own frame, with elbows worked out from the hands. */
 export function frame(t) {
   const m = hands(t); m.rx = .5 + (m.rx - .5) * 1.6; m.lx = -.5 + (m.lx + .5) * 1.6; m.ry *= 1.22; m.ly *= 1.22; const J = new Float32Array(45), set = (i, x, y) => { J[i * 3] = x; J[i * 3 + 1] = y; J[i * 3 + 2] = 1; };

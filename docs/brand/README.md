@@ -10,7 +10,7 @@ Style 1, the concert programme, chosen by Vedansh from three (30 December 2026).
 
 - **Type:** Instrument Serif for the name, titles and voices. Instrument Sans for controls.
 - **Colours:** cream `#f8ecd9`, brass `#ffc26e`, near black `#0a0605`. The light in each place brings the rest.
-- **Tagline:** "Wave your arms. Conduct an orchestra, right in your browser." The trailers still carry the first one, "Raise your hands. Wake the orchestra."
+- **Tagline:** "Wave your arms. Conduct an orchestra, right in your browser." The first one, "Raise your hands. Wake the orchestra.", is still said inside the trailers.
 - **Byline:** "A revival of Google's 2018 experiment, by Vedansh". Always near the name where someone first meets it.
 - **Keep away from the original:** its geometric lettering, and its pairing of coral and indigo.
 

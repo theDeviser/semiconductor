@@ -48,6 +48,8 @@ unless Vedansh says otherwise. The newest decision wins.
 | --- | --- | --- | --- |
 | 14:28 | V: 25 to 30 seconds, in the spirit of the original film, connecting both stories | See [media/trailer](../../media/trailer/README.md) | |
 | 14:29 | A: the 2018 part is drawn new | A tribute, and safe to post | Google's footage |
+| 1 Jan | V: back to the longer first film, with the newer features placed inside it | It tells the whole story: the laptop in 2018, the music stopping, the closed page, the archived code, the thanks | The 29.8 second cut |
+| 1 Jan | V: the phone film is rebuilt upright | There was no upright copy of the first film | Cropping the wide one |
 
 ## Testing with agents and people
 

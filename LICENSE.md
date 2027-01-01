@@ -24,6 +24,7 @@ These keep their own licences, and nothing above limits what those allow. [CREDI
 | The other scores in `public/scores/`, apart from the two arrangements above | CC0 1.0 or Public Domain Mark, as each file says |
 | The music signs in `public/notes/` | SIL Open Font License 1.1, in [public/notes/OFL.txt](public/notes/OFL.txt) |
 | The fonts Instrument Serif, Instrument Sans, IM Fell English and IM Fell DW Pica | SIL Open Font License 1.1 |
+| Google Sans, in `media/trailer/source/fonts/` | SIL Open Font License 1.1, in [GoogleSans-OFL.txt](media/trailer/source/fonts/GoogleSans-OFL.txt) |
 | three.js | MIT |
 | MediaPipe Tasks, and the body tracking model in `public/models/` | Apache 2.0 |
 | Quotations | They belong to their authors. The sources are in `src/note.ts` |

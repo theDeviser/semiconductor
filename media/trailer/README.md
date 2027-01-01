@@ -6,27 +6,31 @@
 | [phone.mp4](phone.mp4) | Upright: Reels, Shorts, Stories | 1080 by 1920 |
 | [still.jpg](still.jpg) | A cover picture | |
 
-Both run 29.8 seconds, 30 frames a second. They're kept out of `public/`, so the website doesn't carry them.
+Both run 46.7 seconds, 30 frames a second. They're kept out of `public/`, so the website doesn't carry them.
+
+**Don't post them yet.** They end on semiconductor.vedansh.cv, which doesn't open until the site is live.
 
 ## The story
 
-It connects both stories without using a frame of Google's film.
+It connects both stories without using a frame of Google's film. The two pages are drawn again, with their real wording.
 
-1. **2018.** A plain stick figure on a laptop conducts Mozart's Eine kleine Nachtmusik, thin and small.
-2. **Then the music stops.** The tape runs down. Dark.
-3. **Raise your hands.** One hand rises, and the stick figure fills with light.
-4. **Wake the orchestra.** The first four notes of Beethoven's Fifth, and the hall is there.
-5. **What you can do.** Your own hands, cueing the violins, the score, three stages, from twelve players to a full
-   symphony.
-6. **The bow.** Roses, the name, the tagline and the byline.
+| Seconds | What happens |
+| --- | --- |
+| 0 to 4 | **2018.** A laptop beside a cup of coffee, and the page of the original Semi-Conductor with its makers' names |
+| 4 to 9 | "You waved your arms, and an orchestra played." **Then the music stopped** |
+| 9 to 13 | The launch button is grey, and the code is archived |
+| 13 to 17 | **Raise your hands.** Light runs in from the right hand. The first four notes of Beethoven's Fifth, and the hall is there |
+| 17 to 21 | All you need is a webcam: someone at a laptop, and how their hands are followed |
+| 21 to 31 | The score, three stages, from twelve players to a full symphony |
+| 31 to 35 | Raise your arms and they cheer louder. Then the film to keep |
+| 35 to 40 | The name, the tagline and the address |
+| 40 to 47 | Thanks to the four people who made the original |
 
-The music is the app's own orchestra. It makes sense without sound too.
+The wide film is Vedansh's own first film, 43.7 seconds, with the newer scenes placed inside it. The phone film is
+drawn from the start, upright, to the same clock and the same sound.
 
-A real shot of Vedansh conducting would fit at 11.55 to 13.77 seconds, on "Your hands set the tempo". The web
-address can go under the byline once there is one.
-
-**Checked:** frames all the way through, text at phone size, loudness (about -13.5 LUFS), and big chords landing with
-the picture to about a tenth of a second. **Not checked:** nobody has listened to it yet.
+**Checked:** every join, text at phone size, loudness (-15.1 LUFS), and never more than two flashes a second.
+**Not checked:** nobody has watched them play or listened yet.
 
 ## Making it again
 
@@ -35,33 +39,23 @@ that photograph each frame and join them. Everything it makes lands in `media/tr
 
 | File | Holds |
 | --- | --- |
-| `cut.js` | The clock: every moment, in seconds. Sound, picture and words read it |
-| `words.js` | Every line on screen. `LINK` is the web address, empty until there is one |
-| `film.js` | The shots, the score and the title |
+| `cut.js` | The clock: every moment, in seconds. Picture and words read it |
+| `words.js` | Every line on screen, and the web address |
+| `open.js` | The desk, the two pages and the thanks. Upright only |
+| `film.js`, `hero.js` | The shots, the score and the title, and the person at the laptop |
 | `move.js`, `old.js` | The hands and bodies, and the 2018 drawing |
-| `sound.html`, `tools/sound.mjs`, `tools/mix.py` | Plays the app's orchestra into files, then mixes them |
 | `data/` | What the picture needs from the sound: which notes, when, and how loud |
+| `tools/wide.py`, `tools/cheer.py` | Put the new scenes, and the longer applause, into the first film |
 
 You need the repository's own packages (`npm install`), ffmpeg, and a browser for the scripts:
 `npm install --no-save playwright && npx playwright install chromium`. Then, from `media/trailer/source`:
 
 ```
-npx vite --config vite.config.mjs                             # leave this running
-node tools/sound.mjs old && node tools/sound.mjs fresh        # the two orchestras
-python3 tools/mix.py                                          # needs numpy and scipy, makes out/mix.wav
-node tools/shoot.mjs wide 1 ../out/wide 0 893                 # every frame, 0 to 893. Or tall
-tools/join.sh wide "Semiconductor trailer.mp4"                # the finished film, in out/
+npx vite --config vite.config.mjs        # leave this running
+GPU=1 tools/make.sh phone                # every frame, then the film, in out/phone.mp4
 ```
 
-After changing the music, copy `out/old.json`, `out/fresh.json` and `out/loud.json` to `source/data/`.
+`GPU=1` uses the graphics card, and takes a few minutes. Without one, leave it out and expect hours.
 
-**Only the words changed?** Film the hall once without them, then lay words over it as often as you like:
-`tools/all.sh wide`, then add `comp` to the end of the `shoot.mjs` line. The hall takes about 40 minutes a format
-without a graphics card, and the words about a second a frame. With a graphics card, set `GPU=1`.
-
-The filmed hall without words is about 300 MB, too much for a repository. Vedansh has it with the project's files, as
-`plates-wide.mp4` and `plates-tall.mp4`. Its first frame is number 197:
-`ffmpeg -i plates-wide.mp4 -q:v 2 -start_number 197 out/plates/wide/%04d.jpg`.
-
-This copy was tried after it moved here: three frames, from the 2018 drawing and two halls, came out right. The sound and
-the whole film weren't made again from here.
+**The wide film** also needs the first film as `media/trailer/original.mp4`, and Python with numpy, scipy and pillow:
+`GPU=1 tools/make.sh wide`. Vedansh has that file. It isn't in the repository.
