@@ -14,7 +14,7 @@ When a step works, merge it into `next`, and into `main` once it's tested. Two l
 
 ## State of what's on this branch
 
-All of it compiles and the 108 tests pass. **Only the parts marked as tried have been seen working in a browser**, so try each of the others by hand first.
+All of it compiles and the tests pass. **Only the parts marked as tried have been seen working in a browser**, so try each of the others by hand first.
 
 | Part | Where | State |
 | --- | --- | --- |
@@ -90,15 +90,15 @@ Vedansh, 1 January: every hosted project gets its own address under vedansh.cv, 
 
 - The shared PostHog project is called **Vedansh CV**. It was Clawdbar's, so its public token is the one in `docs/site.js` of `theDeviser/clawdbar`.
   This replaces the earlier rule here to use a new project. Check the token and the region in PostHog before it goes into the build settings.
-- Every event says `site: semiconductor`, nothing is counted before a yes, `utm_` labels are kept, and no camera picture or typed name is sent. All of this is built.
-- **Still missing:** a clear link back to vedansh.cv in the app.
+- Every event says `site: semiconductor.vedansh.cv`, nothing is counted before a yes, `utm_` labels are kept, and no camera picture or typed name is sent. All of this is built.
+- The link back to vedansh.cv is Vedansh's name, at the foot of the title screen and on the support page.
 - None of this is a yes to going live.
 
 ## Visitor counting
 
-Built, on `main`, and off. `src/count.ts` sends nothing before a visitor's yes after the bow, and every event carries `site: semiconductor`.
+Built, on `main`, and off. `src/count.ts` sends nothing before a visitor's yes after the bow, and every event carries `site: semiconductor.vedansh.cv`.
 Checked on the finished build with a made-up key and every request caught. It waits for the public token. It goes into the host's build settings as `POSTHOG_KEY` and `POSTHOG_HOST`, never into the repository.
-Turn on "Discard client IP data" in that project.
+"Discard client IP data" is already on in that project.
 
 ## What only Vedansh can supply
 

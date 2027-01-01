@@ -15,7 +15,7 @@ enough, and no card is needed for any of this.
 
 | Field | What to put |
 | --- | --- |
-| Project name | `semiconductor` (if it's taken, any name will do: visitors won't see it) |
+| Project name | `semiconductor`. It's probably taken already, and any name will do: visitors won't see it. Always use the exact `.pages.dev` address that Cloudflare shows you |
 | Production branch | `main` |
 | Framework preset | None |
 | Build command | `npm run build` |
@@ -23,7 +23,7 @@ enough, and no card is needed for any of this.
 | Root directory | leave empty |
 | Environment variable | `SITE_URL` = `https://semiconductor.vedansh.cv` |
 | Environment variable, once there is a PostHog project | `POSTHOG_KEY` = the project's public token, which starts with `phc_` |
-| Environment variable, with it | `POSTHOG_HOST` = `https://us.i.posthog.com` or `https://eu.i.posthog.com`, as the project's settings say |
+| Environment variable, with it | `POSTHOG_HOST` = `https://us.i.posthog.com`. The shared project, Vedansh CV, is in the US region |
 
 The public token is meant to be seen in a page. One that starts with `phx_` is private: never put it there, and the build ignores it.
 Without `POSTHOG_KEY` nothing is counted and the question isn't asked. To change projects, change the two values and deploy again.
@@ -52,7 +52,7 @@ All in `site.json`, one file, and the pages follow.
 | `lettersOpen` | Letters about ideas and partnerships may come to the contact address |
 | `repositoryOpen` | The repository is public, and the licence is in |
 | `researchOpen` | You've read the research paper and want it on the site |
-| `posthog.key` | Leave it empty: the key comes from the build settings above. In PostHog's project settings, turn on **Discard client IP data** |
+| `posthog.key` | Leave it empty: the key comes from the build settings above. **Discard client IP data** is already on in the shared project, so there's nothing to do |
 | `posthog.countArrivals` | Off. On, every arrival is counted without asking, and the privacy page says so by itself |
 | `cloudflareCounts` | Before you enable Web Analytics under **Metrics**. Without it the page's own security rules block the counter |
 
@@ -78,7 +78,7 @@ performance, which pieces they choose and what they thought comes only from Post
 
 ## Reading the numbers in PostHog
 
-Every event has `site: semiconductor` and `$host`, so several sites can share a project. Nothing is sent before a visitor says yes
+Every event has `site: semiconductor.vedansh.cv` and `$host`, so several sites can share a project. Nothing is sent before a visitor says yes
 after the bow, so these are the visits of people who finished a piece and agreed, not all visits.
 
 | Event | What it says |
@@ -87,7 +87,7 @@ after the bow, so these are the visits of people who finished a piece and agreed
 | `performed` | `piece`, `place`, `players`, `way` (camera, pointer or keys), `friends`, `fun` |
 | `donate_click` | `place`: the page it was pressed on. Starts by itself once there is a donation link |
 | `support_click` | `link` and `place` |
-| `vedansh_click` | A link back to vedansh.cv. There's none in the app yet |
+| `vedansh_click` | The link back to vedansh.cv: Vedansh's name at the foot of the title screen and on the support page |
 
 To see which link brought performances, break `performed` down by the session's **Entry UTM source**. Put labels on links like this:
 `https://semiconductor.vedansh.cv/?utm_source=instagram&utm_campaign=launch`. Letters, numbers, spaces and `. + ~ -` only.

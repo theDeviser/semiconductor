@@ -7,6 +7,8 @@ import { REPO, SITE } from './site';
  * The names with a $ are the ones that PostHog's own reports read, so several sites can share one project.
  */
 const KEY = 'semiconductor.count';
+/** What this site is called in the PostHog project that all of Vedansh's sites share. */
+export const NAME = 'semiconductor.vedansh.cv';
 type Box = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
 const box = (): Box | null => { try { return localStorage; } catch { return null; } };
 export const answer = (b = box()): string => { try { return b?.getItem(KEY) ?? ''; } catch { return ''; } };
@@ -40,7 +42,7 @@ export function message(event: string, about: Record<string, string | number | b
 }
 function send(event: string, about: Record<string, string | number | boolean>): void {
   who ||= visit();
-  void fetch(`${SITE.posthog.host}/i/v0/e/`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(message(event, { site: 'semiconductor', ...where(location), ...about }, SITE.posthog.key, who)), keepalive: true, credentials: 'omit', referrerPolicy: 'no-referrer' }).catch(() => {});
+  void fetch(`${SITE.posthog.host}/i/v0/e/`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(message(event, { site: NAME, ...where(location), ...about }, SITE.posthog.key, who)), keepalive: true, credentials: 'omit', referrerPolicy: 'no-referrer' }).catch(() => {});
 }
 /** Only the name of the website, never the page or what was searched for. */
 export function cameFrom(referrer: string, here: string): string { try { const h = new URL(referrer).hostname; return h === here ? 'here' : h; } catch { return '$direct'; } }
