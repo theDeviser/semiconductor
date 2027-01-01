@@ -17,7 +17,7 @@ function art(rose: boolean, hue: number): HTMLCanvasElement {
 /** The end of the evening seen from the hall: whoever conducted, as large as the screen, under falling roses. The camera picture is only shown, never kept. */
 export class Bow {
   readonly box = el('section', 'bow'); private video = el('video'); private c = el('canvas'); private g = this.c.getContext('2d')!; private over = el('p', 'over'); private who = el('h2'); private as = el('p', 'as'); private hint = el('p', 'hint');
-  private falls: Fall[] = []; private arts: HTMLCanvasElement[] = []; private next = 0; private calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  private falls: Fall[] = []; private arts: HTMLCanvasElement[] = []; private next = 0; private more = 0; private calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   constructor(skip: () => void) {
     this.video.muted = true; this.video.playsInline = true; this.video.setAttribute('aria-hidden', 'true'); this.c.setAttribute('aria-hidden', 'true'); this.hint.setAttribute('role', 'status');
     const go = el('button', 'pill', 'Go on'); go.type = 'button'; go.onclick = skip;
@@ -27,10 +27,13 @@ export class Bow {
     this.box.classList.toggle('seen', !!o.stream); this.video.srcObject = o.stream; if (o.stream) void this.video.play().catch(() => undefined);
     this.over.textContent = 'Ladies and gentlemen'; this.who.textContent = o.name || 'Our conductor'; this.who.dir = 'auto'; this.as.textContent = o.as; this.hint.textContent = o.hint;
     if (!this.arts.length) this.arts = [art(true, 352), art(true, 345), art(true, 4), art(false, 350), art(false, 340)];
-    this.falls = []; this.next = 0;
+    this.falls = []; this.next = this.more = 0;
   }
   close(): void { this.video.srcObject = null; this.falls = []; }
-  /** They bowed, or waved: the hall throws everything it still has. */
+  /** What the arms ask for: more cheering brings more roses. */
+  cheer(k: number): void { this.more = k; }
+  say(text: string): void { if (this.hint.textContent !== text) this.hint.textContent = text; }
+  /** They bowed: the hall throws everything it still has. */
   thank(text: string): void { this.hint.textContent = text; if (!this.calm) for (let i = 0; i < 16; i++) this.drop(i < 11, -Math.random() * 0.5); }
 
   private drop(rose: boolean, y = -0.12): void {
@@ -41,7 +44,7 @@ export class Bow {
     const { c, g } = this, k = Math.min(1.5, devicePixelRatio || 1), w = c.clientWidth, h = c.clientHeight; if (!w) return;
     if (c.width !== Math.round(w * k) || c.height !== Math.round(h * k)) { c.width = Math.round(w * k); c.height = Math.round(h * k); }
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height);
-    this.next -= dt; if (this.next < 0 && this.falls.length < (this.calm ? 10 : 90)) { this.next = this.calm ? 0.9 : 0.13; this.drop(Math.random() < 0.55); }
+    this.next -= dt; if (this.next < 0 && this.falls.length < (this.calm ? 10 : 90 + 60 * this.more)) { this.next = this.calm ? 0.9 : 0.13 / (1 + 2 * this.more); this.drop(Math.random() < 0.55); }
     const S = Math.max(w, h) * k;
     for (const f of this.falls) {
       if (!f.down) { f.vy = f.rose ? f.vy + 0.42 * dt : Math.min(0.16, f.vy + 0.1 * dt); f.sway += dt * 1.7; f.x += (f.vx + (f.rose ? 0 : Math.sin(f.sway) * 0.05)) * dt; f.y += f.vy * dt; f.a += f.va * dt; if (f.y > f.floor) { f.y = f.floor; f.down = true; } }

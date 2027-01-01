@@ -21,7 +21,7 @@ All of it compiles and the 108 tests pass. **Only the parts marked as tried have
 | Choosing the music on the title: a card with the piece, arrows either way, and "See all pieces" | `src/ui/ui.ts` (`bill`), `.bill` in `style.css` | **Tried in a browser on 1 January, and fixed** for a phone on its side. Waits for Vedansh's own try |
 | Camera window: drag, corner button, size grip, top left at first, remembered | `src/ui/eye.ts`, `.eye` in `style.css` | **Tried in a browser on 1 January with a drawn figure as the camera, and fixed.** Waits for a real camera |
 | Hiding the guide and bringing it back | `src/ui/eye.ts` | **Tried in a browser on 1 January with a drawn figure as the camera, and fixed.** Waits for a real camera |
-| Full-screen ending with your camera, name, title, roses and a hint to bow; the figure of light instead when there's no camera | `src/ui/bow.ts`, `applause()` and `leaveBow()` in `src/main.ts`, `blind` in `src/stage/stage.ts` | Written, untried. The hardest one: check timing, skipping, Escape, and that friends' evenings skip it |
+| Full-screen ending with your camera, name, title, roses and a hint to bow; the figure of light instead when there's no camera | `src/ui/bow.ts`, `applause()` and `leaveBow()` in `src/main.ts`, `blind` in `src/stage/stage.ts` | **Tried in a browser on 1 January with a drawn figure, mouse and keyboard, and fixed.** Raised arms now make the cheering louder. Waits for a real camera and an ear. Friends' evenings skip it in the code, but none has been played through |
 | Heart button for support, top right on the title and after the bow | `src/ui/heart.ts`, `.give` in `style.css`, `support.html` | Written, hidden until a link is set |
 | The orchestra gets quieter sooner | `src/conduct/gestures.ts` | In and tested by the test suite, not by hand |
 | The chosen piece loads at the title | `docs/project/patches/2-head-start.patch` | **Not applied** |
@@ -40,6 +40,16 @@ Not yet updated for this work: README, DESIGN.md, decisions.md, tasks.md.
   or cut-offs get better. Add it only if they do.
 - The ending: the person full screen from their own camera, with name and title, roses falling on them, and a hint to bow or make a
   gesture. The picture is only shown, never kept or sent. People without a camera get an ending that works too.
+
+**New wishes from Vedansh, 1 January,** not started, and not yet placed in this order:
+- **The key in plain words.** People who don't read music can't tell what "D major" with − and + does, or whether it will sound good.
+  Measured for all 15 pieces: up to two steps either way, at most 3% of the notes leave an instrument's range. Further away it's up to 11%.
+- **Which piece suits which moment.** Every piece already has a mood in `public/scores/index.json` that isn't shown.
+- **A film of the performance:** the orchestra together with your own camera, ready-made styles with several cuts, and a choice of length and
+  format. Today there's only the 19-second clip without the camera (`src/clip.ts`). Keeping the camera picture changes the promise
+  that nothing is recorded, so it has to be asked for each time, and `privacy.html` has to say so.
+
+Seen while testing: in the first second after "Take the podium" the page stands still, and the players appear late. Look at it with the speed fixes.
 
 **2. The two approved speed fixes.** Vedansh's condition: quick, little rework, noticeable. The first is in. For the second:
 `git apply --check docs/project/patches/2-head-start.patch`, then without `--check`; with `--3way` if it doesn't fit. It starts

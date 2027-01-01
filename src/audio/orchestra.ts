@@ -295,6 +295,18 @@ export class Orchestra {
     s.start(this.now, 0, seconds + 1.5);
   }
 
+  private roar: { s: AudioBufferSourceNode; g: GainNode } | null = null;
+  /** More cheering on top of the applause, for as long as it's asked for. 0 lets it die away. */
+  cheer(k: number): void {
+    if (k < 0.02) { if (this.roar) { this.roar.g.gain.setTargetAtTime(0, this.now, 0.5); this.roar.s.stop(this.now + 3); this.roar = null; } return; }
+    if (!this.roar) {
+      const s = this.ctx.createBufferSource(), g = this.ctx.createGain(), w = this.ctx.createGain(); this.clap ??= applause(this.ctx, 11, 210);
+      s.buffer = this.clap; s.loop = true; s.loopStart = 2; s.loopEnd = 7.5; g.gain.value = 0; w.gain.value = 0.35;
+      s.connect(g).connect(this.house); g.connect(w).connect(this.room); s.start(this.now, 2); this.roar = { s, g };
+    }
+    this.roar.g.gain.setTargetAtTime(0.6 * k, this.now, 0.3);
+  }
+
   /** Makes the applause ahead of time, so that it never interrupts the music. */
   prepareApplause(): void { this.clap ??= applause(this.ctx, 11, 210); }
 

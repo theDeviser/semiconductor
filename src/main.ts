@@ -588,11 +588,11 @@ function applause(now: number): void {
   if (curtainStep === 1 && t > 2.6) { curtainStep = 2; }
   // then a moment for you alone: as large as the screen, with your name, under the roses
   if (curtainStep === 2 && t > 4.6 && !listening && !turns.length && !portrait) {
-    portrait = now; const mirror = way === 'camera' && eye.open && !!camera.marks;
-    ui.bow.open({ stream: mirror ? camera.video.srcObject as MediaStream : null, name, as: `Conductor of ${piece.id === 'own' ? 'tonight’s orchestra' : piece.title}`, hint: mirror ? 'They’re on their feet. Take a bow, or wave.' : way === 'keys' ? 'They’re on their feet. Press the down arrow to bow.' : touch ? 'They’re on their feet. Draw your finger down to bow.' : 'They’re on their feet. Draw the mouse down to bow.' });
+    portrait = now; upright = roared = false; cheering = lastUp = keyLift = 0; const mirror = way === 'camera' && eye.open && !!camera.marks;
+    ui.bow.open({ stream: mirror ? camera.video.srcObject as MediaStream : null, name, as: `Conductor of ${piece.id === 'own' ? 'tonight’s orchestra' : piece.title}`, hint: mirror ? 'They’re on their feet. Take a bow, or raise your arms to make them louder.' : way === 'keys' ? 'They’re on their feet. Press down to bow, and up to make them louder.' : touch ? 'They’re on their feet. Draw your finger down to bow, and up to make them louder.' : 'They’re on their feet. Draw the mouse down to bow, and up to make them louder.' });
     if (!mirror) stage.go('bow', 2.4); stage.blind = mirror; ui.show('bow');
   }
-  if (portrait && curtainStep === 2 && now > Math.min(portrait + 15, thanked ? thanked + 5 : 1e9)) leaveBow();
+  if (portrait > 0 && curtainStep === 2 && now > Math.min(Math.max(portrait + 45, thanked + 5), Math.max(thanked ? thanked + 5 : portrait + 15, lastUp + 5))) leaveBow();
   if (curtainStep === 2 && t > 5 && (!portrait || portrait < 0)) {
     curtainStep = 3;
     if (turns.length) { ui.friends.verdict(turns[turn].name); ui.show('pass'); return; }
@@ -604,17 +604,32 @@ function applause(now: number): void {
   // a bow brings the house up again
   let bow = 0;
   if (listening) bow = Math.max(0, Math.sin(clamp((t - 4.2) / 2.6) * Math.PI));
-  else if (way === 'camera' && frame?.joints) bow = clamp((0.62 - frame.joints[1]) / 0.35) + clamp((frame.crouch - 0.3) / 0.4);
+  else if (way === 'camera' && frame?.joints) bow = clamp((tallness - frame.joints[1] - 0.1) / 0.3) + clamp((frame.crouch - 0.3) / 0.4);
   else if (frame?.right.seen) bow = clamp((-0.35 - frame.right.y) / 0.6);
   if (way === 'keys' && !listening) bow = keyBow = Math.max(0, keyBow - 0.016);
-  if (portrait > 0 && !thanked && (bow > 0.7 || (way === 'camera' && frame?.joints && ((frame.left.seen && frame.left.y > 1.05) || (frame.right.seen && frame.right.y > 1.05))))) { thanked = now; ui.bow.thank('Bravo! They won’t let you go.'); if (bow <= 0.7) band!.applaud(1, 6); }
+  if (portrait > 0) {
+    // arms up: the higher, the louder, and nobody is hurried off while it lasts
+    let lift = 0; const arms = frame && [frame.left, frame.right].filter((h) => h.seen).map((h) => h.y);
+    if (way === 'keys') lift = keyLift = Math.max(0, keyLift - 0.006);
+    else if (way === 'camera') { const nose = frame?.joints?.[1]; if (nose !== undefined && arms!.length) { const k = arms!.map((y) => clamp((y - nose + 0.25) / 0.6)); lift = k.length > 1 ? 0.6 * Math.max(...k) + 0.4 * Math.min(...k) : 0.6 * k[0]; } }
+    else if (arms?.length) lift = clamp((Math.max(...arms) - 0.15) / 0.75);
+    cheering += (lift - cheering) * 0.12; band!.cheer(0.15 + 0.85 * cheering); ui.bow.cheer(cheering); // never silent while they're on their feet
+    if (cheering > 0.3) lastUp = now;
+    if (!thanked) { if (cheering > 0.8) { roared = true; ui.bow.say('Listen to them!'); } else if (!roared && cheering > 0.3) ui.bow.say('Higher! They’ll get louder.'); else if (roared && cheering < 0.15) ui.bow.say('Now take your bow.'); }
+    if (bow < 0.3) upright = true; // a mouse still low from the last chord isn't a bow
+    if (!thanked && now - portrait > 1.5 && bow > 0.7 && upright) { thanked = now; ui.bow.thank('Bravo! They won’t let you go.'); }
+  }
   if (!frame?.joints) stage.you.bow += (clamp(bow) - stage.you.bow) * 0.12;
   if (bow > 0.7 && !bowing && curtainStep >= 2) { bowing = true; if (++bows <= 3) { band!.applaud(1, 6); stage.curtain(0.55); } }
   if (bow < 0.3) bowing = false;
 }
 /** When the portrait went up; -1 once it's over, 0 before. */
 let portrait = 0, thanked = 0, keyBow = 0;
-function leaveBow(): void { if (portrait <= 0) return; portrait = -1; stage.blind = false; ui.bow.close(); stage.go('curtain', 0.01); }
+/** How high the nose is over the shoulders while they conduct, and whether they've stood straight since the portrait went up. */
+let tallness = 0.7, upright = false;
+/** How loud the arms ask the cheering to be, and when they last did. */
+let cheering = 0, lastUp = 0, keyLift = 0, roared = false;
+function leaveBow(): void { if (portrait <= 0) return; portrait = -1; stage.blind = false; ui.bow.close(); band?.cheer(0); stage.go('curtain', 0.01); }
 let summed: ReturnType<Take['summary']> | null = null;
 
 // --- the encore -------------------------------------------------------------
@@ -739,6 +754,7 @@ function loop(ms: number): void {
         company(now, level, aim, pull); speak(now, dt, aim, pull);
         const f = frame && { ...frame, left: { ...frame.left }, right: { ...frame.right } };
         take.keep({ t: now - away, frame: way === 'keys' && !listening ? null : f, pos: follower.pos, rate: follower.rate, limit: follower.limit, state: follower.state, waitingAt: follower.waitingAt, level, aim, pull, key, size, next });
+        if (way === 'camera' && frame?.joints) tallness += (frame.joints[1] - tallness) * 0.02;
         if (follower.state === 'ended') { summed = take.summary((p) => writtenRate(score, p), cuesOn && entries ? entries.list : null); glowing = null; curtainStep = 0; counted = listening; felt = ''; if (turns.length) closeTurn(now); finish(now); }
         else if (turns.length && follower.pos >= turns[turn].to && turn < turns.length - 1) handOver(now);
       } else if (phase === 'practice') {
@@ -851,7 +867,7 @@ addEventListener('keydown', (e) => {
   if (e.target instanceof HTMLInputElement && e.target.type === 'text') return;
   if (e.key === 'Escape' && ['credits', 'gather', 'music', 'hall', 'hands', 'door', 'dear'].includes(ui.on)) { waiting = false; ui.show('house'); return; }
   if (hurry && (e.key === ' ' || e.key === 'Enter' || e.key === 'Escape')) { e.preventDefault(); hurry(); return; }
-  if (ui.on === 'bow') { if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); leaveBow(); } else if (way === 'keys' && (e.key === 'ArrowDown' || e.key === ' ')) { e.preventDefault(); keyBow = 1.25; } return; }
+  if (ui.on === 'bow') { if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); leaveBow(); } else if (way === 'keys' && (e.key === 'ArrowDown' || e.key === ' ')) { e.preventDefault(); if (!e.repeat) keyBow = 1.25; } else if (way === 'keys' && e.key === 'ArrowUp') { e.preventDefault(); keyLift = Math.min(1, keyLift + (e.repeat ? 0.06 : 0.35)); } return; }
   if (e.key === 'Escape' && ui.on === 'note') { closeNote(); return; }
   if (e.key === 'Escape' && ui.on === 'own') { seatOwn(false); return; }
   if (e.key === 'Escape' && phase !== 'house') stop();
