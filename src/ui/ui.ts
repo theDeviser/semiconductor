@@ -282,8 +282,9 @@ export class Ui {
     const f = this.film, long = (s: number) => { const m = Math.round(s / 60); return s < 90 ? `${Math.round(s)} seconds` : `about ${m} minutes`; };
     this.dropClip(); f.frame.className = `frame ${w.shape}`; f.frame.replaceChildren(preview); f.head.textContent = 'Your film'; f.bar.parentElement!.style.display = 'none';
     const pick = (label: string, opts: [string, boolean, Partial<Want>][]) => { const g = el('div', 'ways'); g.setAttribute('role', 'group'); g.setAttribute('aria-label', label); for (const [t, on, to] of opts) { const b = btn('', t, () => { const k = [...f.acts.querySelectorAll('button')].indexOf(b); change({ ...w, ...to }); f.acts.querySelectorAll('button')[k]?.focus(); }); b.setAttribute('aria-pressed', String(on)); g.append(b); } return g; };
-    const secs = w.whole ? can.whole : can.best; f.sub.textContent = `It lasts ${long(secs)}, and takes as long to make. Keep this page in front until it’s done.`;
+    const secs = w.whole ? can.whole : can.best; f.sub.textContent = `${{ concert: 'Calm, with long shots of the whole hall.', cinematic: 'Slow close-ups, as in the cinema.', quick: 'Short shots that change on your beat.' }[w.style]} It lasts ${long(secs)}, and takes as long to make. Keep this page in front until it’s done.`;
     f.acts.replaceChildren(
+      pick('Its style', [['Concert', w.style === 'concert', { style: 'concert' }], ['Cinematic', w.style === 'cinematic', { style: 'cinematic' }], ['Quick cuts', w.style === 'quick', { style: 'quick' }]]),
       ...(can.me ? [pick('Who is in it', [['You and the orchestra', w.me, { me: true }], ['Only the orchestra', !w.me, { me: false }]])] : []),
       ...(can.whole ? [pick('How long', [['The best of it', !w.whole, { whole: false }], ['The whole piece', w.whole, { whole: true }]])] : []),
       pick('Its shape', [['Tall', w.shape === 'tall', { shape: 'tall' }], ['Wide', w.shape === 'wide', { shape: 'wide' }]]),

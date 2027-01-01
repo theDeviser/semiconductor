@@ -422,13 +422,20 @@ export class Stage {
 
   private shots: Shot[] = []; private shotNo = 0; private shotAt = 0; private lensNow = 0;
   /** Starts the film, or joins it at another shot. */
-  roll(from = 0): void { this.view = 'film'; this.flight = null; this.houseGoal = 0.55; this.board(); this.shotNo = from % this.shots.length; this.shotAt = this.t; }
+  roll(from = 0): void { this.held = 0; this.view = 'film'; this.flight = null; this.houseGoal = 0.55; this.board(); this.shotNo = from % this.shots.length; this.shotAt = this.t; }
+  /** One shot of that film by itself, as slow as it has to be. It stays on its last picture. False if nobody sits there. */
+  close(name: string, secs: number): boolean {
+    this.board(); const no = this.shots.findIndex((s) => s.name === name); if (no < 0) return false;
+    this.view = 'film'; this.flight = null; this.houseGoal = 0.55; this.shotNo = no; this.shotAt = this.t; this.held = secs; return true;
+  }
+  private held = 0;
   get shot(): string { return this.shots[this.shotNo]?.name ?? ''; }
   private board(): void { const h = this.spot('house'); this.shots = storyboard(this.players.map((p) => p.seat), this.hall.radius, { pos: h.pos.toArray(), look: h.look.toArray(), fov: h.fov }); }
   private shoot(): void {
     if (!this.shots.length) this.board();
-    let s = this.shots[this.shotNo], k = (this.t - this.shotAt) / s.secs;
-    if (this.calm) { s = this.shots.find((x) => x.name === 'shoulder') ?? s; k = 1; } // one still picture for those who asked for less movement
+    let s = this.shots[this.shotNo], k = (this.t - this.shotAt) / (this.held || s.secs);
+    if (this.held) k = this.calm ? 0.5 : Math.min(1, k);
+    else if (this.calm) { s = this.shots.find((x) => x.name === 'shoulder') ?? s; k = 1; } // one still picture for those who asked for less movement
     else if (k >= 1) { this.shotNo = (this.shotNo + 1) % this.shots.length; this.shotAt = this.t; s = this.shots[this.shotNo]; k = 0; }
     const L = THREE.MathUtils.lerp, e = k * 0.82 + 0.18 * k * k * (3 - 2 * k), tall = Math.max(0, Math.min(1, (1.25 - this.camera.aspect) / 0.75)), t = this.t, m = this.calm ? 0 : 0.012;
     for (const [to, [a, b]] of [[this.camera.position, s.pos], [this.look, s.look]] as const) to.set(L(a[0], b[0], e), L(a[1], b[1], e), L(a[2], b[2], e));

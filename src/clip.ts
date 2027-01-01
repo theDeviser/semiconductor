@@ -1,9 +1,10 @@
 import { wordmark } from './brand';
+import type { Cut, Layout, Style } from './edit';
 import type { Moment, Take } from './take';
 
 export type Shape = 'tall' | 'wide';
-/** What somebody asked for: its shape, the whole piece or the best of it, and whether their own picture is in it. */
-export interface Want { shape: Shape; whole: boolean; me: boolean }
+/** What somebody asked for: its style, its shape, the whole piece or the best of it, and whether their own picture is in it. */
+export interface Want { style: Style; shape: Shape; whole: boolean; me: boolean }
 export const FRAME: Record<Shape, [number, number]> = { tall: [720, 1280], wide: [1280, 720] };
 /** Seconds of music in a short one, then seconds of bow and roses. */
 export const MUSIC = 13, BOW = 6.2;
@@ -48,18 +49,19 @@ export function hasPicture(file: File): Promise<boolean> {
   });
 }
 
-/** The size the stage is drawn at. In a tall film with you in it, the orchestra has the upper half. */
-export const stageSize = ({ shape, me }: Want): [number, number] => (me && shape === 'tall' ? [720, 640] : FRAME[shape]);
+/** The size the stage is drawn at. Where a tall film shows both, the orchestra has the upper half. */
+export const stageSize = (shape: Shape, layout: Layout): [number, number] => (layout === 'both' && shape === 'tall' ? [720, 640] : FRAME[shape]);
 type Box = [number, number, number, number];
-function cover(g: CanvasRenderingContext2D, s: CanvasImageSource, sw: number, sh: number, [x, y, w, h]: Box, mirror = false): void {
+function cover(g: CanvasRenderingContext2D, s: CanvasImageSource, sw: number, sh: number, [x, y, w, h]: Box, mirror = false, zoom = 1, high = 0.5): void {
   if (!sw || !sh) return;
-  const k = Math.max(w / sw, h / sh), cw = w / k, ch = h / k;
+  const k = Math.max(w / sw, h / sh) * zoom, cw = w / k, ch = h / k;
   g.save(); if (mirror) { g.translate(2 * x + w, 0); g.scale(-1, 1); }
-  g.drawImage(s, (sw - cw) / 2, (sh - ch) / 2, cw, ch, x, y, w, h); g.restore();
+  g.drawImage(s, (sw - cw) / 2, (sh - ch) * high, cw, ch, x, y, w, h); g.restore();
 }
-/** The orchestra, and you: below it in a tall film, in the corner of a wide one. Mirrored, so that you and the figure move alike. */
-export function compose(g: CanvasRenderingContext2D, stage: HTMLCanvasElement, me: HTMLVideoElement | null, shape: Shape, shade: () => void = () => {}): void {
-  const [w, h] = FRAME[shape], half = !!me && shape === 'tall';
+/** The orchestra, you, or both: you below it in a tall film, in the corner of a wide one. Mirrored, so that you and the figure move alike. */
+export function compose(g: CanvasRenderingContext2D, stage: HTMLCanvasElement, me: HTMLVideoElement | null, shape: Shape, layout: Layout, zoom = 1, shade: () => void = () => {}): void {
+  const [w, h] = FRAME[shape]; if (layout === 'stage') me = null; const half = !!me && shape === 'tall';
+  if (me && layout === 'me') { cover(g, me, me.videoWidth, me.videoHeight, [0, 0, w, h], true, zoom, 0.18); warm(g, w, h); return shade(); }
   cover(g, stage, stage.width, stage.height, [0, 0, w, half ? h / 2 : h]);
   if (!me) return shade();
   if (half) { cover(g, me, me.videoWidth, me.videoHeight, [0, h / 2, w, h / 2], true); g.fillStyle = '#ffc26e'; g.fillRect(0, h / 2 - 1, w, 2); return shade(); }
@@ -68,6 +70,15 @@ export function compose(g: CanvasRenderingContext2D, stage: HTMLCanvasElement, m
   g.save(); g.beginPath(); g.roundRect(...b, 18); g.save(); g.shadowColor = 'rgba(0,0,0,.7)'; g.shadowBlur = 30; g.fillStyle = '#0a0503'; g.fill(); g.restore();
   g.save(); g.clip(); cover(g, me, me.videoWidth, me.videoHeight, b, true); g.restore(); g.lineWidth = 2; g.strokeStyle = 'rgba(255,194,110,.8)'; g.stroke(); g.restore();
 }
+
+/** Lights your own picture like the hall, so that the two belong to one film. */
+function warm(g: CanvasRenderingContext2D, w: number, h: number): void {
+  g.save(); g.globalCompositeOperation = 'multiply'; g.fillStyle = '#f2c795'; g.fillRect(0, 0, w, h); g.restore();
+  const v = g.createRadialGradient(w / 2, h * 0.45, Math.min(w, h) * 0.35, w / 2, h / 2, Math.hypot(w, h) * 0.56); v.addColorStop(0, 'rgba(10,4,2,0)'); v.addColorStop(1, 'rgba(10,4,2,.72)'); g.fillStyle = v; g.fillRect(0, 0, w, h);
+}
+/** The black bars of a cinema film, as a share of its height. */
+const BARS: Record<Shape, number> = { wide: 0.115, tall: 0.07 };
+export function bars(g: CanvasRenderingContext2D, shape: Shape, k = 1): void { const [w, h] = FRAME[shape], b = h * BARS[shape] * k; if (b < 1) return; g.fillStyle = '#000'; g.fillRect(0, 0, w, b); g.fillRect(0, h - b, w, b); }
 
 /** Films the stage, with the names on it, into a file that stays on this device. */
 export class Reel {
@@ -78,6 +89,8 @@ export class Reel {
   private ear: MediaStreamAudioDestinationNode;
   private type = kind()!;
   private stream: MediaStream;
+  private cut: Cut = { at: 0, secs: 1, layout: 'both', zoom: [1, 1], fade: 0 };
+  private last = document.createElement('canvas'); private was: Layout = 'both';
 
   constructor(private source: HTMLCanvasElement, private sound: AudioNode, readonly want: Want, private words: { app: string; piece: string; by: string; name: string }, readonly music = MUSIC, private me: HTMLVideoElement | null = null) {
     [this.canvas.width, this.canvas.height] = FRAME[want.shape];
@@ -90,10 +103,15 @@ export class Reel {
   }
 
   start(): void { this.rec.start(1000); }
+  /** Goes on to the next shot. Call before the stage moves. */
+  turn(cut: Cut): void {
+    this.was = this.cut.layout; this.cut = cut;
+    if (cut.fade) { [this.last.width, this.last.height] = FRAME[this.want.shape]; this.last.getContext('2d')!.drawImage(this.canvas, 0, 0); }
+  }
 
   /** Call right after the stage has drawn. `t` is seconds since the clip began. */
   frame(t: number): void {
-    const { g, canvas: { width: w, height: h }, words, music: M } = this, tall = this.want.shape === 'tall', high = h * (tall ? (this.me ? 0.16 : 0.2) : 0.27);
+    const { g, canvas: { width: w, height: h }, words, music: M, cut, want: { shape, style } } = this, tall = shape === 'tall', both = !!this.me && cut.layout === 'both', high = h * (tall ? (both ? 0.16 : 0.2) : 0.27);
     const u = Math.min(w, h) / 720, ease = (a: number, b: number) => { const x = Math.max(0, Math.min(1, (t - a) / (b - a))); return x * x * (3 - 2 * x); };
     const serif = "'Instrument Serif', 'Noto Serif Devanagari', 'Kohinoor Devanagari', 'Nirmala UI', serif";
     const write = (text: string, x: number, y: number, size: number, color: string, alpha: number, italic = false, room = w * 0.88) => {
@@ -104,14 +122,18 @@ export class Reel {
       g.fillText(text, x, y); g.restore();
     };
     const bow = ease(M + 1.4, M + 2.4), gone = this.want.whole ? Math.min(9, M - 1) : M, music = ease(0.3, 1.2) * (1 - ease(gone - 0.4, gone + 0.4));
-    compose(g, this.source, this.me, this.want.shape, () => {
+    const into = Math.max(0, Math.min(1, (t - cut.at) / cut.secs)), left = cut.fade ? 1 - ease(cut.at, cut.at + cut.fade) : 0, cinema = style === 'cinematic' ? 1 - ease(M - 0.1, M + 0.9) : 0, lift = cinema * h * BARS[shape] * 0.8;
+    compose(g, this.source, this.me, shape, cut.layout, cut.zoom[0] + (cut.zoom[1] - cut.zoom[0]) * into, () => {
+      // the last picture melts away. Where you are in both, only the hall does, so that you never have four arms
+      if (left > 0.01) { const part = both && this.was === 'both' && tall ? h / 2 - 1 : h; g.save(); g.globalAlpha = left; g.drawImage(this.last, 0, 0, w, part, 0, 0, w, part); g.restore(); }
       if (music + bow <= 0) return;
       const f = g.createLinearGradient(0, h, 0, h * 0.68); f.addColorStop(0, `rgba(8,4,3,${0.72 * Math.max(music, bow)})`); f.addColorStop(1, 'rgba(8,4,3,0)');
       g.fillStyle = f; g.fillRect(0, h * 0.68, w, h * 0.32);
     });
-    g.textAlign = 'left'; g.textBaseline = 'alphabetic'; const room = this.me && !tall ? w - 428 - 72 * u : w * 0.88;
-    write(words.piece, 44 * u, h - 82 * u, 50 * u, '#f8ecd9', music, false, room);
-    write(words.name ? `Conducted by ${words.name}` : words.by, 44 * u, h - 40 * u, 28 * u, '#ffc26e', music, false, room);
+    bars(g, shape, cinema);
+    g.textAlign = 'left'; g.textBaseline = 'alphabetic'; const room = both && !tall ? w - 428 - 72 * u : w * 0.88;
+    write(words.piece, 44 * u, h - 82 * u - lift, 50 * u, '#f8ecd9', music, false, room);
+    write(words.name ? `Conducted by ${words.name}` : words.by, 44 * u, h - 40 * u - lift, 28 * u, '#ffc26e', music, false, room);
     g.textAlign = 'center';
     write('Bravo.', w / 2, high, 150 * u, '#f8ecd9', bow);
     write(words.name, w / 2, high + 62 * u, 50 * u, '#ffc26e', ease(M + 1.9, M + 2.9));

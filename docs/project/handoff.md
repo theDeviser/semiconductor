@@ -45,9 +45,9 @@ Not yet updated for this work: README, DESIGN.md, decisions.md, tasks.md.
 - **The key in plain words.** People who don't read music can't tell what "D major" with − and + does, or whether it will sound good.
   Measured for all 15 pieces: up to two steps either way, at most 3% of the notes leave an instrument's range. Further away it's up to 11%.
 - **Which piece suits which moment.** Every piece already has a mood in `public/scores/index.json` that isn't shown.
-- **A film of the performance: the first half is built.** Your camera and the orchestra together, the best of it or the whole piece, tall or wide.
-  Still to do: **ready-made styles with different cuts**, more lengths, and a try with a real camera and in Safari, Firefox and on a phone.
-  The cuts are in `shots()` in `src/main.ts`, the picture is put together by `compose()` in `src/clip.ts`.
+- **A film of the performance: built.** Your camera and the orchestra together, in three styles (Concert, Cinematic, Quick cuts), the best of it or the
+  whole piece, tall or wide. Still to do: a try with a real camera and in Safari, Firefox and on a phone.
+  The styles and their cuts are in `src/edit.ts`, the picture is put together by `compose()` in `src/clip.ts`.
 
 Seen while testing: in the first second after "Take the podium" the page stands still, and the players appear late. Look at it with the speed fixes.
 

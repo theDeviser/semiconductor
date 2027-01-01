@@ -23,5 +23,5 @@ describe('keeping your own picture', () => {
   it('forgets the yes together with the picture', () => { const s = self(); s.wanted = true; s.start(camera); s.forget(); expect(made[0].state).toBe('inactive'); expect(s.wanted).toBe(false); s.start(camera); expect(made.length).toBe(1); });
   it('stops while the page is hidden', () => { const s = self(); s.wanted = true; s.start(camera); s.pause(true); expect(made[0].state).toBe('paused'); s.pause(false); expect(made[0].state).toBe('recording'); });
   it('never goes on for longer than ten minutes', () => { const s = self(); s.wanted = true; s.start(camera); vi.advanceTimersByTime(600_000); expect(s.filming).toBe(false); expect(made[0].state).toBe('inactive'); });
-  it('leaves the lower half of a tall film to you', () => { expect(stageSize({ shape: 'tall', whole: false, me: true })).toEqual([720, 640]); expect(stageSize({ shape: 'tall', whole: false, me: false })).toEqual(FRAME.tall); expect(stageSize({ shape: 'wide', whole: true, me: true })).toEqual(FRAME.wide); });
+  it('leaves the lower half of a tall film to you', () => { expect(stageSize('tall', 'both')).toEqual([720, 640]); expect(stageSize('tall', 'stage')).toEqual(FRAME.tall); expect(stageSize('wide', 'both')).toEqual(FRAME.wide); });
 });

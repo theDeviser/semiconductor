@@ -18,7 +18,9 @@ import { deeds, FUN, lists, prizes, share, together } from './baton';
 import type { Friend, Turn } from './baton';
 import { arrived, decide, mayAsk, performed } from './count';
 import { letter } from './note';
-import { BOW, canFilm, compose, hasPicture, FRAME, highlight, MUSIC, Reel, stageSize } from './clip';
+import { BOW, bars, canFilm, compose, hasPicture, FRAME, highlight, MUSIC, Reel, stageSize } from './clip';
+import { cutting } from './edit';
+import type { Cut, Layout } from './edit';
 import { Self } from './self';
 import type { Want } from './clip';
 import { arrange, clockOf, LONGEST, match } from './open/arrange';
@@ -655,7 +657,7 @@ const VIEWS = ['desk', 'wing', 'podium', 'gallery'] as const;
 // --- the clip ---------------------------------------------------------------
 
 let reel: Reel | null = null, clipAt = 0, clipStep = 0, clipFrom = 0, clipShots: [number, () => void][] = [];
-let clipWant: Want = { shape: touch ? 'tall' : 'wide', whole: false, me: false };
+let clipWant: Want = { style: 'cinematic', shape: touch ? 'tall' : 'wide', whole: false, me: false };
 let clipAgain = false, choosing: CanvasRenderingContext2D | null = null;
 /** Your own picture, if you said yes to it for this performance. */
 const self = new Self(clock, askFilm);
@@ -686,21 +688,28 @@ async function makeClip(want: Want = clipWant, again = false): Promise<void> {
   const [start, length] = want.whole ? wholeTake() : [highlight(take), MUSIC]; clipFrom = start;
   if (want.me) { await self.cue(start); if (mine !== run) return; }
   baton.close(); band.silence(0.3); band.setScore(score);
-  stage.reset(); stage.replaying = true; stage.film = stageSize(want); stage.resize();
+  stage.reset(); stage.replaying = true; stage.film = stageSize(want.shape, want.me ? 'both' : 'stage'); stage.resize();
   encore = new Encore(take, band.now + 0.6, start);
   band.seek(encore.pos);
   clipAt = band.now + 0.6; clipStep = 0;
   reel = new Reel(stage.canvas, band.out, want, { app: NAME, piece: piece.title, by: piece.composer, name: turns.length ? together(people()) : name }, length, want.me ? self.video : null);
-  clipShots = shots(want.whole, length);
+  clipShots = shots(want, start, length);
   ui.filming(reel.canvas, want);
   phase = 'clip';
-  stage.cut('podium');
+  show(clipCuts[0]); // ready before the first picture is kept
 }
-/** What the camera and the figures do at each second of the film. */
-function shots(whole: boolean, music: number): [number, () => void][] {
-  const cuts: [number, () => void][] = whole ? [] : [[4.6, () => stage.cut('desk')], [8.8, () => stage.cut('gallery')], [10.9, () => stage.cut('podium')]];
-  if (whole) for (let t = 9, i = 0; t < music - 5; t += 9, i++) { const view = (['desk', 'gallery', 'podium', 'wing'] as const)[i % 4]; cuts.push([t, () => stage.cut(view)]); }
-  return [[0, () => reel!.start()], ...cuts, [music, () => { band!.silence(1.1); encore = null; stage.replaying = false; frame = null; stage.cut('bow'); band!.applaud(1, BOW + 1); stage.curtain(1); }]];
+let clipCuts: Cut[] = [];
+function show(c: Cut): void {
+  reel!.turn(c);
+  const size = stageSize(clipWant.shape, c.layout); if (c.layout !== 'me' && String(size) !== String(stage.film)) { stage.film = size; stage.resize(); }
+  if (c.layout === 'me') return;
+  if (!c.shot || !stage.close(c.shot, c.secs)) stage.cut(c.view ?? 'podium');
+}
+/** What happens at each second of the film. */
+function shots(want: Want, start: number, music: number): [number, () => void][] {
+  clipCuts = cutting(want.style, music, want.whole, want.me, take.beats.map((b) => b.t - start).filter((t) => t > 0 && t < music));
+  const bow: Cut = { at: music, secs: BOW, layout: want.me ? 'both' : 'stage', view: 'podium', zoom: [1, 1], fade: want.style === 'quick' ? 0 : 0.6 };
+  return [[0, () => reel!.start()], ...clipCuts.slice(1).map((c): [number, () => void] => [c.at, () => show(c)]), [music, () => { show(bow); band!.silence(1.1); encore = null; stage.replaying = false; frame = null; stage.cut('bow'); band!.applaud(1, BOW + 1); stage.curtain(1); }]];
 }
 function filming(now: number): void {
   const t = now - clipAt, music = reel!.music;
@@ -825,7 +834,12 @@ function loop(ms: number): void {
     reel.frame(t); // from before the start, so that the recorder never opens on an empty stream
     ui.filmed(clamp(t / (reel.music + BOW)));
   }
-  if (choosing) compose(choosing, stage.canvas, clipWant.me ? self.video : null, clipWant.shape);
+  if (choosing) {
+    // a taste of the style: what fills the picture changes as often as it will in the film
+    const turns: Layout[] = clipWant.style === 'concert' || stage.calm ? ['both'] : ['stage', 'me', 'both'], every = clipWant.style === 'quick' ? 1.6 : 3.3;
+    compose(choosing, stage.canvas, clipWant.me ? self.video : null, clipWant.shape, clipWant.me ? turns[Math.floor(ms / 1000 / every) % turns.length] : 'stage');
+    if (clipWant.style === 'cinematic') bars(choosing, clipWant.shape);
+  }
 }
 /** The move to make right now: in time with the music, as big as the page asks, and toward whoever comes in next. */
 function model(next: number): { frame: Frame; text: string } | null {

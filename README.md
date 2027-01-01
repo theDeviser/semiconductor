@@ -52,8 +52,8 @@ left and right pick a side, V changes the view and Esc stops.
   full screen, and conduct through your own eyes on the first.
 - **Three views.** From behind, through your own eyes, or with the full conductor's score open in
   front of you, turning its own pages.
-- **Keep it.** Watch yourself back as the hall saw you, or make a film to save and share: the best of it or the whole piece, tall or wide,
-  and with your own camera picture in it if you said yes to that.
+- **Keep it.** Watch yourself back as the hall saw you, or make a film to save and share: calm, cinematic or cut to your beat,
+  the best of it or the whole piece, tall or wide, and with your own camera picture in it if you said yes to that.
 
 | Through your own eyes | With the score open |
 | --- | --- |
