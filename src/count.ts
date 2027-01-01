@@ -63,13 +63,13 @@ export function performed(about: { piece: string; place: string; players: number
 }
 
 let here = '';
-type Links = Pick<typeof SITE, 'donate' | 'idea' | 'perform' | 'problem' | 'partner'>;
+type Links = Pick<typeof SITE, 'sponsor' | 'coffee' | 'idea' | 'perform' | 'problem' | 'partner'>;
 /** Which of the few links we care about was pressed: giving, supporting, and the way back to vedansh.cv. Only its name is sent, never an address. */
 export function press(href: string, at: string, page: string, inMain: boolean, s: Links = SITE): { event: string; about: Record<string, string> } | null {
   let u: URL, home: URL; try { u = new URL(href); home = new URL(at); } catch { return null; }
   const same = (x: string) => { try { return !!x && new URL(x).href === u.href; } catch { return false; } };
   const support = (link: string) => ({ event: 'support_click', about: { link, place: page } });
-  if (same(s.donate)) return { event: 'donate_click', about: { place: page } };
+  for (const to of ['sponsor', 'coffee'] as const) if (same(s[to])) return { event: 'donate_click', about: { to, place: page } };
   if (/^(www\.)?vedansh\.cv$/.test(u.hostname)) return { event: 'vedansh_click', about: { place: page } };
   for (const [link, x] of [['idea', s.idea], ['partner', s.partner], ['problem', s.problem], ['performance', s.perform]] as const) if (same(x)) return support(link);
   const name = u.origin === home.origin ? (/\/(\w+)(?:\.html)?$/.exec(u.pathname)?.[1] ?? '') : '';

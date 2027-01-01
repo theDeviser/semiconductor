@@ -1,0 +1,304 @@
+diff --git a/docs/project/benchmarks.md b/docs/project/benchmarks.md
+new file mode 100644
+index 0000000..128f52d
+--- /dev/null
++++ b/docs/project/benchmarks.md
+@@ -0,0 +1,92 @@
++# Benchmarks: what was measured, and what could be better
++
++Measured on 1 January 2027 on a cloud machine with no graphics card, camera or speakers. It's for anyone, or any
++agent, who wants to make Semiconductor faster or better sounding. Measure first, then change, then measure again.
++
++## The short answer
++
++The sound needs very little of a computer's time, so a new engine in Rust or WebAssembly wouldn't be noticed.
++People wait for the download, for the picture, and for the way their hands are read.
++
++## How it runs
++
++| Part | Where | What does the work |
++| --- | --- | --- |
++| Reading the body | `src/conduct/camera.ts` | MediaPipe's lite body model. Already WebAssembly, helped by the graphics card. It runs on the page's main thread |
++| Finding beats, loudness, direction | `src/conduct/gestures.ts` | Our code. A beat is the lowest point of a downstroke |
++| Following | `src/conduct/follower.ts` | Our code. It predicts the next beat and leans toward you |
++| Placing notes | `src/audio/orchestra.ts` | Our code, about 0.1 seconds ahead, once per picture |
++| Playing and mixing | `src/audio/sampler.ts`, `hall.ts` | The browser's own compiled audio engine, on its own thread |
++| Drawing | `src/stage/` | three.js and the graphics card |
++
++## Results
++
++| What | Result | Test |
++| --- | --- | --- |
++| Our code per picture, without drawing or the browser's own audio calls | about 0.01 ms, 0.12 ms on a busy one | `voices` |
++| Recordings sounding at once | 209 at most (Figaro, full symphony), usually 15 to 75 | `voices 3` |
++| A beat is noticed after the hand's lowest point | 75 to 80 ms at 60 and 30 pictures a second, plus camera and speakers | `lag` |
++| A 30% faster beat is followed | 1.3 to 2.0 s, about three beats | `lag` |
++| Louder, half the change heard | 0.7 s | `lag` |
++| Quieter, half the change heard | 1.0 s. It was 2.0 s until loudness looked at one stroke, not the last 1.7 s | `lag` |
++| Notes start late because the page is slow | none at 10 pictures a second, 39% at 5 | `stall` |
++| Wait for a piece's sounds at 25 Mbit/s | 3.1 to 4.2 s. After 3 s at the title, 0.2 to 1.3 s. After 6 s, none | `wait` |
++| Memory for one piece's unpacked sounds | 120 to 380 MB, worked out from the files | not kept |
++
++One slice of sound lasts 2.67 ms. This is how long it takes to make one with 200 recordings and the hall's echo:
++
++| Way | Time |
++| --- | --- |
++| Compiled for the machine | 0.16 to 0.17 ms |
++| WebAssembly with SIMD | 0.16 ms |
++| WebAssembly without it | 0.57 ms |
++| JavaScript | 1.02 ms |
++
++That is our own copy of the work (`tools/bench/mix.c`), not the browser's engine. It's in C, because Rust's web tools
++couldn't be downloaded on that machine.
++
++## Why it keeps the browser's own audio
++
++- It's already compiled, and runs apart from the page. Tuned WebAssembly only matches compiled code.
++- An engine of our own would replace about 550 lines that work, and would need its own loops, fades, filters, echo,
++  limiter and thread link, then tests in every browser.
++- It becomes worth it for what the browser can't do: bowing calculated instead of recorded, thousands of voices, or the
++  same sound in every browser. [openDAW](https://buttondown.com/opendaw/archive/opendaws-audio-engine-now-powered-by-webassembly/)
++  did it in Rust and reports at least twice the speed of its own earlier engine.
++
++## What could be better, best first
++
++Check [tasks.md](tasks.md) and [decisions.md](decisions.md) before starting one. New features wait for Vedansh's word.
++
++1. **Listen.** Nobody has judged the sound by ear. Every idea about sound depends on it.
++2. **Move body tracking to a worker.** Each look at the camera blocks drawing.
++   [Google's guide](https://developers.google.com/edge/mediapipe/solutions/vision/pose_landmarker/web_js) suggests a worker.
++   Measure pictures a second before and after, on a laptop.
++3. **Remember the picture quality that worked.** Every visit starts at `full`, and a slow laptop needs about 15 seconds to
++   step down (`pace` in `src/stage/stage.ts`).
++4. **Let go of sounds that the next piece doesn't need.** `Sampler.zones` only grows.
++5. **Blend soft and loud recordings while a note is held.** Now one is picked when the note starts.
++6. **A measured hall instead of an echo made from noise.** The licence has to allow redistribution, and goes in
++   [CREDITS.md](../../CREDITS.md).
++7. **Finer recordings.** They're single-channel at 64 kbit/s. Better ones are a larger download.
++8. **Show the engine's live events,** on the music stand and in the browser's Console, off by default.
++9. **Follow a new speed sooner,** without letting one shaky beat throw the orchestra. `tests/feel.test.ts` guards that.
++
++## Not tested on a real device
++
++The frame rate with a graphics card, how long a real camera and speakers take, tracking speed, Safari and Firefox,
++phones, and how any of it sounds. The hands in these tests are simulated, smooth and even. Real ones aren't.
++
++## Run them again
++
++Node 22.15 or newer, nothing to install. `mix` also needs `clang` and `wasm-ld`.
++
++```
++tools/bench/run.sh lag
++tools/bench/run.sh voices 3
++tools/bench/run.sh stall
++tools/bench/run.sh wait
++tools/bench/run.sh mix
++```
++
++They run the app's real code. Only the browser's audio and network are replaced by stand-ins.
+diff --git a/llms.txt b/llms.txt
+index 95b4b92..f36a45b 100644
+--- a/llms.txt
++++ b/llms.txt
+@@ -12,6 +12,7 @@ This file is the map of the repository. How to work in it, and the rules, are in
+ - [Decisions](docs/project/decisions.md): what was decided, when, why, and what was turned down
+ - [Going live](docs/project/going-live.md): the exact steps on Cloudflare, the switches, and what a visitor costs
+ - [Checks](docs/project/checks.md): what has been tested, how, and what nobody has checked
++- [Benchmarks](docs/project/benchmarks.md): how the engine runs, what was measured, why it keeps the browser's own audio, and what could be better
+ 
+ ## Background
+ 
+@@ -66,6 +67,7 @@ This file is the map of the repository. How to work in it, and the rules, are in
+ - [dev/](dev/): `stage.html` shows the stage by itself
+ - [scripts/](scripts/): copies the tracking library in before a build
+ - [tools/](tools/README.md): rebuilds sounds, scores, model and font from their sources
++- [tools/bench/](tools/bench/run.sh): the speed tests behind the benchmarks
+ - [docs/](docs/): the pictures in the README, `docs/project/` and `docs/brand/`
+ - [media/](media/): the trailers and [the film's source](media/trailer/source/), kept out of the website
+ - [research/](research/): `paper/` and one folder for each round of tests
+diff --git a/tools/bench/hook.mjs b/tools/bench/hook.mjs
+new file mode 100644
+index 0000000..4de3bd6
+--- /dev/null
++++ b/tools/bench/hook.mjs
+@@ -0,0 +1,6 @@
++// Lets Node run the app's own TypeScript as it is. Needs Node 22.15 or newer.
++import { registerHooks } from 'node:module'; import { existsSync } from 'node:fs'; import { fileURLToPath } from 'node:url';
++registerHooks({ resolve(name, from, next) {
++  if (name.startsWith('.') && from.parentURL && !/\.\w+$/.test(name)) for (const end of ['.ts', '/index.ts']) { const u = new URL(name, from.parentURL).href + end; if (existsSync(fileURLToPath(u))) return next(u, from); }
++  return next(name, from);
++} });
+diff --git a/tools/bench/lag.mjs b/tools/bench/lag.mjs
+new file mode 100644
+index 0000000..d295470
+--- /dev/null
++++ b/tools/bench/lag.mjs
+@@ -0,0 +1,18 @@
++import fs from 'node:fs';globalThis.document={baseURI:'http://x/'};
++const {Follower}=await import('../../src/conduct/follower.ts'),{Gestures}=await import('../../src/conduct/gestures.ts'),{parseScore}=await import('../../src/score.ts');
++const S=id=>parseScore(JSON.parse(fs.readFileSync(new URL(`../../public/scores/${id}.json`,import.meta.url))));
++const med=a=>{a=[...a].sort((x,y)=>x-y);return a.length?a[a.length>>1]:NaN},q=(a,p)=>{a=[...a].sort((x,y)=>x-y);return a[Math.floor((a.length-1)*p)]};
++// a person beating: smooth stroke with its lowest point exactly on the beat. bpm(t), size(t)
++function run({fps,bpm,size,secs,offset=0,id='allegretto'}){const s=S(id),f=new Follower(s),g=new Gestures();g.latency=0;let now=0,phase=0.5,prevBeat=0;const truth=[],det=[],log=[];
++ g.onBeat=(at)=>{det.push({at,heard:now});f.beat(at,now)};let acc=offset;const D=1/240;
++ for(;now<secs;now+=D){const b=bpm(now);const p0=phase;phase+=D*b/60;if(Math.floor(phase)!==Math.floor(p0))truth.push(now-(phase%1)/(b/60));
++  acc+=D;if(acc>=1/fps){acc-=1/fps;const z=size(now),p=phase%1;const y=-0.35-z/2+z*Math.sin(Math.PI*p)**0.9;g.push({t:now,right:{x:.6,y,seen:true},left:{x:-.6,y:y*.9,seen:true},crouch:0,lean:0})}
++  f.update(now);log.push([now,f.rate/f.written,g.reading.level,f.rate/f.grid*60])}
++ return{truth,det,log}}
++const base=72;// allegretto pulse
++for(const fps of [60,30,15]){let d=[];for(let o=0;o<1/fps;o+=1/fps/6){const r=run({fps,bpm:()=>base,size:()=>0.9,secs:25,offset:o});for(const x of r.det.slice(4)){const t=r.truth.reduce((a,b)=>Math.abs(b-x.at)<Math.abs(a-x.at)?b:a);d.push(x.heard-t)}}
++ console.log(`fps ${fps}: beat heard after the true bottom: median ${(med(d)*1e3).toFixed(0)} ms, 95% ${(q(d,.95)*1e3).toFixed(0)} ms, n=${d.length}`)}
++for(const bp of [72,100,132])for(const fps of [60,30]){const t90=[];for(let k=0;k<12;k++){const at=14+k*.07;const r=run({fps,bpm:t=>t<at?bp:bp*1.3,size:()=>.9,secs:at+10});const a=med(r.log.filter(x=>x[0]>at-3&&x[0]<at).map(x=>x[3])),b=med(r.log.slice(-500).map(x=>x[3]));const hit=r.log.find(x=>x[0]>at&&Math.abs(x[3]-b)<Math.abs(b-a)*.1+.3);t90.push(hit?hit[0]-at:NaN);if(k==0)console.log(bp,'settles from',a.toFixed(0),'to',b.toFixed(0))}
++ console.log(`tempo +30% at ${bp} beats/min, ${fps} fps: 90% there after median ${med(t90).toFixed(2)} s`)}
++for(const [a,b,n] of [[.3,1.5,'small to big'],[1.5,.3,'big to small']])for(const fps of [60,30]){const t=[],t5=[];for(let k=0;k<12;k++){const at=14+k*.07;const r=run({fps,bpm:()=>100,size:t=>t<at?a:b,secs:at+8});const A=med(r.log.filter(x=>x[0]>at-3&&x[0]<at).map(x=>x[2])),B=med(r.log.slice(-700).map(x=>x[2]));let bus=A,h5,h9;for(const x of r.log){if(x[0]<at-2){bus=x[2];continue}bus+=(x[2]-bus)*(1-Math.exp(-1/240/.07));if(x[0]>at){if(!h5&&(bus-A)/(B-A)>.5)h5=x[0]-at;if(!h9&&(bus-A)/(B-A)>.9)h9=x[0]-at}}t5.push(h5);t.push(h9);if(k==0)console.log(n,'level',A.toFixed(2),'->',B.toFixed(2))}
++ console.log(`loudness ${n}, ${fps} fps: half there ${med(t5).toFixed(2)} s, 90% ${med(t).toFixed(2)} s`)}
+diff --git a/tools/bench/mix-native.c b/tools/bench/mix-native.c
+new file mode 100644
+index 0000000..5e2cdd5
+--- /dev/null
++++ b/tools/bench/mix-native.c
+@@ -0,0 +1,5 @@
++#include <stdio.h>
++#include <time.h>
++void init(void);float voices(int);float hall(void);
++static double now(){struct timespec t;clock_gettime(CLOCK_MONOTONIC,&t);return t.tv_sec*1e3+t.tv_nsec/1e6;}
++int main(){init();volatile float s=0;int vs[]={50,200,1000};for(int k=0;k<3;k++){double best=1e9;for(int r=0;r<7;r++){double t=now();for(int i=0;i<2000;i++)s+=voices(vs[k]);t=(now()-t)/2000;if(t<best)best=t;}printf("native voices %d: %.4f ms\n",vs[k],best);}double best=1e9;for(int r=0;r<7;r++){double t=now();for(int i=0;i<1000;i++)s+=hall();t=(now()-t)/1000;if(t<best)best=t;}printf("native hall: %.4f ms\n",best);}
+diff --git a/tools/bench/mix.c b/tools/bench/mix.c
+new file mode 100644
+index 0000000..7e4a21b
+--- /dev/null
++++ b/tools/bench/mix.c
+@@ -0,0 +1,31 @@
++// One audio block of an orchestra: V resampled, faded, panned recordings into S sections (stereo filter each), then a stereo convolution hall. Single thread, 32-bit floats.
++#define B 128
++#define MAXV 1024
++#define SECT 19
++#define PARTS 1080
++#define N 256
++typedef float f32;
++static f32 src[1<<20]; static double pos[MAXV]; static f32 rate[MAXV], g0[MAXV], pl[MAXV], pr[MAXV];
++static f32 bus[SECT][2][B]; static f32 z[SECT][2][2]; static f32 mixL[B], mixR[B];
++static f32 Hr[2][PARTS][N/2+1], Hi[2][PARTS][N/2+1], Xr[2][PARTS][N/2+1], Xi[2][PARTS][N/2+1], prev[2][B]; static int head;
++static f32 cs[N/2], sn[N/2]; static int rev[N];
++static double dsin(double x){while(x>3.141592653589793)x-=6.283185307179586;while(x<-3.141592653589793)x+=6.283185307179586;double s=x,t=x;for(int i=1;i<14;i++){t*=-x*x/((2*i)*(2*i+1));s+=t;}return s;}
++__attribute__((export_name("init"))) void init(void){unsigned r=1;for(int i=0;i<1<<20;i++){r=r*1664525u+1013904223u;src[i]=((int)r)/2147483648.0f*0.3f;}
++ for(int v=0;v<MAXV;v++){pos[v]=(v*7919)%500000;rate[v]=0.84f+0.0004f*v;g0[v]=0.1f;pl[v]=(v%7)/7.0f;pr[v]=1-pl[v];}
++ for(int i=0;i<N/2;i++){cs[i]=dsin(1.5707963267948966-6.283185307179586*i/N);sn[i]=-dsin(6.283185307179586*i/N);}
++ for(int i=0;i<N;i++){int x=i,y=0;for(int b=0;b<8;b++){y=y<<1|(x&1);x>>=1;}rev[i]=y;}
++ for(int c=0;c<2;c++)for(int p=0;p<PARTS;p++)for(int k=0;k<=N/2;k++){r=r*1664525u+1013904223u;Hr[c][p][k]=((int)r)/2147483648.0f*0.01f;r=r*1664525u+1013904223u;Hi[c][p][k]=((int)r)/2147483648.0f*0.01f;}}
++static void fft(f32*re,f32*im,int inv){for(int i=0;i<N;i++){int j=rev[i];if(j>i){f32 t=re[i];re[i]=re[j];re[j]=t;t=im[i];im[i]=im[j];im[j]=t;}}
++ for(int len=2;len<=N;len<<=1){int h=len/2,st=N/len;for(int i=0;i<N;i+=len)for(int k=0;k<h;k++){f32 c=cs[k*st],s=inv?-sn[k*st]:sn[k*st];f32 a=re[i+k+h]*c-im[i+k+h]*s,b=re[i+k+h]*s+im[i+k+h]*c;re[i+k+h]=re[i+k]-a;im[i+k+h]=im[i+k]-b;re[i+k]+=a;im[i+k]+=b;}}}
++static void conv(int c,f32*restrict x){static f32 re[N],im[N],ar[N/2+1],ai[N/2+1];for(int i=0;i<B;i++){re[i]=prev[c][i];re[B+i]=x[i];prev[c][i]=x[i];im[i]=im[B+i]=0;}fft(re,im,0);
++ for(int k=0;k<=N/2;k++){Xr[c][head][k]=re[k];Xi[c][head][k]=im[k];ar[k]=ai[k]=0;}
++ for(int p=0;p<PARTS;p++){int q=head-p;if(q<0)q+=PARTS;f32*restrict a=Xr[c][q],*restrict b=Xi[c][q],*restrict h=Hr[c][p],*restrict g=Hi[c][p];for(int k=0;k<=N/2;k++){ar[k]+=a[k]*h[k]-b[k]*g[k];ai[k]+=a[k]*g[k]+b[k]*h[k];}}
++ for(int k=0;k<=N/2;k++){re[k]=ar[k];im[k]=ai[k];}for(int k=1;k<N/2;k++){re[N-k]=ar[k];im[N-k]=-ai[k];}fft(re,im,1);for(int i=0;i<B;i++)x[i]+=re[B+i]/N;}
++__attribute__((export_name("voices"))) f32 voices(int V){for(int s=0;s<SECT;s++)for(int i=0;i<B;i++)bus[s][0][i]=bus[s][1][i]=0;
++ for(int v=0;v<V;v++){f32*restrict L=bus[v%SECT][0],*restrict R=bus[v%SECT][1];double p=pos[v];f32 rt=rate[v],g=g0[v],dg=1e-6f,l=pl[v],r=pr[v];int base=(int)p;f32 fr=p-base;f32*restrict S=src+base;
++  for(int i=0;i<B;i++){f32 q=fr+rt*i;int k=(int)q;f32 f=q-k;f32 y=(S[k]+(S[k+1]-S[k])*f)*(g+dg*i);L[i]+=y*l;R[i]+=y*r;}
++  p+=rt*(double)B;if(p>900000)p-=800000;pos[v]=p;}
++ for(int i=0;i<B;i++)mixL[i]=mixR[i]=0;
++ for(int s=0;s<SECT;s++)for(int c=0;c<2;c++){f32 a=z[s][c][0],b=z[s][c][1];f32*o=c?mixR:mixL;for(int i=0;i<B;i++){f32 x=bus[s][c][i],y=0.2f*x+a;a=0.4f*x+0.5f*y+b;b=0.2f*x-0.3f*y;o[i]+=y;}z[s][c][0]=a;z[s][c][1]=b;}
++ return mixL[5]+mixR[7];}
++__attribute__((export_name("hall"))) f32 hall(void){conv(0,mixL);conv(1,mixR);head=(head+1)%PARTS;return mixL[3]+mixR[9];}
+diff --git a/tools/bench/mix.mjs b/tools/bench/mix.mjs
+new file mode 100644
+index 0000000..7294515
+--- /dev/null
++++ b/tools/bench/mix.mjs
+@@ -0,0 +1,18 @@
++// The same block, written as careful plain JavaScript with typed arrays.
++import fs from 'node:fs';
++const B=128,S=19,P=1080,N=256,K=N/2+1,f=Math.fround;
++export function plain(){const src=new Float32Array(1<<20);let r=1;const rnd=()=>{r=(Math.imul(r,1664525)+1013904223)|0;return r/2147483648};for(let i=0;i<src.length;i++)src[i]=rnd()*.3;
++const pos=new Float64Array(1024),rate=new Float32Array(1024),pl=new Float32Array(1024);for(let v=0;v<1024;v++){pos[v]=(v*7919)%500000;rate[v]=.84+.0004*v;pl[v]=(v%7)/7}
++const bus=Array.from({length:S*2},()=>new Float32Array(B)),z=new Float32Array(S*4),ML=new Float32Array(B),MR=new Float32Array(B);
++const H=[0,1].map(()=>[new Float32Array(P*K).map(()=>rnd()*.01),new Float32Array(P*K).map(()=>rnd()*.01)]),X=[0,1].map(()=>[new Float32Array(P*K),new Float32Array(P*K)]),prev=[new Float32Array(B),new Float32Array(B)];let head=0;
++const cs=new Float32Array(N/2),sn=new Float32Array(N/2),rev=new Int32Array(N);for(let i=0;i<N/2;i++){cs[i]=Math.cos(2*Math.PI*i/N);sn[i]=-Math.sin(2*Math.PI*i/N)}for(let i=0;i<N;i++){let x=i,y=0;for(let b=0;b<8;b++){y=y<<1|x&1;x>>=1}rev[i]=y}
++const re=new Float32Array(N),im=new Float32Array(N),ar=new Float32Array(K),ai=new Float32Array(K);
++function fft(inv){for(let i=0;i<N;i++){const j=rev[i];if(j>i){let t=re[i];re[i]=re[j];re[j]=t;t=im[i];im[i]=im[j];im[j]=t}}for(let len=2;len<=N;len<<=1){const h=len>>1,st=N/len|0;for(let i=0;i<N;i+=len)for(let k=0;k<h;k++){const c=cs[k*st],s=inv?-sn[k*st]:sn[k*st],u=i+k,w=u+h,a=f(re[w]*c-im[w]*s),b=f(re[w]*s+im[w]*c);re[w]=re[u]-a;im[w]=im[u]-b;re[u]+=a;im[u]+=b}}}
++function conv(c,x){const pv=prev[c],[xr,xi]=X[c],[hr,hi]=H[c];for(let i=0;i<B;i++){re[i]=pv[i];re[B+i]=pv[i]=x[i];im[i]=im[B+i]=0}fft(false);for(let k=0,o=head*K;k<K;k++){xr[o+k]=re[k];xi[o+k]=im[k]}ar.fill(0);ai.fill(0);
++for(let p=0;p<P;p++){let q=head-p;if(q<0)q+=P;q*=K;const o=p*K;for(let k=0;k<K;k++){const a=xr[q+k],b=xi[q+k],h=hr[o+k],g=hi[o+k];ar[k]+=a*h-b*g;ai[k]+=a*g+b*h}}
++for(let k=0;k<K;k++){re[k]=ar[k];im[k]=ai[k]}for(let k=1;k<N/2;k++){re[N-k]=ar[k];im[N-k]=-ai[k]}fft(true);for(let i=0;i<B;i++)x[i]+=re[B+i]/N}
++return{voices(V){for(const b of bus)b.fill(0);for(let v=0;v<V;v++){const L=bus[v%S*2],R=bus[v%S*2+1],rt=rate[v],l=pl[v],rr=1-l;let p=pos[v];const base=p|0,fr=p-base;for(let i=0;i<B;i++){const q=fr+rt*i,k=q|0,a=src[base+k],y=(a+(src[base+k+1]-a)*(q-k))*(.1+1e-6*i);L[i]+=y*l;R[i]+=y*rr}p+=rt*B;if(p>900000)p-=800000;pos[v]=p}
++ML.fill(0);MR.fill(0);for(let s=0;s<S;s++)for(let c=0;c<2;c++){let a=z[s*4+c*2],b=z[s*4+c*2+1];const x=bus[s*2+c],o=c?MR:ML;for(let i=0;i<B;i++){const u=x[i],y=f(.2*u+a);a=f(.4*u+.5*y+b);b=f(.2*u-.3*y);o[i]+=y}z[s*4+c*2]=a;z[s*4+c*2+1]=b}return ML[5]},hall(){conv(0,ML);conv(1,MR);head=(head+1)%P;return ML[3]}}}
++const time=(n,g)=>{let b=1e9;for(let r=0;r<7;r++){const t=performance.now();for(let i=0;i<n;i++)g();b=Math.min(b,(performance.now()-t)/n)}return b};
++const wasm=async n=>{const i=(await WebAssembly.instantiate(fs.readFileSync(`${process.argv[2]}/${n}.wasm`))).instance.exports;i.init();return i};
++const out={};for(const [n,e] of [['JavaScript',plain()],['WebAssembly',await wasm('scalar')],['WebAssembly + SIMD',await wasm('simd')]]){const o=out[n]={};for(const V of [50,200,1000])o[V+' voices']=time(1000,()=>e.voices(V)).toFixed(4);o.hall=time(300,()=>e.hall()).toFixed(4)}console.table(out);
+diff --git a/tools/bench/run.sh b/tools/bench/run.sh
+new file mode 100755
+index 0000000..8951133
+--- /dev/null
++++ b/tools/bench/run.sh
+@@ -0,0 +1,7 @@
++#!/bin/sh
++# tools/bench/run.sh lag | voices | stall | wait | mix
++cd "$(dirname "$0")" || exit 1
++if [ "$1" = mix ]; then # needs clang and wasm-ld
++  out=$(mktemp -d); f="-O3 -ffast-math -Wno-unknown-attributes"; w="--target=wasm32 -nostdlib -fno-builtin -Wl,--no-entry -Wl,--export-memory -Wl,-z,stack-size=65536"
++  clang $f mix.c mix-native.c -o "$out/native" && clang $f $w mix.c -o "$out/scalar.wasm" && clang $f $w -msimd128 mix.c -o "$out/simd.wasm" && "$out/native" && node mix.mjs "$out"
++else n=$1; shift; node --no-warnings --experimental-transform-types --import ./hook.mjs "$n.mjs" "$@"; fi
+diff --git a/tools/bench/stall.mjs b/tools/bench/stall.mjs
+new file mode 100644
+index 0000000..fbf3ecb
+--- /dev/null
++++ b/tools/bench/stall.mjs
+@@ -0,0 +1,12 @@
++// What a slow picture does to the sound: notes that are due while the page is busy start late.
++import fs from 'node:fs';let T=0;const P=()=>({value:0,setValueAtTime(){},linearRampToValueAtTime(){},setTargetAtTime(){}});
++const N=()=>({connect(x){return x},disconnect(){},gain:P(),pan:P(),frequency:P(),Q:P(),threshold:P(),knee:P(),ratio:P(),attack:P(),release:P()});
++globalThis.AudioContext=class{sampleRate=8000;get currentTime(){return T}createGain=N;createBiquadFilter=N;createConvolver=N;createDynamicsCompressor=N;createAnalyser=N;createStereoPanner=N;createBuffer(c,n){const d=[new Float32Array(n),new Float32Array(n)];return{getChannelData:i=>d[i]}}createBufferSource(){return Object.assign(N(),{playbackRate:P(),start(){},stop(){}})}};
++globalThis.document={baseURI:'http://x/'};
++const {Orchestra}=await import('../../src/audio/orchestra.ts'),{Follower}=await import('../../src/conduct/follower.ts'),{parseScore}=await import('../../src/score.ts');
++const s=parseScore(JSON.parse(fs.readFileSync(new URL('../../public/scores/williamtell.json',import.meta.url))));
++for(const ms of [16.7,33,66,100,120,150,200,300]){T=0;const o=new Orchestra();o.sampler.play=()=>null;o.setScore(s);const f=new Follower(s);f.beat(0);let late=[],n=0,pos0=0,t0=0;
++ o.onNote=({note,at})=>{n++;const due=pos.t+(note.t-pos.p)/f.rate;late.push(Math.max(0,(at-due-.012)*1e3))};let pos={t:0,p:0};
++ let nb=60/ (f.written/f.grid*60);let k=1;
++ while(T<60){const was={t:T,p:f.pos};T+=ms/1e3;while(k*nb<=T){f.beat(k*nb,T);k++}f.update(T);pos=was;o.tick(f,.11)}
++ late.sort((a,b)=>a-b);console.log(`a picture every ${ms} ms: ${(late.filter(x=>x>10).length/n*100).toFixed(0)}% of notes start over 10 ms late, worst ${late.at(-1).toFixed(0)} ms`)}
+diff --git a/tools/bench/voices.mjs b/tools/bench/voices.mjs
+new file mode 100644
+index 0000000..db73e42
+--- /dev/null
++++ b/tools/bench/voices.mjs
+@@ -0,0 +1,23 @@
++// tools/bench/run.sh voices [size 0 to 3] [piece ids]
++// The app's real Orchestra, Sampler and Follower, driven by its own conductor, over a stand-in for the browser's sound engine that only counts.
++import fs from 'node:fs';
++let T=0;const C={src:0,gain:0,pan:0,nodes:0};let live=[];
++const P=()=>({value:0,setValueAtTime(){},linearRampToValueAtTime(){},setTargetAtTime(){},exponentialRampToValueAtTime(){}});
++const N=(k)=>{C.nodes++;return{connect(x){return x},disconnect(){},gain:P(),pan:P(),frequency:P(),Q:P(),threshold:P(),knee:P(),ratio:P(),attack:P(),release:P(),getFloatTimeDomainData(){}}};
++class AC{sampleRate=48000;destination={};get currentTime(){return T}
++createGain(){return N()}createBiquadFilter(){return N()}createConvolver(){return N()}createDynamicsCompressor(){return N()}createAnalyser(){return N()}createStereoPanner(){return N()}
++createBuffer(c,n,sr){const d=Array.from({length:c},()=>new Float32Array(n));return{getChannelData:i=>d[i],length:n,numberOfChannels:c,duration:n/sr}}
++createBufferSource(){C.src++;const n=N();const v={from:0,to:1e9,loop:false};return Object.assign(n,{playbackRate:P(),set loop(x){v.loop=x},get loop(){return v.loop},start(t){v.from=t;v.to=v.loop?1e9:t+(n.buffer?.duration??1)/n.playbackRate.value;live.push(v)},stop(t){v.to=Math.min(v.to,t)}})}
++async decodeAudioData(ab){return{duration:ab.byteLength*8/64000}}}
++globalThis.AudioContext=AC;globalThis.document={baseURI:'http://x/'};
++const R=new URL('../../public/',import.meta.url).pathname;
++globalThis.fetch=async u=>{const b=fs.readFileSync(R+new URL(u).pathname.slice(1));return{ok:true,json:async()=>JSON.parse(b),arrayBuffer:async()=>b.buffer.slice(b.byteOffset,b.byteOffset+b.length)}};
++const {Orchestra}=await import('../../src/audio/orchestra.ts'),{Follower}=await import('../../src/conduct/follower.ts'),{Gestures}=await import('../../src/conduct/gestures.ts'),{AutoConductor}=await import('../../src/conduct/figure.ts'),{loadScore}=await import('../../src/score.ts');
++const rows=[];const all=JSON.parse(fs.readFileSync(R+"scores/index.json"));const ids=process.argv.slice(3);
++for(const id of ids.length?ids:(all.pieces??all).map(p=>p.id)){const size=+(process.argv[2]??2);T=0;live=[];const s=await loadScore(id),o=new Orchestra();await o.sampler.open();await o.sampler.load(s.parts.map(p=>p.inst),Orchestra.arts(s),()=>{});o.setSize(size);o.setScore(s);
++const f=new Follower(s),g=new Gestures();g.latency=0;g.onBeat=t=>f.beat(t,T);const a=new AutoConductor(s,f);const src0=C.src;
++let peak=0,sum=0,n=0,cost=[],late=0;
++for(;T<600&&f.state!=='ended';T+=1/60){const t0=performance.now();const fr=a.frame(T);g.push(fr);f.update(T);o.level=g.reading.level;o.aim=g.reading.aim;o.pull=g.reading.pull;o.tick(f,0.11);cost.push(performance.now()-t0);
++live=live.filter(v=>v.to>T);const c=live.filter(v=>v.from<=T).length;peak=Math.max(peak,c);if(f.state==='playing'){sum+=c;n++}}
++cost.sort((a,b)=>a-b);rows.push({id,size,secs:T.toFixed(0),voices:C.src-src0,peak,mean:(sum/n).toFixed(0),'tick ms median':cost[cost.length>>1].toFixed(3),'p99':cost[Math.floor(cost.length*.99)].toFixed(3),max:cost.at(-1).toFixed(2)})}
++console.table(rows);
+diff --git a/tools/bench/wait.mjs b/tools/bench/wait.mjs
+new file mode 100644
+index 0000000..f099c45
+--- /dev/null
++++ b/tools/bench/wait.mjs
+@@ -0,0 +1,12 @@
++// How long the curtain waits for the sounds on a line of a given speed, after some seconds at the title. Unpacking isn't counted.
++import fs from 'node:fs';globalThis.document={baseURI:'http://x/'};
++const R=new URL('../../public/',import.meta.url).pathname,X=20;// runs 20 times faster than life
++let speed=0,last=performance.now(),asked=0;const line=new Set();
++setInterval(()=>{const n=performance.now(),b=(n-last)/1e3*X*speed*1e6/8;last=n;const share=b/Math.max(1,line.size);for(const j of line){j.left-=share;if(j.left<=0){line.delete(j);j.go()}}},1);
++globalThis.fetch=async u=>{const b=fs.readFileSync(R+new URL(u).pathname.slice(1));asked+=b.length;await new Promise(go=>line.add({left:b.length,go}));return{ok:true,json:async()=>JSON.parse(b),arrayBuffer:async()=>b.buffer.slice(b.byteOffset,b.byteOffset+b.length)}};
++const {Sampler,fetchEarly,stopEarly}=await import('../../src/audio/sampler.ts'),{loadScore}=await import('../../src/score.ts'),{Orchestra}=await import('../../src/audio/orchestra.ts');
++const sleep=s=>new Promise(r=>setTimeout(r,s*1e3/X)),rows=[];
++for(const id of ['ode','beethoven5','swanlake'])for(const mbit of [10,25,50]){const row={id,mbit};speed=1e5;const s=await loadScore(id),i=s.parts.map(p=>p.inst),a=Orchestra.arts(s);
++ for(const t of [0,3,6,10]){speed=mbit;asked=0;const q=new Sampler({decodeAudioData:async()=>({})});if(t){void fetchEarly(i,a,()=>false);await sleep(t)}stopEarly();const t0=performance.now();await q.open();await q.load(i,a,()=>{});row[t?`${t} s at the title`:'no head start']=((performance.now()-t0)/1e3*X).toFixed(1)+' s';row.MB=(asked/1e6).toFixed(1)}
++ rows.push(row)}
++console.table(rows);process.exit(0);

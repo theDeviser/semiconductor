@@ -13,9 +13,9 @@ export interface Reading {
   moving?: boolean;
 }
 
-interface Track { y: number; vy: number; t: number; top: number; topT: number; low: number; lowT: number; falling: boolean; span: number; lastBeat: number; gap: number; /** Just came back into the picture. */ back: boolean; ys: [number, number][] }
+interface Track { y: number; vy: number; t: number; top: number; topT: number; low: number; lowT: number; falling: boolean; span: number; /** The size of the latest stroke, for loudness. */ size: number; lastBeat: number; gap: number; /** Just came back into the picture. */ back: boolean; ys: [number, number][] }
 
-const fresh = (): Track => ({ y: 0, vy: 0, t: 0, top: -9, topT: 0, low: 9, lowT: 0, falling: false, span: 0.7, lastBeat: -9, gap: 0, back: true, ys: [] });
+const fresh = (): Track => ({ y: 0, vy: 0, t: 0, top: -9, topT: 0, low: 9, lowT: 0, falling: false, span: 0.7, size: 0.7, lastBeat: -9, gap: 0, back: true, ys: [] });
 
 /**
  * Reads conducting from two moving hands.
@@ -82,7 +82,7 @@ export class Gestures {
     r.resting = highest < -1.15 && still > 0.7;
 
     // loudness: big strokes, high hands and standing tall all ask for more
-    const size = clamp((this.hands[this.lead].span - 0.22) / 1.5);
+    const size = clamp((this.hands[this.lead].size - 0.22) / 1.5);
     const height = clamp((highest + 1.15) / 2.35);
     const want = clamp(0.06 + 0.52 * size + 0.5 * height - 0.55 * clamp(f.crouch / 1.1));
     r.level += (want - r.level) * (1 - Math.exp(-dt / 0.28));
@@ -123,6 +123,9 @@ export class Gestures {
     let lo = 9, hi = -9;
     for (const [, v] of h.ys) { if (v < lo) lo = v; if (v > hi) hi = v; }
     h.span += (hi - lo - h.span) * (1 - Math.exp(-dt / 0.25));
+    // one stroke at your own pace shows how big you beat, so that growing smaller is heard at once
+    const big = travel(h.ys, t - (h.gap ? Math.max(0.6, Math.min(1.7, h.gap * 1.15)) : 1.7));
+    h.size += (big - h.size) * (1 - Math.exp(-dt / 0.25));
 
     if (h.falling) {
       if (y < h.low) { h.low = y; h.lowT = t; }

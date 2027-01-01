@@ -1,2 +1,4 @@
-# The Sponsor button. Take the # away and put in the address, the same one as "donate" in site.json.
-# custom: ["https://"]
+# The Sponsor button on the repository's page. Take the # away from the lines whose account is open,
+# and put the same addresses in site.json ("sponsor" and "coffee").
+# github: [theDeviser]
+# buy_me_a_coffee: YOUR-NAME

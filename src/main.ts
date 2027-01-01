@@ -75,7 +75,7 @@ function takePodium(): void { if (!recall('met')) { waiting = true; ui.show('doo
 
 const clock = () => band?.now ?? 0;
 const gestures = new Gestures(), camera = new Camera(clock), baton = new PointerBaton(document.getElementById('touch')!, clock), keys = new Keys(clock);
-const eye = new Eye(camera, recall('camera') !== 'hidden', (open) => { keep('camera', open ? '' : 'hidden'); });
+const eye = new Eye(camera, recall('camera') !== 'hidden', (open) => { keep('camera', open ? '' : 'hidden'); }, recall('eye'), (at) => keep('eye', at));
 const wait = (s: number) => new Promise((r) => setTimeout(r, s * 1000));
 const clamp = (x: number, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 
@@ -343,7 +343,7 @@ function rehearsing(now: number, level: number, aim: number, pull: number): void
   const w = p.words(now);
   glowing = p.glowing ? { insts: insts().filter((i) => GROUP[i] === p.glowing), k: 0.6 + 0.4 * Math.sin(now * 5) } : null;
   ui.ready(w.head, w.sub); ui.practice(p.step);
-  stage.lesson = way === 'keys' || w.done || (way === 'camera' && eye.open) ? null : p.show(now);
+  stage.lesson = way === 'keys' || w.done || (way === 'camera' && eye.open && eye.guide) ? null : p.show(now);
 }
 
 /** Straight on into the performance. */
@@ -574,7 +574,7 @@ function markOf(level: number): string { // settles before it changes, so it doe
 }
 
 function finish(now: number): void {
-  phase = 'curtain'; endedAt = now;
+  phase = 'curtain'; endedAt = now; portrait = thanked = keyBow = 0;
   ui.show('none');
   baton.close(); keys.close();
   if (!listening && way !== 'camera') baton.open(); // so that you can bow
@@ -586,7 +586,14 @@ function applause(now: number): void {
   const t = now - endedAt, s = summed!;
   if (curtainStep === 0 && t > 1.1) { curtainStep = 1; band!.applaud(s.joy, 13); stage.curtain(listening ? 0.7 : s.joy); stage.go('curtain', 4.6); }
   if (curtainStep === 1 && t > 2.6) { curtainStep = 2; }
-  if (curtainStep === 2 && t > 5) {
+  // then a moment for you alone: as large as the screen, with your name, under the roses
+  if (curtainStep === 2 && t > 4.6 && !listening && !turns.length && !portrait) {
+    portrait = now; const mirror = way === 'camera' && eye.open && !!camera.marks;
+    ui.bow.open({ stream: mirror ? camera.video.srcObject as MediaStream : null, name, as: `Conductor of ${piece.id === 'own' ? 'tonight’s orchestra' : piece.title}`, hint: mirror ? 'They’re on their feet. Take a bow, or wave.' : way === 'keys' ? 'They’re on their feet. Press the down arrow to bow.' : touch ? 'They’re on their feet. Draw your finger down to bow.' : 'They’re on their feet. Draw the mouse down to bow.' });
+    if (!mirror) stage.go('bow', 2.4); stage.blind = mirror; ui.show('bow');
+  }
+  if (portrait && curtainStep === 2 && now > Math.min(portrait + 15, thanked ? thanked + 5 : 1e9)) leaveBow();
+  if (curtainStep === 2 && t > 5 && (!portrait || portrait < 0)) {
     curtainStep = 3;
     if (turns.length) { ui.friends.verdict(turns[turn].name); ui.show('pass'); return; }
     ui.bravo('Bravo.', name && !listening ? name : '', listening ? 'Now it’s your turn. They’re still in their seats.' : s.line, listening ? [] : s.facts, !listening && take.moments.length > 300, !listening && take.moments.length > 600 && canFilm());
@@ -599,10 +606,15 @@ function applause(now: number): void {
   if (listening) bow = Math.max(0, Math.sin(clamp((t - 4.2) / 2.6) * Math.PI));
   else if (way === 'camera' && frame?.joints) bow = clamp((0.62 - frame.joints[1]) / 0.35) + clamp((frame.crouch - 0.3) / 0.4);
   else if (frame?.right.seen) bow = clamp((-0.35 - frame.right.y) / 0.6);
+  if (way === 'keys' && !listening) bow = keyBow = Math.max(0, keyBow - 0.016);
+  if (portrait > 0 && !thanked && (bow > 0.7 || (way === 'camera' && frame?.joints && ((frame.left.seen && frame.left.y > 1.05) || (frame.right.seen && frame.right.y > 1.05))))) { thanked = now; ui.bow.thank('Bravo! They won’t let you go.'); if (bow <= 0.7) band!.applaud(1, 6); }
   if (!frame?.joints) stage.you.bow += (clamp(bow) - stage.you.bow) * 0.12;
   if (bow > 0.7 && !bowing && curtainStep >= 2) { bowing = true; if (++bows <= 3) { band!.applaud(1, 6); stage.curtain(0.55); } }
   if (bow < 0.3) bowing = false;
 }
+/** When the portrait went up; -1 once it's over, 0 before. */
+let portrait = 0, thanked = 0, keyBow = 0;
+function leaveBow(): void { if (portrait <= 0) return; portrait = -1; stage.blind = false; ui.bow.close(); stage.go('curtain', 0.01); }
 let summed: ReturnType<Take['summary']> | null = null;
 
 // --- the encore -------------------------------------------------------------
@@ -673,7 +685,7 @@ function endClip(): void { if (reel) { reel.cancel(); reel = null; encore = null
 // --- leaving ----------------------------------------------------------------
 
 function home(): void {
-  countLast();
+  countLast(); leaveBow();
   run++;
   phase = 'house';
   band?.silence(0.5); band?.setMuted(muted);
@@ -750,6 +762,7 @@ function loop(ms: number): void {
     }
     if (way === 'keys' && !listening && (phase === 'setup' || phase === 'playing' || phase === 'practice')) frame = keyed(next, level);
   }
+  if (ui.on === 'bow') ui.bow.step(dt);
   eye.place(way === 'camera' && !listening && (phase === 'setup' || phase === 'practice' || phase === 'playing')); eye.update(dt, phase === 'practice' ? { frame: wider(practice!.show(now)), text: 'Do it like this' } : model(next));
   ui.keymap.box.classList.toggle('on', way === 'keys' && !listening && (phase === 'practice' || phase === 'playing' || (phase === 'setup' && armed)));
   ui.keymap.want(phase === 'practice' && practice ? { beat: ['Space'], loud: ['ArrowUp'], soft: ['ArrowDown'], left: ['ArrowLeft'], right: ['ArrowRight'], hold: ['Space'], close: ['Space'] }[practice.lesson] : phase === 'setup' ? ['Space'] : []);
@@ -797,7 +810,7 @@ export const ready: Promise<void> = (async () => {
     pick: (id) => void pick(id), size: (s) => void setSize(s), key: shiftKey, way: setWay,
     place: (p) => void setPlace(p), name: setName, dear: (n) => { dear = tidy(n); keep('dear', dear); ui.dear(dear); stage.love = !!dear || !!piece.romantic; ui.show('house'); }, practise: () => { wantPractice = true; void begin(false); }, skipPractice: () => practised(),
     file: (f) => void openFile(f), role: (i, r) => { if (draft) { draft.roles[i] = r; cast(false); } }, from: (b) => { if (draft) { draft.from = b; cast(false); } }, seat: seatOwn,
-    view: nextLook, second: openSecond, cues: toggleCues, start: takePodium, listen: () => void begin(true), stop, home,
+    view: nextLook, bowed: leaveBow, second: openSecond, cues: toggleCues, start: takePodium, listen: () => void begin(true), stop, home,
     mute: () => { muted = !muted; band?.setMuted(muted); ui.muted(muted); },
     friends: { gather, leave: home, taken, fun: rate, hire, again: anotherRound, clip: () => makeClip(), board: evening, closeNote, share: () => void tellFriend(), felt: (i) => { felt = FUN[i]; }, count: decide },
     pass: () => { ui.friends.open(friends, name); ui.show('gather'); }, letter: openNote,
@@ -838,6 +851,7 @@ addEventListener('keydown', (e) => {
   if (e.target instanceof HTMLInputElement && e.target.type === 'text') return;
   if (e.key === 'Escape' && ['credits', 'gather', 'music', 'hall', 'hands', 'door', 'dear'].includes(ui.on)) { waiting = false; ui.show('house'); return; }
   if (hurry && (e.key === ' ' || e.key === 'Enter' || e.key === 'Escape')) { e.preventDefault(); hurry(); return; }
+  if (ui.on === 'bow') { if (e.key === 'Escape' || e.key === 'Enter') { e.preventDefault(); leaveBow(); } else if (way === 'keys' && (e.key === 'ArrowDown' || e.key === ' ')) { e.preventDefault(); keyBow = 1.25; } return; }
   if (e.key === 'Escape' && ui.on === 'note') { closeNote(); return; }
   if (e.key === 'Escape' && ui.on === 'own') { seatOwn(false); return; }
   if (e.key === 'Escape' && phase !== 'house') stop();

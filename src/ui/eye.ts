@@ -18,15 +18,51 @@ export function elbow(s: P, h: P, side: number, up = 0.58, low = 0.54): P {
 export class Eye {
   readonly box = el('div', 'eye'); readonly toggle: HTMLButtonElement;
   private see = el('div', 'see'); private over = el('canvas'); private word = el('p', 'word'); private show = el('div', 'show'); private figure = el('canvas'); private tip = el('p', 'word');
+  private grip = el('button', 'grip'); private guideBack: HTMLButtonElement; readonly tools: [HTMLElement, string][] = [];
+  /** Where the box is, as a share of the free room from the left and from the top, its width as a share of the window, and whether the figure shows. */
+  private at = { x: 0, y: 0, w: 0, guide: true };
   private g = this.over.getContext('2d')!; private f = this.figure.getContext('2d')!; private lost = [0, 0]; private none = 0; private said = '';
-  constructor(private camera: Camera, public open: boolean, private change: (open: boolean) => void) {
+  constructor(private camera: Camera, public open: boolean, private change: (open: boolean) => void, was = '', private moved: (at: string) => void = () => {}) {
+    const old = was.split(',').map(Number); if (old.length === 4 && old.every((n) => n >= 0 && n <= 1)) this.at = { x: old[0], y: old[1], w: old[2], guide: old[3] === 1 };
     camera.video.setAttribute('aria-hidden', 'true');
-    const hide = el('button', 'x', 'Hide'); hide.type = 'button'; hide.setAttribute('aria-label', 'Hide your camera picture'); hide.onclick = () => this.set(false);
-    this.see.append(camera.video, this.over, this.word, hide); this.show.append(this.figure, this.tip); this.box.append(this.show, this.see);
+    const small = (text: string, label: string, help: string, go: () => void) => { const b = el('button', 'x', text); b.type = 'button'; b.setAttribute('aria-label', label); b.onclick = go; this.tools.push([b, help]); return b; };
+    const move = small('Move', 'Move the camera window to the next corner', 'Goes to the next corner. You can also drag the window anywhere.', () => this.corner()); move.classList.add('mv');
+    this.guideBack = small('Guide', 'Show the guide again', 'Brings back the figure that shows the move.', () => this.guideTo(true));
+    const hide = small('Hide', 'Hide your camera picture', 'Hides the whole window. Show camera, at the top, brings it back.', () => this.set(false)), noGuide = small('Hide', 'Hide the guide', 'Hides the guide and leaves you with your own picture.', () => this.guideTo(false));
+    this.grip.type = 'button'; this.grip.setAttribute('aria-label', 'Size of the camera window. Drag, or use the arrow keys.');
+    const bar = el('div', 'bar-x'), bar2 = el('div', 'bar-x'); bar.append(move, this.guideBack, hide); bar2.append(noGuide);
+    this.see.append(camera.video, this.over, this.word, bar, this.grip); this.show.append(this.figure, this.tip, bar2); this.box.append(this.show, this.see);
+    this.handle(); addEventListener('resize', () => this.lay()); new ResizeObserver(() => this.lay()).observe(this.box);
     this.word.setAttribute('role', 'status');
     this.toggle = el('button', 'tool text', 'Show camera'); this.toggle.type = 'button'; this.toggle.onclick = () => this.set(true);
   }
   set(open: boolean): void { this.open = open; this.change(open); }
+  get guide(): boolean { return this.at.guide; }
+  private guideTo(on: boolean): void { this.at.guide = on; this.keep(); this.box.classList.toggle('alone', !on); this.lay(); }
+  private keep(): void { const { x, y, w, guide } = this.at; this.moved([x, y, w].map((n) => n.toFixed(3)).join() + (guide ? ',1' : ',0')); }
+  /** Top left, top right, bottom right, bottom left. */
+  private corner(): void { const a = this.at, right = a.x > 0.5, low = a.y > 0.5; [a.x, a.y] = !right && !low ? [1, 0] : right && !low ? [1, 1] : right ? [0, 1] : [0, 0]; this.keep(); this.lay(); }
+  /** The free room around the box. */
+  private room(): { m: number; w: number; h: number } { const m = innerWidth < 860 ? 14 : 22; return { m, w: Math.max(1, innerWidth - this.box.offsetWidth - 2 * m), h: Math.max(1, innerHeight - this.box.offsetHeight - 2 * m) }; }
+  private lay(): void {
+    const { x, y, w, guide } = this.at, b = this.box, r = this.room(), c = document.body.classList;
+    if (w) b.style.setProperty('--w', `${Math.max(130, Math.min(w * innerWidth, innerWidth * (guide ? 0.58 : 0.9), (innerHeight - 60) * 1.25))}px`); else b.style.removeProperty('--w');
+    b.style.transform = `translate(${Math.round(r.m + x * r.w)}px, ${Math.round(r.m + y * r.h)}px)`; b.classList.toggle('right', x > 0.5); b.classList.toggle('low', y > 0.5); b.classList.toggle('small', this.see.offsetWidth < 210);
+    c.toggle('eyeright', x > 0.5); c.toggle('eyelow', y > 0.5); this.guideBack.hidden = guide;
+  }
+  private handle(): void {
+    const b = this.box, hold = (e: PointerEvent, go: (dx: number, dy: number) => void) => {
+      e.preventDefault(); e.stopPropagation(); const t = e.target as HTMLElement, x = e.clientX, y = e.clientY; t.setPointerCapture(e.pointerId); b.classList.add('held');
+      const on = (m: PointerEvent) => { m.stopPropagation(); go(m.clientX - x, m.clientY - y); this.lay(); }, off = () => { t.removeEventListener('pointermove', on); b.classList.remove('held'); this.keep(); };
+      t.addEventListener('pointermove', on); t.addEventListener('pointerup', off, { once: true }); t.addEventListener('pointercancel', off, { once: true });
+    };
+    const to = (n: number) => Math.max(0, Math.min(1, n));
+    b.addEventListener('pointerdown', (e) => { if ((e.target as Element).closest('button') || e.button) return; const { x, y } = this.at, r = this.room(); hold(e, (dx, dy) => { this.at.x = to(x + dx / r.w); this.at.y = to(y + dy / r.h); }); });
+    const size = (w: number) => { this.at.w = Math.max(130 / innerWidth, Math.min(0.9, w / innerWidth)); };
+    // the corner opposite the grip stays where it is, so the box grows into the free room
+    this.grip.addEventListener('pointerdown', (e) => { const w = this.see.offsetWidth, s = this.at.x > 0.5 ? -1 : 1; hold(e, (dx) => size(w + dx * s)); });
+    this.grip.addEventListener('keydown', (e) => { const d = { ArrowUp: 24, ArrowRight: 24, ArrowDown: -24, ArrowLeft: -24 }[e.key]; if (!d) return; e.preventDefault(); e.stopPropagation(); size(this.see.offsetWidth + d); this.keep(); this.lay(); });
+  }
   /** Shown only while the camera is running. */
   place(on: boolean): void { this.box.classList.toggle('on', on && this.open); document.body.classList.toggle('eyed', on && this.open); this.toggle.hidden = !on || this.open; }
 
@@ -49,7 +85,7 @@ export class Eye {
   /** @param want the move to show, and a few words about it */
   update(dt: number, want: { frame: Frame; text: string } | null): void {
     if (!this.box.classList.contains('on')) return;
-    this.draw(dt); this.box.classList.toggle('alone', !want); if (want) this.teach(want.frame, want.text);
+    this.draw(dt); const show = !!want && this.at.guide; if (this.box.classList.contains('alone') === show) { this.box.classList.toggle('alone', !show); this.lay(); } if (show) this.teach(want.frame, want.text);
   }
 
   private draw(dt: number): void {

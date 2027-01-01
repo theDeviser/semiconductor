@@ -1,58 +1,72 @@
 # Working on Semiconductor
 
-Instructions for any agent, or person, who picks this project up. [llms.txt](llms.txt) is the map of
-the repository. This file is how to work in it.
+The entry point for any agent, or person, who picks this up. Short on purpose: it tells you the whole idea and where the rest is.
 
-## What it is
+**If you're continuing the work, read [docs/project/handoff.md](docs/project/handoff.md) next.** [llms.txt](llms.txt) is the map of every folder.
 
-Semiconductor is a web page where you wave your arms and an orchestra follows you. It revives Google's
-2018 experiment Semi-Conductor in Vedansh's own way. It's judged by one thing: whether a slightly shy
-first-time visitor ends up performing. Everything runs in the browser, with no server.
+## The intent
 
-## Before you change anything
+Semiconductor is a web page where you wave your arms and an orchestra of light follows you. It revives Google's 2018 experiment
+Semi-Conductor in Vedansh's own way, from nothing. It's judged by one thing: whether a slightly shy first-time visitor ends up
+performing. So nobody fails, everything can be skipped, and the applause is always warm. More in [goals](docs/project/goals.md).
 
-1. Read [docs/project/goals.md](docs/project/goals.md), then [docs/project/tasks.md](docs/project/tasks.md).
-2. Check [docs/project/decisions.md](docs/project/decisions.md) before reopening a question. Many were settled,
-   with reasons.
-3. For how it looks and feels, read [DESIGN.md](DESIGN.md) and keep its table of techniques true.
+## The design technique
+
+- **Everything is drawn from numbers.** No model files. Halls, instruments and players are built in code with three.js, so the page
+  is light and the look is one thing. Players are bodies of light, because light can show loudness, section and mood.
+- **The orchestra predicts.** A beat is the lowest point of a stroke. Players don't jump to each one: they expect the next and lean
+  toward you when the two disagree, as real players do. That hides the delay of a camera.
+- **Your own eyes first.** You see the hall as the conductor, with your camera picture beside it to show that you're followed.
+- **Plain, warm words,** the look of a printed concert programme, dark wood, brass and cream.
+
+The rules and the table of techniques are in [DESIGN.md](DESIGN.md). What was decided, and turned down, is in
+[decisions](docs/project/decisions.md).
+
+## How it runs
+
+Everything runs in the browser, with no server. Camera picture, to body points (MediaPipe pose), to beats, loudness and direction
+(`src/conduct/gestures.ts`), to a position in the score (`follower.ts`), to recorded notes (`src/audio`), to the stage (`src/stage`).
+`src/main.ts` ties it together. TypeScript, Vite, three.js, Web Audio.
+
+## Why this way, and what could be better
+
+- **The browser's own audio, not WebAssembly or Rust.** Measured: our own code takes about 0.01 ms per picture, and compiled sound
+  code only matches what the browser already does. The full results, how to run them again, and nine ranked ideas for contributors
+  are in the benchmark page, which waits as `docs/project/patches/3-benchmarks.patch`.
+- **Body points, not fingers.** The beat comes from the arms. Whether hand tracking is worth its cost hasn't been measured.
+- **Never tested:** a real graphics card, Safari, Firefox, and by ear. Help there is worth more than new features.
 
 ## Run, test, release
 
-- `npm install`, then `npm run dev`. Node 22.12 or newer.
-- `npm test`, then `npm run build`, before every push.
-- Work on `next`. Merge to `main` in tested batches. `main` is what goes live, on every push, once a host is
-  connected.
-- A machine without a graphics card draws a few frames a second. Don't judge smoothness on one.
+- Node 22.12 or newer. `npm install`, `npm run dev`. The camera needs `localhost` or `https`.
+- `npm test`, `npx tsc --noEmit` and `npm run build` before every push.
+- `next` is for work, `main` for what's tested and complete. `main` is what goes live once a host is connected.
+- `?debug` in the address puts the app's parts on `window.semiconductor`. Others: `?piece=ode&place=stone&way=keys&quality=light`.
 
 ## Rules
 
 **Commits**
-- Author and committer are the repository's owner, with GitHub's private address and no co-author lines.
-  In a fresh clone:
+- Author and committer are the repository's owner, with GitHub's private address. No co-author lines, and no name of an AI tool anywhere
+  in a commit. In a fresh clone:
   `git config user.name "Vedansh Tripathi" && git config user.email "92399093+theDeviser@users.noreply.github.com" && git config commit.gpgsign false`
-- No other email address goes into a commit or a file.
+- Switch off your tool's own commit attribution before you start. No other email address goes into a commit or a file.
 - Say in a commit what changed for the person using it.
 
 **What may go in**
 - No code, artwork or branding from Google's Semi-Conductor, and no code from other orchestra projects.
-- Every sound and score needs a licence that allows redistribution. Record it in [CREDITS.md](CREDITS.md) in the
-  same commit, and keep `src/ui/credits.ts` in step.
-- Camera frames never leave the browser. Don't add uploads, analytics or remote models.
-- No passwords, private addresses, account details or paths from your own machine.
+- Every sound and score needs a licence that allows redistribution. Record it in [CREDITS.md](CREDITS.md) and `src/ui/credits.ts`.
+- Camera pictures never leave the browser. Nothing is counted before a visitor's yes, and never a typed name.
+- No passwords, private keys, account details, or paths from your own machine.
+- No light may flash more than three times a second over a tenth of the screen.
 
 **What waits for Vedansh**
-- Anything public: opening the repository, letting search engines in, posts, the research paper and the name
-  on it.
-- Accounts, sign-ins, terms, spending, and the repository's settings.
-- A new feature, or a change to the design, that isn't in the task list. Fixing plain confusion is fine.
+- Anything public: opening the repository, going live, search engines, posts, the licence. Accounts, sign-ins, terms, spending.
 
 **Being honest**
-- Say what was checked and how, and what wasn't. [docs/project/checks.md](docs/project/checks.md) is the record.
-- What an AI agent says it felt is a description, not proof of a feeling. Never use it as a review.
-- Write for people: plain words, short sentences, the name Semiconductor.
+- Say what was checked and how, and what wasn't. [checks.md](docs/project/checks.md) is the record.
+- What an AI agent says it felt is a description, never a review.
 
 ## When you finish something
 
-Update [docs/project/tasks.md](docs/project/tasks.md) in the same push. It's the only task list. If you
-decided something, add a line to the decisions. If you checked something, add it to the checks. If you
-add, move or remove a folder or an important file, update [llms.txt](llms.txt).
+Update [tasks.md](docs/project/tasks.md) in the same push. Add decisions to decisions.md and checks to checks.md. If you add, move or
+remove a folder or an important file, update [llms.txt](llms.txt). Keep README, DESIGN.md and the help texts true.

@@ -614,6 +614,7 @@ export class Stage {
     // up close a full orchestra is a lot of light, and it mustn't fog the picture
     if (this.glare) { const goal = this.you.first ? 0.17 : this.view === 'film' ? 0.32 : 0.42; this.glare.strength += (goal - this.glare.strength) * (1 - Math.exp(-dt * 3)); this.renderer.toneMappingExposure += ((this.you.first ? 0.98 : 1.22) - this.renderer.toneMappingExposure) * (1 - Math.exp(-dt * 3)); }
     if (this.finish) { const f = this.finish.uniforms; f.uTime.value = t; f.uFocus.value = this.focus; f.uLens.value = this.curtainCloth.open > 0.98 ? this.lensNow : 0; f.uAspect.value = this.camera.aspect; (f.uNearFar as { value: unknown }).value = this.nearFar.set(this.camera.near, this.camera.far); f.tDepth.value = this.composer?.readBuffer.depthTexture ?? null; }
+    if (this.blind) return;
     if (this.composer) this.composer.render(dt); else this.renderer.render(this.scene, this.camera);
     this.pace(dt);
   }
@@ -652,6 +653,8 @@ export class Stage {
     this.stepsDown++;
     this.resize();
   }
+  /** Something else covers the whole screen, so nothing has to be drawn. */
+  blind = false;
   /** Set when a test or the address bar has chosen a quality. */
   locked = false;
   stepsDown = 0;

@@ -1,6 +1,7 @@
 import { CONDUCTOR, NAME, REVIVAL, SEMI, TAGLINE } from '../brand';
 import { REPO, SITE } from '../site';
 import type { settle } from '../site';
+import { HEART } from '../ui/heart';
 import featured from './featured.json';
 
 /** What the building step puts into the pages: the head, the way around, and only those parts that are ready to be shown. */
@@ -24,8 +25,8 @@ const show = (list: Featured[]) => list.filter((f) => /^https:\/\/[\w.-]+\.[a-z]
 
 /** `<!--if donate-->…<!--else-->…<!--end-->` keeps one side. */
 export function fill(html: string, page: string, address: string, s: Site = SITE, list: Featured[] = featured): string {
-  const is: Record<string, boolean> = { donate: !!s.donate, contact: !!s.contact, partner: !!s.partner, code: s.repositoryOpen, research: s.researchOpen, forms: !!s.perform, counting: !!s.posthog.key, arrivals: s.posthog.countArrivals, hostcounts: s.cloudflareCounts, featured: !!show(list), quiet: !s.posthog.key && !s.cloudflareCounts };
-  const words: Record<string, string> = { SITE: address, NAME, TAGLINE, REVIVAL, SEMI, CONDUCTOR, REPO, DONATE: safe(s.donate), CONTACT: safe(s.contact), IDEA: safe(s.idea), PERFORM: safe(s.perform), PROBLEM: safe(s.problem), PARTNER: safe(s.partner), FEATURED: show(list), NAV: nav(page), FOOT: foot, WHERE: /\/\/us\./.test(s.posthog.host) ? ', on computers in the United States' : /\/\/eu\./.test(s.posthog.host) ? ', on computers in Europe' : '', POLICY: policy(s, page === 'index') };
+  const is: Record<string, boolean> = { give: s.give, sponsor: !!s.sponsor, coffee: !!s.coffee, contact: !!s.contact, partner: !!s.partner, code: s.repositoryOpen, research: s.researchOpen, forms: !!s.perform, counting: !!s.posthog.key, arrivals: s.posthog.countArrivals, hostcounts: s.cloudflareCounts, featured: !!show(list), quiet: !s.posthog.key && !s.cloudflareCounts };
+  const words: Record<string, string> = { SITE: address, NAME, TAGLINE, REVIVAL, SEMI, CONDUCTOR, REPO, SPONSOR: safe(s.sponsor), COFFEE: safe(s.coffee), HEART: `<svg class="heart" viewBox="0 0 24 24" aria-hidden="true"><path d="${HEART}"/></svg>`, CONTACT: safe(s.contact), IDEA: safe(s.idea), PERFORM: safe(s.perform), PROBLEM: safe(s.problem), PARTNER: safe(s.partner), FEATURED: show(list), NAV: nav(page), FOOT: foot, WHERE: /\/\/us\./.test(s.posthog.host) ? ', on computers in the United States' : /\/\/eu\./.test(s.posthog.host) ? ', on computers in Europe' : '', POLICY: policy(s, page === 'index') };
   let out = html, was = '';
   while (was !== out) { was = out; out = out.replace(/<!--if (\w+)-->((?:(?!<!--if )[\s\S])*?)<!--end-->/g, (_, k: string, body: string) => { if (!(k in is)) throw new Error(`No such condition: ${k}`); const [yes, no = ''] = body.split('<!--else-->'); return is[k] ? yes : no; }); }
   return out.replace(/%([A-Z]+)%/g, (all, k: string) => words[k] ?? all);

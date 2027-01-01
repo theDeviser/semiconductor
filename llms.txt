@@ -10,6 +10,7 @@ This file is the map of the repository. How to work in it, and the rules, are in
 - [Goals](docs/project/goals.md): what this is for, and how to judge an idea
 - [Tasks](docs/project/tasks.md): the only task list: now, next, Vedansh's, after launch, done
 - [Decisions](docs/project/decisions.md): what was decided, when, why, and what was turned down
+- [Handoff](docs/project/handoff.md): where the work stands on 1 January 2027, the open work in order, and what only Vedansh can supply
 - [Going live](docs/project/going-live.md): the exact steps on Cloudflare, the switches, and what a visitor costs
 - [Checks](docs/project/checks.md): what has been tested, how, and what nobody has checked
 

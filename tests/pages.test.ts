@@ -7,23 +7,23 @@ import { fill, policy } from '../src/pages/shell';
 import { built, settle, withBuilt } from '../src/site';
 import type { Settings } from '../src/site';
 
-const none: Settings = { donate: '', contact: '', lettersOpen: false, repositoryOpen: false, researchOpen: false, posthog: { key: '', host: 'https://eu.i.posthog.com', countArrivals: true }, cloudflareCounts: false };
-const all: Settings = { ...none, donate: 'https://example.org/give', contact: 'hello@example.org', lettersOpen: true, repositoryOpen: true, researchOpen: true, posthog: { ...none.posthog, key: 'phc_1234567890abcdef' }, cloudflareCounts: true };
+const none: Settings = { sponsor: '', coffee: '', contact: '', lettersOpen: false, repositoryOpen: false, researchOpen: false, posthog: { key: '', host: 'https://eu.i.posthog.com', countArrivals: true }, cloudflareCounts: false };
+const all: Settings = { ...none, sponsor: 'https://example.org/give', coffee: 'https://example.org/cup', contact: 'hello@example.org', lettersOpen: true, repositoryOpen: true, researchOpen: true, posthog: { ...none.posthog, key: 'phc_1234567890abcdef' }, cloudflareCounts: true };
 const PAGES = ['index', 'support', 'community', 'next', 'privacy', 'score'], html = (p: string, s: Settings) => fill(readFileSync(`${p}.html`, 'utf8'), p, './', settle(s), []);
 
 test('every page is complete with nothing filled in, and with everything filled in', () => {
   for (const s of [none, all]) for (const p of PAGES) { const h = html(p, s); expect(h, p).not.toMatch(/%[A-Z]+%|<!--(if|else|end)|undefined|href=""/); expect(h, p).toContain('noindex'); }
 });
 test('what is empty doesn’t show, and with no key nothing may leave the page', () => {
-  expect(html('support', none)).not.toMatch(/Donate|mailto:|github\.com/); expect(html('support', all)).toContain('https://example.org/give');
+  expect(html('support', none)).not.toMatch(/Sponsor|coffee|mailto:|github\.com/); expect(html('support', all)).toContain('https://example.org/give');
   expect(html('community', none)).not.toContain('Send your link'); expect(html('community', all)).toContain('issues/new?template=performance.yml');
   expect(html('privacy', none)).toContain('The page itself counts nothing'); expect(html('privacy', none)).not.toContain('PostHog'); expect(html('privacy', all)).toContain('PostHog');
   for (const app of [true, false]) { expect(policy(settle(none), app)).not.toMatch(/https?:/); expect(policy(settle(all), app)).toContain('connect-src \'self\'' + (app ? ' data: blob:' : '') + ' https://eu.i.posthog.com'); }
 });
 test('a slip in the settings switches a thing off instead of breaking the page', () => {
-  const s = settle({ ...all, donate: 'javascript:alert(1)', contact: 'not an address', posthog: { key: 'phc_1234567890abcdef', host: "https://evil.example; script-src *", countArrivals: true } });
-  expect([s.donate, s.contact, s.posthog.key, s.posthog.host]).toEqual(['', '', '', '']);
-  expect(settle({ ...all, donate: 'https://x.org/"onload=' }).donate).toBe('');
+  const s = settle({ ...all, sponsor: 'javascript:alert(1)', contact: 'not an address', posthog: { key: 'phc_1234567890abcdef', host: "https://evil.example; script-src *", countArrivals: true } });
+  expect([s.sponsor, s.contact, s.posthog.key, s.posthog.host]).toEqual(['', '', '', '']);
+  expect(settle({ ...all, coffee: 'https://x.org/"onload=' }).coffee).toBe('');
 });
 test('the settings in the repository hold no work address and no secret', () => { expect(JSON.stringify(raw)).not.toMatch(/paytm/i); expect(settle(raw as Settings)).toBeTruthy(); });
 test('only approved links with a proper address are featured, and names can’t carry code', () => {
@@ -36,12 +36,12 @@ test('counting: as it ships nothing goes out before a yes, not even an arrival',
 });
 test('only giving, supporting and the way home are counted among the links, by name and never by address', () => {
   const s = settle(all), at = 'https://semiconductor.vedansh.cv/support.html', p = (h: string, page = 'support', main = true) => press(h, at, page, main, s);
-  expect(p(s.donate)).toEqual({ event: 'donate_click', about: { place: 'support' } }); expect(p(s.donate, 'support', true)).not.toEqual(press(s.donate, at, 'support', true, settle(none)));
+  expect(p(s.sponsor)).toEqual({ event: 'donate_click', about: { to: 'sponsor', place: 'support' } }); expect(p(s.coffee)?.about.to).toBe('coffee'); expect(press(s.sponsor, at, 'support', true, settle(none))).toBeNull();
   expect(p('https://vedansh.cv/', 'the hall')).toEqual({ event: 'vedansh_click', about: { place: 'the hall' } }); expect(p('https://semiconductor.vedansh.cv/privacy.html', 'the hall')).toBeNull();
   expect(p('https://semiconductor.vedansh.cv/support.html', 'the hall')?.about).toEqual({ link: 'support page', place: 'the hall' });
   expect(p(s.idea)?.about.link).toBe('idea'); expect(p(s.partner)?.about.link).toBe('partner'); expect(p('https://semiconductor.vedansh.cv/community.html')?.about.link).toBe('community'); expect(p('https://semiconductor.vedansh.cv/community.html', 'support', false)).toBeNull();
   expect(p('https://github.com/theDeviser/semiconductor')?.about.link).toBe('code'); expect(p('https://example.org/elsewhere')).toBeNull(); expect(p('not an address')).toBeNull();
-  expect(JSON.stringify([p(s.partner), p(s.idea), p(s.donate)])).not.toMatch(/https?:|@|mailto/);
+  expect(JSON.stringify([p(s.partner), p(s.idea), p(s.sponsor)])).not.toMatch(/https?:|@|mailto/);
 });
 test('counting: a no is a no, a browser’s no is a no, and what people did needs a yes', () => {
   expect(may('arrival', '', {}, true)).toBe(true); expect(may('arrival', '', {}, false)).toBe(false); expect(may('arrival', 'no', {}, true)).toBe(false);

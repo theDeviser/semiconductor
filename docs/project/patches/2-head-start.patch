@@ -1,0 +1,197 @@
+diff --git a/DESIGN.md b/DESIGN.md
+index cd428a0..53f060f 100644
+--- a/DESIGN.md
++++ b/DESIGN.md
+@@ -81,6 +81,9 @@ The first screen is under 1 MB. A piece then brings 5 to 14 MB of sound, and the
+ Second takes of the same note arrive after the music has begun, and phones do without them. Keep it that way:
+ hosting is paid by the gigabyte.
+ 
++The piece on the title starts to arrive once somebody moves the mouse or presses a key there, so that the curtain
++needn't wait for it. Phones, and people who have asked their browser to save data, wait until they begin.
++
+ ## The title and the curtain
+ 
+ - **One way in.** The title has a name, a button and one sentence: "Tonight: Ode to Joy in the wooden hall, conducted by you
+diff --git a/src/audio/sampler.ts b/src/audio/sampler.ts
+index 84030f6..78d97ac 100644
+--- a/src/audio/sampler.ts
++++ b/src/audio/sampler.ts
+@@ -36,6 +36,47 @@ export interface Player {
+   shift: number;
+ }
+ 
++let book: Promise<Manifest> | null = null;
++const openBook = (): Promise<Manifest> => (book ??= fetchRetry(asset('samples/manifest.json')).then((b) => JSON.parse(new TextDecoder().decode(b)) as Manifest).catch((e) => { book = null; throw e; }));
++
++/** What a piece needs: every instrument's long and short notes, and any other way of playing that is written. */
++function needs(m: Manifest, insts: Inst[], arts: Map<string, Set<string>>): [string, string][] {
++  const out: [string, string][] = [];
++  for (const f of new Set(insts.map(fileOf))) for (const art of Object.keys(m[f].clips)) {
++    if (art.endsWith('.more')) continue;
++    // short notes are always useful: quick long notes borrow them
++    if (art === 'sus' || art === 'stac' || arts.get(f)?.has(art)) out.push([f, art]);
++  }
++  return out;
++}
++
++/** Recordings fetched while the title is showing, still packed, until the instruments ask for them. */
++const early = new Map<string, Promise<ArrayBuffer>>();
++let errand = 0;
++/** Fetches a piece's recordings ahead of time, three at once. A newer call, or `stopEarly`, ends it after the ones on their way. */
++export async function fetchEarly(insts: Inst[], arts: Map<string, Set<string>>, have: (file: string, art: string) => boolean): Promise<void> {
++  const mine = ++errand;
++  try {
++    const queue = needs(await openBook(), insts, arts).filter(([f, a]) => !have(f, a)).map(([f, a]) => asset(`samples/${f}.${a}.bin`));
++    if (mine !== errand) return;
++    for (const url of early.keys()) if (!queue.includes(url)) early.delete(url);
++    const work = async () => {
++      for (let url = queue.shift(); url && mine === errand; url = queue.shift()) {
++        if (early.has(url)) continue;
++        const got = fetchRetry(url); early.set(url, got);
++        await got.catch(() => { if (early.get(url!) === got) early.delete(url!); });
++      }
++    };
++    await Promise.all([work(), work(), work()]);
++  } catch { /* it's only a head start: the piece fetches what is missing */ }
++}
++export const stopEarly = (): void => { errand++; };
++/** Takes what came early, or fetches it now. */
++async function take(url: string): Promise<ArrayBuffer> {
++  const got = early.get(url); early.delete(url);
++  return (got && (await got.catch(() => null))) || fetchRetry(url);
++}
++
+ export class Sampler {
+   private manifest!: Manifest;
+   private zones = new Map<string, Map<string, Zone[]>>();
+@@ -45,19 +86,12 @@ export class Sampler {
+   constructor(private ctx: BaseAudioContext) {}
+ 
+   async open(): Promise<void> {
+-    this.manifest ??= await (await fetch(asset('samples/manifest.json'))).json();
++    this.manifest ??= await openBook();
+   }
+ 
+   /** The recordings a piece needs that aren't here yet, by instrument and way of playing. */
+   private missing(insts: Inst[], arts: Map<string, Set<string>>): [string, string][] {
+-    const out: [string, string][] = [];
+-    for (const f of new Set(insts.map(fileOf))) for (const art of Object.keys(this.manifest[f].clips)) {
+-      if (art.endsWith('.more')) continue;
+-      // short notes are always useful: quick long notes borrow them
+-      if (art !== 'sus' && art !== 'stac' && !arts.get(f)?.has(art)) continue;
+-      if (!this.zones.get(f)?.has(art)) out.push([f, art]);
+-    }
+-    return out;
++    return needs(this.manifest, insts, arts).filter(([f, art]) => !this.holds(f, art));
+   }
+ 
+   /** Second takes of the same notes, so that repeats don't sound stamped. Quietly, once the music is on its way. */
+@@ -71,7 +105,7 @@ export class Sampler {
+   private extra = new Set<string>();
+ 
+   private async fetchZones(f: string, name: string): Promise<Zone[]> {
+-    const raw = await fetchRetry(asset(`samples/${f}.${name}.bin`)), limit = name === 'sus' ? 60 : 25;
++    const raw = await take(asset(`samples/${f}.${name}.bin`)), limit = name === 'sus' ? 60 : 25;
+     return Promise.all(this.manifest[f].clips[name].map(async ([off, len, key, cents, layer, from, to, quiet]) => ({ key, cents: Math.max(-limit, Math.min(limit, cents)), layer, from, to, gain: Math.min(3, quiet), buffer: await this.ctx.decodeAudioData(raw.slice(off, off + len)) })));
+   }
+ 
+@@ -91,6 +125,9 @@ export class Sampler {
+     progress(1);
+   }
+ 
++  /** Whether these recordings are already unpacked. */
++  holds(file: string, art: string): boolean { return !!this.zones.get(file)?.has(art); }
++
+   has(inst: Inst): boolean { return this.zones.has(fileOf(inst)); }
+ 
+   private pick(file: string, art: string, pitch: number, loud: number, shift: number): Zone | null {
+diff --git a/src/main.ts b/src/main.ts
+index 33bcfcf..fa3559f 100644
+--- a/src/main.ts
++++ b/src/main.ts
+@@ -3,6 +3,7 @@ import { SecondScreen } from './ui/second';
+ import { GROUP } from './types';
+ import { loadIndex, loadScore, marking, writtenLevel, writtenRate } from './score';
+ import { Orchestra, SEATS } from './audio/orchestra';
++import { fetchEarly, stopEarly } from './audio/sampler';
+ import { Camera } from './conduct/camera';
+ import { AutoConductor } from './conduct/figure';
+ import { calls, Entries, Lines, SIDE, sounding, Temper, upper } from './company';
+@@ -89,6 +90,16 @@ function seat(): void {
+   ui.orchestra(size, players());
+ }
+ 
++// The recordings of the chosen piece come while you're still at the title, so that the curtain needn't wait for them.
++// Only on a computer, once someone is there, and never for people who save data.
++let someone = false, startSoon = 0;
++function headStart(): void {
++  clearTimeout(startSoon); stopEarly();
++  if (!someone || touch || (navigator as { connection?: { saveData?: boolean } }).connection?.saveData) return;
++  startSoon = window.setTimeout(() => { if (phase === 'house' && score) void fetchEarly(insts(), Orchestra.arts(score), (f, a) => !!band?.sampler.holds(f, a)); }, 600);
++}
++for (const k of ['pointermove', 'pointerdown', 'keydown'] as const) addEventListener(k, () => { if (!someone) { someone = true; if (score) headStart(); } }, { once: true, passive: true });
++
+ let picking = 0;
+ async function pick(id: string): Promise<void> {
+   const mine = ++picking;
+@@ -97,7 +108,7 @@ async function pick(id: string): Promise<void> {
+   ui.pick(piece); ui.key(keyName(piece, key));
+   const s = id === 'own' ? mineScore! : await loadScore(id);
+   if (mine !== picking) return;
+-  score = s; silent = null;
++  score = s; silent = null; headStart();
+   if (!stage.place) await stage.setPlace(place);
+   await dim(0.12);
+   if (mine !== picking) return;
+@@ -224,6 +235,7 @@ async function begin(listen: boolean): Promise<void> {
+   if (!score || phase === 'loading') return;
+   countLast();
+   const mine = ++run;
++  clearTimeout(startSoon); stopEarly();
+   if (!onlyFriends) turns = [];
+   onlyFriends = false; turn = 0;
+   listening = listen;
+diff --git a/tests/early.test.ts b/tests/early.test.ts
+new file mode 100644
+index 0000000..c9bdccb
+--- /dev/null
++++ b/tests/early.test.ts
+@@ -0,0 +1,38 @@
++import { readFileSync } from 'node:fs';
++import { beforeEach, expect, it } from 'vitest';
++import { Orchestra } from '../src/audio/orchestra';
++import { fetchEarly, Sampler, stopEarly } from '../src/audio/sampler';
++import { parseScore } from '../src/score';
++
++// the title screen gives a piece a head start. Nothing may be fetched twice, and nothing may be missing
++const PUBLIC = new URL('../public/', import.meta.url);
++const asked: string[] = []; let broken = false;
++beforeEach(() => {
++  asked.length = 0; broken = false;
++  Object.assign(globalThis, {
++    document: { baseURI: 'http://here/' },
++    fetch: async (url: string) => { const name = new URL(url).pathname.slice(1); asked.push(name); if (broken) return { ok: false, status: 503 }; const b = readFileSync(new URL(name, PUBLIC)); return { ok: true, arrayBuffer: async () => b.buffer.slice(b.byteOffset, b.byteOffset + b.length) }; },
++  });
++});
++const piece = (id: string) => { const s = parseScore(JSON.parse(readFileSync(new URL(`scores/${id}.json`, PUBLIC), 'utf8'))); return { insts: s.parts.map((p) => p.inst), arts: Orchestra.arts(s) }; };
++const sampler = () => new Sampler({ decodeAudioData: async () => ({}) } as unknown as BaseAudioContext);
++const play = async (p: ReturnType<typeof piece>) => { const s = sampler(); await s.open(); await s.load(p.insts, p.arts, () => {}); return p.insts.every((i) => s.has(i)); };
++
++it('uses what came early, and asks for it only once', async () => {
++  const p = piece('ode');
++  await fetchEarly(p.insts, p.arts, () => false);
++  const before = asked.length;
++  expect(before).toBeGreaterThan(10);
++  expect(await play(p)).toBe(true);
++  expect(asked.length).toBe(before);
++});
++it('changes its mind with you', async () => {
++  const a = piece('ode'), b = piece('spring');
++  void fetchEarly(a.insts, a.arts, () => false); await fetchEarly(b.insts, b.arts, () => false); stopEarly();
++  expect(await play(b)).toBe(true);
++});
++it('loads the piece even if the head start failed', async () => {
++  const p = piece('nachtmusik');
++  broken = true; const going = fetchEarly(p.insts, p.arts, () => false); await new Promise((r) => setTimeout(r, 50)); stopEarly(); broken = false; await going;
++  expect(await play(p)).toBe(true);
++});
