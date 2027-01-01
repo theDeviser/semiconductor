@@ -34,8 +34,8 @@ Times are the page's own. It stands still while an agent thinks, so hesitation d
 | Made a clip | No | Yes, and saved it | No |
 | Second piece | No | Began the Fifth, left after 13 s | No |
 
-**A fault in our test.** Mina and Theo ran at the same time on one computer without a graphics card. The camera was read so slowly that about
-four in ten of Mina's strokes and half of Theo's were never seen. Ilse ran alone, and nearly all were. So what Mina and Theo say about
+**A fault in our test.** Mina and Theo ran at the same time on one computer without a graphics card. The camera was read so slowly that during
+the first piece about half of Mina's strokes (66 of some 135 were read) and six in ten of Theo's (119 of some 296) were never seen. Ilse ran alone, and nearly all were. So what Mina and Theo say about
 speed tells us about slow computers, not about the app at its best. It did uncover a real weakness there, fixed below.
 
 ## What more than one of them said
@@ -47,7 +47,7 @@ speed tells us about slow computers, not about the app at its best. It did uncov
 | Hints that contradict the music | ● | ● | ● | **Fixed.** A hint waits until the music agrees with it, and names a section that is playing |
 | "Entries you cued, 1 of 3" | ● | ● | ● | **Fixed.** It names the sections you brought in |
 | "Holding" while still swinging | | ● | | **Fixed.** If the camera misses beats but the arms still move, they play on |
-| Practice praised a held note that wasn't held | ● | | ● | **Fixed.** It needs real stillness, and the chord comes back if it slips by |
+| Practice praised a held note that wasn't held. Mina did keep still, but the note was already over | ● | | ● | **Fixed.** It needs real stillness, and the chord comes back if it slips by |
 | No word after saving the clip | | ● | | **Fixed.** The button says "Saved" and where to look |
 | The numbers at the end are hard to read | ● | | ● | **Fixed.** They have a dark band behind them |
 | Ode to Joy is too quiet for a first piece | ● | ● | ● | For Vedansh. The planned experiment tests the Fifth instead |

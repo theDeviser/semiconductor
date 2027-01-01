@@ -13,7 +13,11 @@ As of 30 December 2026, for the version named "Name it Semiconductor". Add to it
 | Layout | Six laptop and phone sizes, all three places | Fits |
 | The clip | Five made at a realistic frame rate, two at slowed speeds | Whole, with sound |
 | Hosting | Cloudflare's own test tool, and a clean copy built from nothing | Headers, 404 page and camera all right. No request leaves the site |
-| Weight | Measured | First screen 0.94 MB |
+| Weight | The finished build, compressed as a host does it, 1 January | First screen 0.4 MB, a piece 10 to 12 MB |
+| Title film, curtain, notes, hearts and light in the bodies | The flash measurement again in all three places, hands still | At most 0.2% of the screen |
+| The second screen | A real second window: keys pressed in it, reload, full screen, closing it, and a browser that refuses it | All right, in one browser |
+| The letter | Laptop and phone, for a real performance by keys | Reads well. Long names and other scripts only partly tried |
+| Dropping a file while the orchestra plays | One MIDI file | The performance makes way, and the file opens |
 | Scores | The five from uploaders, by comparing players with each other | 44 corrections, a few of them judgement |
 | Flashing lights | The whole orchestra striking 3.6, 5 and 8 chords a second, filmed frame by frame, in all three places. Our rule: no more than three flashes a second over a tenth of the screen | Before, about 17% of the screen flashed at five a second. Now under 1% in every view while the conductor's hands are still |
 | Your own hands, seen through your own eyes | The same, with both arms beating five times a second | 15 to 19% changes that fast, all of it the arms themselves. That's 300 beats a minute with full strokes, more than people can keep up |

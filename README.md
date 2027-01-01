@@ -58,6 +58,10 @@ left and right pick a side, V changes the view and Esc stops.
 | --- | --- |
 | ![Your own glowing arms, the stand and the players, in the stone theatre](docs/own.jpg) | ![The conductor's score with the current bar lit, and the players above it](docs/score.jpg) |
 
+After the bow, the house writes to you: what you really did, a line from the composer, and a wax seal.
+
+<p align="center"><img src="docs/letter.jpg" width="420" alt="A letter on old paper under a wax seal, to Vedansh, Conductor"></p>
+
 ## Run it
 
 You need [Node.js](https://nodejs.org) 22.12 or newer, and a recent Chrome, Edge, Safari or Firefox.
@@ -75,7 +79,7 @@ Open the address it prints. Browsers only allow the camera on `localhost` or an 
 both put every push to `main` live:
 
 - **Cloudflare Pages:** connect the repository, with production branch `main`, build command
-  `npm run build` and output directory `dist`.
+  `npm run build` and output directory `dist`. [Every step is here](docs/project/going-live.md).
 - **Netlify:** import the repository. `netlify.toml` answers the rest.
 
 Both read the camera, caching and search engine rules from `public/_headers`. With a domain of your own,
@@ -100,8 +104,8 @@ scores were made.
 
 ## Privacy
 
-The camera picture is read in your browser and thrown away. Your name, your music files and your clips
-stay on your device too. A security policy stops the page from talking to any other server.
+The camera picture is read in your browser and thrown away. Your name, your music files, your letter and
+your clips stay on your device too. A security policy stops the page from talking to any other server.
 
 Visitor counting is built in and switched off: it does nothing until a key is put in `site.json`. The page
 `privacy.html` says exactly what is counted then, and changes with the settings.

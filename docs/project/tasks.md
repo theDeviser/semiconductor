@@ -1,16 +1,11 @@
 # Tasks
 
 The one place where the work is tracked. Update it whenever something starts or ends.
-Last updated: 31 December 2026, 12:40 UTC.
+Last updated: 1 January 2027, 05:00 UTC.
 
 ## Now
 
-Small steps, each on `main` as soon as it works, so that Vedansh can stop and publish at any point. Two branches, no more.
-
-1. **Real key pictures and a short help on every control.**
-2. **Easier music of your own:** drop a file anywhere, and links to open libraries.
-3. **One letter at the end,** in an old royal style, with the note and the quotation in it, to save.
-4. **Exact Cloudflare steps,** and what each visitor costs.
+Everything Vedansh asked for on 31 December is on `main`. Two branches, no more. Small steps, each on `main` as soon as it works.
 
 ## Waiting for Vedansh's word
 
@@ -32,22 +27,22 @@ Small steps, each on `main` as soon as it works, so that Vedansh can stop and pu
 
 ## Vedansh's
 
-- **Put it online.** Either host works.
-  - *Cloudflare Pages:* Workers & Pages, Create application, continue to Pages, import the Git repository and allow only
-    this one. Production branch `main`, framework preset None, build command `npm run build`, output directory `dist`.
-  - *Netlify:* add a new project, import the repository, and leave everything as it's filled in.
-  - *Own domain:* add it at the host, then a `CNAME` record named `semiconductor` that points to the address the
-    host gave. Set `SITE_URL` to the full address, so that shared links show their picture.
-  - Other branches also get a public preview address on Cloudflare, unless that's turned off in the build settings.
+- **Put it online,** by the steps in [going-live.md](going-live.md). Netlify works too: add a new project, import the repository,
+  and leave everything as it's filled in.
 - **Send the address.** It then gets a live test: camera, sounds, a full performance, headers.
 - **Try it and listen,** on a laptop with a camera. Nobody has judged the sound by ear yet, or the trailer's.
 - **Repository settings:** paste the description below, and delete the empty `tutti` repository.
 - **`site.json`:** the donation link, whether letters may come to the contact address, and the PostHog key.
-- **Decide:** the tagline, the web address, a contact address if wanted, and when to let search engines in.
+- **Decide:** when to let search engines in.
 - **Launch post,** crediting the original makers.
 
 > Wave your arms and conduct an orchestra, right in your browser. A revival of Google's 2018 experiment, with real recorded
-> instruments, fifteen famous pieces and three places, in the browser.
+> instruments, fifteen famous pieces and three halls. Made to spread creativity.
+
+Once it's public, with the licence in:
+
+> Wave your arms and conduct an orchestra, right in your browser. Open to read, learn from and build on, for non-commercial
+> use. Made to support creators, with thanks to the Google Creative Lab team who made the first one in 2018.
 
 ## After launch
 

@@ -28,7 +28,7 @@ unless Vedansh says otherwise. The newest decision wins.
 | --- | --- | --- | --- |
 | 14:20 | V: it's called Semiconductor, everywhere | It had been asked for from the start. "Tutti" was only a working name | Tutti, Downbeat, Ictus, Podium |
 | 14:27 | V: "Style 1", the concert programme | See [docs/brand](../brand/README.md) | Warm revival, Modern stage |
-| 14:27 | A: tagline "Raise your hands. Wake the orchestra." | **Not confirmed by Vedansh yet** | "An orchestra that follows your hands." |
+| 14:27 | A: tagline "Raise your hands. Wake the orchestra." | Replaced on 31 Dec by V's wish for a line like the original's: "Wave your arms. Conduct an orchestra, right in your browser." | "An orchestra that follows your hands." |
 | 31 Dec | V: the name gets a motion like baton strokes that cut the letters at irregular moments | It should feel like conducting | One steady wave running through it |
 | 14:27 | The byline is "A revival of Google's 2018 experiment, by Vedansh" | Credits the source without claiming a link with Google | |
 | 14:20 | The original makers are credited by name, in Google's own words | Vedansh wants them clearly credited. See [CREDITS.md](../../CREDITS.md) | Listing anyone's email address |
@@ -60,6 +60,22 @@ unless Vedansh says otherwise. The newest decision wins.
 | 31 Dec | V: today's effort goes to what matters most | The film with friends stays a script for now, and the current trailer is enough | |
 | 16:02 | V: follow-up rounds are free to run, if each is announced first | At most three, sooner if a round shows nothing new | |
 
+## 31 December: what the first use on a laptop changed
+
+| Decision | Why | Turned down |
+| --- | --- | --- |
+| V: a title screen with one way in, the choices behind it | The first page was cluttered | Everything on one page |
+| V: a curtain, the hall and its players, then into your own eyes | An evening should begin | |
+| V: your own camera picture with your arms drawn on it is always there, with the move to make beside it | People have to see that they're followed | |
+| V: playful lists for friends, no scores | It's for fun | Points and ranks |
+| V: one letter at the end in an old royal style, "from the Semiconductor by Vedansh" | As dukes and kings once wrote to musicians | A plain note |
+| A: nothing in the letter is made up. Its praise rests on what was measured, and its quotation has a source | It goes out with a name under it | |
+| V: the score on a second screen | So the view isn't a choice between players and notes | |
+| V: links to open music libraries | A. chose OpenScore (CC0) and Mutopia (terms on each page), since both state their licence | Libraries that don't say |
+| A: Google DeepMind isn't named | The original's page credits Google Creative Lab, Sydney, and nothing found ties DeepMind to it | |
+| V: semiconductor.vedansh.cv | | |
+| V: no MIT licence. Free for play and creativity, not for making money | | |
+
 ## This repository
 
 | Time | Decision | Why | Turned down |
@@ -71,7 +87,7 @@ unless Vedansh says otherwise. The newest decision wins.
 
 ## Still open
 
-- The tagline, the web address, and the licence for the code: decided to be a non-commercial one, added on the day it goes public.
+- The licence for the code: decided to be a non-commercial one, added on the day it goes public.
 - Whether to make a Google AI Studio edition. It could please Google's team, but it would be a second version to
   keep up. Nothing is planned.
 - When to launch, and when to let search engines in.

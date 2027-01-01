@@ -1,6 +1,6 @@
 # Semiconductor
 
-> Start here. Semiconductor is a web page where you raise your hands and an orchestra of light follows you: 21 recorded instruments, 13 famous pieces, three places, by webcam, mouse, finger or keyboard. It revives Google's 2018 experiment Semi-Conductor in Vedansh's own way. TypeScript, three.js, Web Audio and MediaPipe, all in the browser, with no server.
+> Start here. Semiconductor is a web page where you wave your arms and an orchestra of light follows you: 21 recorded instruments, 15 famous pieces, three places, by webcam, mouse, finger or keyboard. It revives Google's 2018 experiment Semi-Conductor in Vedansh's own way. TypeScript, three.js, Web Audio and MediaPipe, all in the browser, with no server.
 
 This file is the map of the repository. How to work in it, and the rules, are in AGENTS.md. Read in this order: AGENTS.md, goals, tasks, decisions, then DESIGN.md if you'll touch how it looks or feels. The tests check that every path here exists.
 
@@ -10,6 +10,7 @@ This file is the map of the repository. How to work in it, and the rules, are in
 - [Goals](docs/project/goals.md): what this is for, and how to judge an idea
 - [Tasks](docs/project/tasks.md): the only task list: now, next, Vedansh's, after launch, done
 - [Decisions](docs/project/decisions.md): what was decided, when, why, and what was turned down
+- [Going live](docs/project/going-live.md): the exact steps on Cloudflare, the switches, and what a visitor costs
 - [Checks](docs/project/checks.md): what has been tested, how, and what nobody has checked
 
 ## Background
@@ -41,7 +42,7 @@ This file is the map of the repository. How to work in it, and the rules, are in
 - [src/take.ts](src/take.ts): remembers a performance for watching back
 - [src/clip.ts](src/clip.ts): films the short clip to share
 - [src/baton.ts](src/baton.ts): passing the baton: sharing a piece among friends, the titles and the lists. `src/ui/friends.ts` shows them
-- [src/note.ts](src/note.ts): the letter after the bow, and every quotation with its source
+- [src/note.ts](src/note.ts): the words of the letter after the bow, and every quotation with its source. `src/ui/letter.ts` writes it on paper
 - [src/site.ts](src/site.ts): reads [site.json](site.json), the few things only the owner fills in: donation link, contact address, counting key
 - [src/count.ts](src/count.ts): counting visits, off until there's a key
 - [src/pages/](src/pages/): style and shell of the plain pages: [support.html](support.html), [community.html](community.html), [next.html](next.html), [privacy.html](privacy.html). Approved performances go in `featured.json`
@@ -52,7 +53,7 @@ This file is the map of the repository. How to work in it, and the rules, are in
 
 - [public/logo/](public/logo/): the moving name, written by a baton, and the still one
 - [public/samples/](public/samples/): the packed recordings
-- [public/scores/](public/scores/): the 13 pieces
+- [public/scores/](public/scores/): the 15 pieces
 - [public/models/](public/models/): the body tracking model
 - [public/notes/](public/notes/): the music font
 - [public/_headers](public/_headers): camera, security, caching and search engine rules, for both hosts

@@ -5,7 +5,7 @@ the repository. This file is how to work in it.
 
 ## What it is
 
-Semiconductor is a web page where you raise your hands and an orchestra follows you. It revives Google's
+Semiconductor is a web page where you wave your arms and an orchestra follows you. It revives Google's
 2018 experiment Semi-Conductor in Vedansh's own way. It's judged by one thing: whether a slightly shy
 first-time visitor ends up performing. Everything runs in the browser, with no server.
 
