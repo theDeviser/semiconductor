@@ -174,7 +174,7 @@ function setLook(l: Look): void {
 }
 
 /** The full score in its own window, for somebody with another screen. The hall then shows the players. */
-const second = new SecondScreen((open) => ui.twoScreens(open));
+const second = new SecondScreen((open) => ui.twoScreens(open), dropped);
 function openSecond(): void {
   const was = second.open;
   if (!second.toggle()) return ui.say('Your browser kept the window closed. Allow pop-ups for this page, then press it again.', 7);
@@ -821,11 +821,18 @@ export const ready: Promise<void> = (async () => {
 })();
 addEventListener('pagehide', countLast);
 
-// a file dropped anywhere on the front of house
-const carries = (e: DragEvent) => phase === 'house' && !!e.dataTransfer?.types.includes('Files');
+// a file dropped anywhere, at any time: whatever is going on makes way for it, except friends in the middle of their evening
+const carries = (e: DragEvent) => !turns.length && !!e.dataTransfer?.types.includes('Files');
 addEventListener('dragover', (e) => { e.preventDefault(); document.body.classList.toggle('drop', carries(e)); });
 addEventListener('dragleave', (e) => { if (!e.relatedTarget) document.body.classList.remove('drop'); });
-addEventListener('drop', (e) => { e.preventDefault(); document.body.classList.remove('drop'); const f = e.dataTransfer?.files[0]; if (f && carries(e)) void openFile(f); });
+function dropped(f?: File): void {
+  if (!f) return;
+  if (turns.length) return ui.say('Finish the evening with your friends first, then drop it again.', 5);
+  if (phase === 'clip') stop();
+  if (phase !== 'house') home();
+  void openFile(f);
+}
+addEventListener('drop', (e) => { e.preventDefault(); document.body.classList.remove('drop'); dropped(e.dataTransfer?.files[0]); });
 
 addEventListener('keydown', (e) => {
   if (e.target instanceof HTMLInputElement && e.target.type === 'text') return;

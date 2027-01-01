@@ -41,8 +41,9 @@ left and right pick a side, V changes the view and Esc stops.
 ## What you can do
 
 - **Fifteen famous pieces**, from Beethoven's Fifth to the Mountain King, with Auld Lang Syne and Happy Birthday for the right evenings.
-- **Open your own music.** Drop in a MIDI or MusicXML file, and choose who plays what. A piano piece
-  is shared out among the whole orchestra.
+- **Open your own music.** Drop a MIDI or MusicXML file anywhere on the page, and choose who plays what.
+  A piano piece is shared out among the whole orchestra. The hall links to two open libraries, Mutopia and
+  OpenScore.
 - **Three places**: a wooden concert hall, a golden hall inspired by Vienna's Musikverein, and a stone
   theatre under the stars inspired by Epidaurus. Each has its own light and its own echo.
 - **Any size and any key.** From one player to a part up to a full symphony, and six semitones either

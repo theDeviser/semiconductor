@@ -5,7 +5,7 @@ import type { Score } from '../types';
 export class SecondScreen {
   private win: Window | null = null; private doc: Document | null = null; private view: PageView | null = null; private shown = ''; private busy = false; 
   /** @param changed told when the window opens or goes away */
-  constructor(private changed: (open: boolean) => void) { addEventListener('pagehide', () => this.win?.close()); }
+  constructor(private changed: (open: boolean) => void, private file: (f?: File) => void) { addEventListener('pagehide', () => this.win?.close()); }
   get open(): boolean { return !!this.win && !this.win.closed; }
 
   /** Call this from a press of a button, or the browser won't allow a window. @returns whether it opened */
@@ -30,6 +30,7 @@ export class SecondScreen {
       d.addEventListener('fullscreenchange', () => { d.body.classList.toggle('full', !!d.fullscreenElement); full.textContent = d.fullscreenElement ? 'Leave full screen' : 'Full screen'; full.blur(); });
       // the keys still conduct when this window is the one in front
       for (const type of ['keydown', 'keyup'] as const) d.addEventListener(type, (e) => { if (e.code === 'Escape' || e.code === 'Tab' || e.ctrlKey || e.metaKey || e.altKey || (e.target === full && (e.code === 'Space' || e.code === 'Enter'))) return; e.preventDefault(); dispatchEvent(new KeyboardEvent(type, { code: e.code, key: e.key, repeat: e.repeat, shiftKey: e.shiftKey, bubbles: true })); });
+      d.addEventListener('dragover', (e) => e.preventDefault()); d.addEventListener('drop', (e) => { e.preventDefault(); this.file(e.dataTransfer?.files[0]); });
       for (const f of document.fonts) try { d.fonts.add(f); } catch { /* this browser keeps fonts to their own page; the system's own will do */ }
       d.body.replaceChildren(sheet, wait, full); d.body.className = 'waiting'; this.doc = d;
       const { PageView } = await import('../page/view'), v = await PageView.open(sheet); if (this.doc === d) this.view = v;

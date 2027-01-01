@@ -110,8 +110,9 @@ export class Ui {
     const o = this.own; o.pick.type = 'file'; o.pick.accept = '.mid,.midi,.kar,.xml,.musicxml,.mxl,audio/midi,audio/x-midi,application/vnd.recordare.musicxml+xml,application/vnd.recordare.musicxml'; o.pick.hidden = true;
     o.pick.onchange = () => { const f = o.pick.files?.[0]; o.pick.value = ''; if (f) h.file(f); };
     o.row = btn('piece open', '', () => o.pick.click());
-    o.row.append(el('span', 'who', 'From your own files'), el('span', 'what', 'Open your own music'), el('span', 'note', '', el('span', '', '', el('span', '', 'A MIDI or MusicXML file. It stays on this device.'))));
-    list.append(o.row, o.pick);
+    o.row.append(el('span', 'what', 'Open your own music'), el('span', 'note', '', el('span', '', '', el('span', '', 'Drop a MIDI or MusicXML file anywhere, or press here.'))));
+    const out = (t: string, u: string) => { const a = el('a', '', t); a.href = u; a.target = '_blank'; a.rel = 'noopener noreferrer'; return a; };
+    const shelves = el('div', 'shelves', '', o.row, o.pick, el('p', '', '', document.createTextNode('Free files: '), out('OpenScore', 'https://musescore.com/openscore'), document.createTextNode(', and '), out('Mutopia', 'https://www.mutopiaproject.org/'), document.createTextNode(', where each piece has its own terms. Play only music you have the right to use.')));
     const own = el('section', 'own', '', el('div', 'panel', '', o.head, o.sub, o.when, o.parts, o.acts));
     o.head.setAttribute('aria-live', 'polite');
     // credits
@@ -122,7 +123,8 @@ export class Ui {
     const word = (b: HTMLElement, to: Screen, label: string) => { const x = btn('word', '', () => this.show(to), label); x.append(b); return x; };
     const { tonight } = this;
     const name = el('h1', '', '', logo());
-    const line = el('p', 'tonight', '', document.createTextNode('Tonight: '), word(tonight.piece, 'music', 'Choose the music'), document.createTextNode(' in the '), word(tonight.hall, 'hall', 'Choose the hall'), document.createTextNode(', for '), word(tonight.dear, 'dear', 'Choose who it’s for'), document.createTextNode(', conducted by '), word(tonight.name, 'door', 'Change your name'), document.createTextNode(' with '), word(tonight.way, 'hands', 'Choose how you conduct'), document.createTextNode('.'));
+    const keep = (w: HTMLElement, mark: string) => { const s = el('span', 'keep'); s.append(w, mark); return s; }; // a comma never begins a line
+    const line = el('p', 'tonight', '', document.createTextNode('Tonight: '), word(tonight.piece, 'music', 'Choose the music'), document.createTextNode(' in the '), keep(word(tonight.hall, 'hall', 'Choose the hall'), ','), document.createTextNode(' for '), keep(word(tonight.dear, 'dear', 'Choose who it’s for'), ','), document.createTextNode(' conducted by '), word(tonight.name, 'door', 'Change your name'), document.createTextNode(' with '), keep(word(tonight.way, 'hands', 'Choose how you conduct'), '.'));
     const house = el('section', 'house', '', el('div', 'open', '', name, el('p', 'tag', TAGLINE), btn('go', 'Take the podium', () => h.start()), line, el('p', 'more', '', btn('quiet', 'Play with friends', () => h.pass()), btn('quiet', 'Just listen', () => h.listen()))),
       el('footer', '', '', el('p', '', '', document.createTextNode('With thanks to '), away('Google Creative Lab', 'https://experiments.withgoogle.com/semi-conductor'), document.createTextNode(', who made the first one in 2018. This one is independent, by Vedansh.')), el('nav', '', '', ...PAGES.map(([t, to]) => { const a = el('a', '', t); a.href = to; return a; }), btn('quiet', 'Credits', () => this.show('credits')))));
     const d = this.dearIn; d.type = 'text'; d.maxLength = 60; d.dir = 'auto'; d.autocomplete = 'off'; d.spellcheck = false; d.enterKeyHint = 'done'; d.placeholder = 'Everyone'; d.setAttribute('aria-label', 'Who it’s for');
@@ -135,7 +137,7 @@ export class Ui {
     const sizes = el('div', 'sizes', '', el('div', 'row', '', $.sizeName, $.players), s);
     const key = el('div', 'row', '', el('span', '', 'Key'), el('div', 'step', '', btn('', '−', () => h.key(-1), 'Lower the key'), $.key, btn('', '+', () => h.key(1), 'Raise the key')));
     key.style.alignItems = 'center';
-    const music = sheet('music', 'The music', list, key);
+    const music = sheet('music', 'The music', list, shelves, key);
     const hall = sheet('hall', 'The hall', halls, sizes);
     const ways = el('div', 'halls');
     for (const [w, t, l] of [['camera', 'Your hands', 'The camera sees your arms. The picture stays on this device.'], ['pointer', touch ? 'A finger' : 'The mouse', 'Up and down beats time.'], ['keys', 'The keyboard', 'Tap the beat, and shape the sound with the arrows.']] as [Way, string, string][]) {
