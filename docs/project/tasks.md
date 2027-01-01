@@ -16,12 +16,11 @@ Everything Vedansh asked for on 31 December is on `main`. Two branches, no more.
 
 ## Before the repository goes public
 
-- **Remind Vedansh, then add the licence when they say they're going live.** It should keep the work free for play,
-  practice and creativity, and stop others from making money with it. Suggested: PolyForm Noncommercial 1.0.0 for the code,
-  and a Creative Commons non-commercial licence for the artwork and text. Until then there is no licence file.
+- **The licence is in,** prepared on 1 January 2027 with Vedansh's yes: PolyForm Noncommercial 1.0.0 for the code, CC BY-NC 4.0
+  for the artwork and text, and [LICENSE.md](../../LICENSE.md) says which is which. Opening the repository still waits for their word.
 - A licence like that isn't "open source" as most people use the words. Say that the code is open to read, learn from
   and build on, for non-commercial use.
-- It can't cover what belongs to others: the recordings (CC0), the scores (CC0, public domain, and Spring under CC BY-SA 4.0),
+- It doesn't cover what belongs to others: the recordings (CC0), the scores (CC0, public domain, and Spring under CC BY-SA 4.0),
   the fonts and music signs (SIL Open Font License), three.js (MIT) and MediaPipe (Apache 2.0).
 - Then set `repositoryOpen` in `site.json`, which switches on the forms and the links to the code.
 

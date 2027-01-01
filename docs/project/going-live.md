@@ -50,7 +50,7 @@ All in `site.json`, one file, and the pages follow.
 | --- | --- |
 | `donate` | You have a donation link. Until then that part of the page is hidden |
 | `lettersOpen` | Letters about ideas and partnerships may come to the contact address |
-| `repositoryOpen` | The repository is public, and the licence is in |
+| `repositoryOpen` | The repository is public. The licence is already in |
 | `researchOpen` | You've read the research paper and want it on the site |
 | `posthog.key` | Leave it empty: the key comes from the build settings above. **Discard client IP data** is already on in the shared project, so there's nothing to do |
 | `posthog.countArrivals` | Off. On, every arrival is counted without asking, and the privacy page says so by itself |

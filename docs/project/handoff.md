@@ -76,9 +76,8 @@ ones first. Open and check each link before adding it.
 All 41 commits on `main` and `next` were checked on 1 January: every author and committer is Vedansh, with no co-author line and no AI
 tool's name in any message. GitHub lists one contributor. Check again before the repository goes public: `git log --all --format='%an %ae %cn %ce%n%B'`.
 
-**7. Going live.** [going-live.md](going-live.md) has every Cloudflare step. Nothing is published before Vedansh says yes. Remind them of the
-licence first: free for play and creativity, not for making money. Suggested: PolyForm Noncommercial 1.0.0 for the code and a Creative
-Commons non-commercial licence for artwork and text. Don't call it open source.
+**7. Going live.** [going-live.md](going-live.md) has every Cloudflare step. Nothing is published before Vedansh says yes. The licence
+is in: [LICENSE.md](../../LICENSE.md), PolyForm Noncommercial 1.0.0 for the code and CC BY-NC 4.0 for artwork and text. Don't call it open source.
 
 **An idea, not approved:** show the engine's live events (beat, tempo, loudness, entries) on the music stand and in the browser's console,
 as the original's demo did.
@@ -109,7 +108,7 @@ Checked on the finished build with a made-up key and every request caught. It wa
 | PostHog public token (`phc_…`) and region address | `POSTHOG_KEY`, `POSTHOG_HOST` at Cloudflare |
 | `SITE_URL` = `https://semiconductor.vedansh.cv`, and the domain's record | Cloudflare |
 | Whether the contact address takes ideas and partner mail | `lettersOpen` in `site.json` |
-| Yes to going live, to the licence, and to a public repository | then `repositoryOpen` in `site.json` |
+| Yes to going live, and to a public repository | then `repositoryOpen` in `site.json` |
 | A read of the research paper | then `researchOpen` in `site.json` |
 
 ## Never checked

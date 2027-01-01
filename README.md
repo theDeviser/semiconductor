@@ -131,6 +131,11 @@ The instruments are from VSCO 2 Community Edition and the Versilian Community Sa
 scores come from OpenScore, the Mutopia Project and PDMX. Our arrangement of Vivaldi's *Spring* is shared
 under CC BY-SA 4.0. The full list, with licences, is in [CREDITS.md](CREDITS.md).
 
+## Licence
+
+Open to read, learn from and build on, for non-commercial use. The code is under PolyForm Noncommercial 1.0.0, and the
+artwork and text under CC BY-NC 4.0. What came from others keeps its own licence. [LICENSE.md](LICENSE.md) says which is which.
+
 ## The story behind it
 
 The goals, decisions, open tasks and what has been checked are in [docs/project](docs/project/goals.md), and

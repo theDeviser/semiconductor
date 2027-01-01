@@ -20,4 +20,5 @@ You don't have to write code to help. An idea, a problem you ran into, a piece y
 - **Quotations are real.** Each has its source in `src/note.ts`.
 - **It has to run on an ordinary laptop** and on a phone.
 
-By sending a change, you agree that it can be shared under the same licence as the rest of the project.
+By sending a change, you agree that it can be shared under the same licences as the rest of the
+project: see [LICENSE.md](LICENSE.md).

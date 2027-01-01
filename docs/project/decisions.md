@@ -86,6 +86,13 @@ unless Vedansh says otherwise. The newest decision wins.
 | V: yes to three styles: Concert, Cinematic, Quick cuts | Each from the stage's own close-ups, with cuts on the conductor's beats | |
 | A: a film is made by playing the performance again, so it takes as long as it lasts | The same picture and sound as on the stage, and every shape and length from one performance | |
 
+## 1 January 2027: the licence
+
+| Decision | Why | Turned down |
+| --- | --- | --- |
+| V: yes to a licence that lets people use and learn from it, but not make money from it | Free for play and creativity | MIT |
+| A: PolyForm Noncommercial 1.0.0 for the code, CC BY-NC 4.0 for the artwork and text | Creative Commons itself advises against its licences for code | CC BY-NC-SA, which would also make others share their changes the same way |
+
 ## This repository
 
 | Time | Decision | Why | Turned down |
@@ -97,7 +104,7 @@ unless Vedansh says otherwise. The newest decision wins.
 
 ## Still open
 
-- The licence for the code: decided to be a non-commercial one, added on the day it goes public.
+- When to make the repository public. The licence is in.
 - Whether to make a Google AI Studio edition. It could please Google's team, but it would be a second version to
   keep up. Nothing is planned.
 - When to launch, and when to let search engines in.

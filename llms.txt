@@ -21,6 +21,7 @@ This file is the map of the repository. How to work in it, and the rules, are in
 - [DESIGN.md](DESIGN.md): rules for the feel, visual techniques, places, quality levels, download weight
 - [Look](docs/brand/README.md): name, type, colours, and the styles that were turned down
 - [CREDITS.md](CREDITS.md): the original makers, and the licence of every sound, score, font and library
+- [LICENSE.md](LICENSE.md): what may be done with the code, the artwork and the text, and what isn't ours to license. The full texts are in [licenses/](licenses/)
 - [README.md](README.md): the front page for visitors
 - [Trailer](media/trailer/README.md): both finished films, their story, what was checked, and how to make them again
 - [Research](research/README.md): unfinished. The paper draft, reading notes, and tests with AI visitors

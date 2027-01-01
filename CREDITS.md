@@ -1,6 +1,7 @@
 # Credits
 
 The program, the halls, the instruments' shapes and all other pictures are our own work.
+[LICENSE.md](LICENSE.md) says how you may use it. What's listed below keeps its own licence.
 
 ## Sounds
 
