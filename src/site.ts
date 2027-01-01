@@ -1,5 +1,9 @@
 import raw from '../site.json';
 
+/** The host's build settings, put in by vite.config.ts. They win over site.json, so a key never has to be in the repository. */
+declare const __COUNTING__: { key?: string; host?: string } | undefined;
+export const built = (env: Record<string, string | undefined>): { key?: string; host?: string } => ({ key: env.POSTHOG_KEY?.trim() || undefined, host: env.POSTHOG_HOST?.trim() || undefined });
+
 /** The few things only the owner can fill in. They live in site.json, and whatever is empty doesn't show. */
 export interface Settings { donate: string; contact: string; /** Whether ideas, performances and offers to work together may be sent to the contact address. */ lettersOpen: boolean; repositoryOpen: boolean; researchOpen: boolean; posthog: { key: string; host: string; countArrivals: boolean }; cloudflareCounts: boolean }
 export const REPO = 'https://github.com/theDeviser/semiconductor';
@@ -16,7 +20,9 @@ export function settle(s: Settings): Settings & { idea: string; perform: string;
     idea: form('idea', 'An idea for Semiconductor'), perform: form('performance', 'A performance for Semiconductor'), problem: form('problem', 'A problem with Semiconductor'), partner: letters ? `mailto:${letters}?subject=${encodeURIComponent('Working together on Semiconductor')}` : '',
   };
 }
-export const SITE = settle(raw);
+/** What was set at the host goes before what's in the file. */
+export const withBuilt = (s: Settings, b: { key?: string; host?: string } = {}): Settings => ({ ...s, posthog: { ...s.posthog, key: b.key ?? s.posthog.key, host: b.host ?? s.posthog.host } });
+export const SITE = settle(withBuilt(raw, typeof __COUNTING__ === 'undefined' ? built(globalThis.process?.env ?? {}) : __COUNTING__));
 export const SITE_LINKS: { id: string; text: string; href: string }[] = [
   { id: 'support', text: 'Support these experiments', href: 'support.html' },
   ...(SITE.idea ? [{ id: 'idea', text: 'Tell us what got in the way', href: SITE.idea }] : []),

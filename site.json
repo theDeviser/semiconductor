@@ -6,8 +6,8 @@
   "researchOpen": false,
   "posthog": {
     "key": "",
-    "host": "https://eu.i.posthog.com",
-    "countArrivals": true
+    "host": "https://us.i.posthog.com",
+    "countArrivals": false
   },
   "cloudflareCounts": false
 }

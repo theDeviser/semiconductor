@@ -32,9 +32,13 @@
 </div></section>
 <section class="part"><h2>What’s counted</h2><div>
 <!--if counting-->
-<!--if arrivals--><p>When you arrive, one anonymous note is sent: which page you opened, the name of the website that sent you here, and whether you’re on a phone or a computer. It holds no name, no cookie, and nothing that could recognise you tomorrow. If your browser says that you don’t want to be tracked, it isn’t sent.</p><!--end-->
-<p>After your bow you may be asked if we can count how it went. Only if you say yes, this is sent as well: which piece, which hall, how many players, camera or mouse, whether you played with friends, and how you said it was. Never your name, your picture or your music.</p>
-<p>The counting is done by a company called PostHog. Like any computer that receives a message, theirs sees your internet address when it arrives. It’s set up not to work out where you are from it, and there’s no recording of your screen.</p>
+<!--if arrivals--><p>When you arrive, one anonymous note is sent: which page you opened, the name of the website that sent you here, the label of the link if it was one of ours (such as “instagram”), and whether you’re on a phone or a computer. It holds no name, no cookie, and nothing that could recognise you tomorrow. If your browser says that you don’t want to be tracked, it isn’t sent.</p>
+<p>After your bow you may be asked if we can count more. Only if you say yes, this is sent as well:</p><!--else--><p>Nothing, until you say yes. After your bow you may be asked if we can count your visit. If your browser says that you don’t want to be tracked, we don’t even ask. If you say yes, this is sent, then and on later visits from this browser:</p>
+<p><b>How you came.</b> Which page you opened, the name of the website that sent you here, the label of the link if it was one of ours (such as “instagram”), and whether you’re on a phone or a computer.</p><!--end-->
+<p><b>How it went.</b> Which piece, which hall, how many players, camera or mouse, whether you played with friends, and how you said it was.</p>
+<p><b>A few links.</b> Whether you pressed the ones for giving, for supporting these experiments, or back to vedansh.cv.</p>
+<p>Never a name that you typed, your picture or your music. Each note carries a random number that is made when the page opens and forgotten when it closes. It tells us that the notes belong to one visit, not who you are.</p>
+<p>The counting is done by a company called PostHog%WHERE%. Like any computer that receives a message, theirs sees your internet address when it arrives. It’s set up not to work out where you are from it, and there’s no recording of your screen.</p>
 <p><button class="pill" id="count" type="button">Don’t count me</button> <span id="counted" role="status" class="soft small"></span></p>
 <!--else--><p>The page itself counts nothing. It sends nothing about you to anyone.</p><!--end-->
 <!--if hostcounts--><p>Cloudflare, the company that hosts this page, counts visits for us: which page was opened, the website that sent you, your country, and your kind of browser and device. It does that without cookies.</p><!--end-->

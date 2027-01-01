@@ -1,10 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import raw from '../site.json';
-import { cameFrom, may, message } from '../src/count';
+import { cameFrom, campaign, may, message, press, visit, where } from '../src/count';
 import { QUOTES, quoteFor } from '../src/note';
 import { fill, policy } from '../src/pages/shell';
-import { settle } from '../src/site';
+import { built, settle, withBuilt } from '../src/site';
 import type { Settings } from '../src/site';
 
 const none: Settings = { donate: '', contact: '', lettersOpen: false, repositoryOpen: false, researchOpen: false, posthog: { key: '', host: 'https://eu.i.posthog.com', countArrivals: true }, cloudflareCounts: false };
@@ -30,15 +30,42 @@ test('only approved links with a proper address are featured, and names can’t 
   const h = fill(readFileSync('community.html', 'utf8'), 'community', './', settle(none), [{ name: '<b>Asha</b>', piece: 'Spring', link: 'https://example.org/a', approved: '2027-01-02' }, { name: 'x', piece: 'y', link: 'javascript:1', approved: '' }]);
   expect(h).toContain('&lt;b&gt;Asha'); expect(h).not.toContain('javascript:'); expect(h).not.toContain('Nobody is on this wall');
 });
+test('counting: as it ships nothing goes out before a yes, not even an arrival', () => {
+  expect((raw as Settings).posthog.countArrivals).toBe(false);
+  for (const k of ['arrival', 'deed'] as const) { expect(may(k, '', {}, false)).toBe(false); expect(may(k, 'no', {}, false)).toBe(false); expect(may(k, 'yes', {}, false)).toBe(true); }
+});
+test('only giving, supporting and the way home are counted among the links, by name and never by address', () => {
+  const s = settle(all), at = 'https://semiconductor.vedansh.cv/support.html', p = (h: string, page = 'support', main = true) => press(h, at, page, main, s);
+  expect(p(s.donate)).toEqual({ event: 'donate_click', about: { place: 'support' } }); expect(p(s.donate, 'support', true)).not.toEqual(press(s.donate, at, 'support', true, settle(none)));
+  expect(p('https://vedansh.cv/', 'the hall')).toEqual({ event: 'vedansh_click', about: { place: 'the hall' } }); expect(p('https://semiconductor.vedansh.cv/privacy.html', 'the hall')).toBeNull();
+  expect(p('https://semiconductor.vedansh.cv/support.html', 'the hall')?.about).toEqual({ link: 'support page', place: 'the hall' });
+  expect(p(s.idea)?.about.link).toBe('idea'); expect(p(s.partner)?.about.link).toBe('partner'); expect(p('https://semiconductor.vedansh.cv/community.html')?.about.link).toBe('community'); expect(p('https://semiconductor.vedansh.cv/community.html', 'support', false)).toBeNull();
+  expect(p('https://github.com/theDeviser/semiconductor')?.about.link).toBe('code'); expect(p('https://example.org/elsewhere')).toBeNull(); expect(p('not an address')).toBeNull();
+  expect(JSON.stringify([p(s.partner), p(s.idea), p(s.donate)])).not.toMatch(/https?:|@|mailto/);
+});
 test('counting: a no is a no, a browser’s no is a no, and what people did needs a yes', () => {
   expect(may('arrival', '', {}, true)).toBe(true); expect(may('arrival', '', {}, false)).toBe(false); expect(may('arrival', 'no', {}, true)).toBe(false);
-  expect(may('performance', '', {}, true)).toBe(false); expect(may('performance', 'yes', {}, true)).toBe(true);
-  for (const n of [{ doNotTrack: '1' }, { globalPrivacyControl: true }]) { expect(may('arrival', '', n, true)).toBe(false); expect(may('performance', 'yes', n, true)).toBe(false); }
-  expect(cameFrom('https://news.example.org/item?id=1&q=me', 'here.org')).toBe('news.example.org'); expect(cameFrom('', 'here.org')).toBe('nowhere');
-  expect(message('arrived', { page: 'x' }, 'k', 'id')).toEqual({ api_key: 'k', event: 'arrived', distinct_id: 'id', properties: { page: 'x', $process_person_profile: false, $geoip_disable: true } });
+  expect(may('deed', '', {}, true)).toBe(false); expect(may('deed', 'yes', {}, true)).toBe(true);
+  for (const n of [{ doNotTrack: '1' }, { globalPrivacyControl: true }]) { expect(may('arrival', '', n, true)).toBe(false); expect(may('deed', 'yes', n, true)).toBe(false); }
+  expect(cameFrom('https://news.example.org/item?id=1&q=me', 'here.org')).toBe('news.example.org'); expect(cameFrom('', 'here.org')).toBe('$direct');
+  expect(message('arrived', { page: 'x' }, 'k', 'id')).toEqual({ api_key: 'k', event: 'arrived', distinct_id: 'id', properties: { page: 'x', $session_id: 'id', $process_person_profile: false, $geoip_disable: true } });
 });
 test('every piece has its own quotation, and every quotation has a source', () => {
   const ids = (JSON.parse(readFileSync('public/scores/index.json', 'utf8')) as { id: string }[]).map((p) => p.id);
   expect(Object.keys(QUOTES).sort()).toEqual([...ids].sort());
   for (const q of [...Object.values(QUOTES), quoteFor('own')]) { expect(q.source).toMatch(/^https:\/\//); expect(q.where.length).toBeGreaterThan(3); expect(q.words.split(' ').length).toBeLessThan(25); }
+});
+test('a key set where the site is built wins, and with none nothing is counted', () => {
+  const env = { POSTHOG_KEY: ' phc_abcdefabcdef1234 ', POSTHOG_HOST: 'https://us.i.posthog.com/' };
+  expect(settle(withBuilt(none, built(env))).posthog).toEqual({ key: 'phc_abcdefabcdef1234', host: 'https://us.i.posthog.com', countArrivals: true });
+  expect(settle(withBuilt(none, built({ POSTHOG_KEY: 'phc_abcdefabcdef1234' }))).posthog.host).toBe('https://eu.i.posthog.com');
+  for (const e of [{}, { POSTHOG_KEY: '' }, { POSTHOG_KEY: 'phx_a_private_key_by_mistake' }, { ...env, POSTHOG_HOST: 'https://x.org; script-src *' }]) expect(settle(withBuilt(none, built(e))).posthog.key).toBe('');
+});
+test('the address gives away the site, the page and our own labels, and nothing else', () => {
+  const u = new URL('https://semiconductor.vedansh.cv/?utm_source=instagram&utm_campaign=new%20year&name=Asha&utm_term=asha%40example.org&utm_content=' + 'x'.repeat(80) + '#Asha');
+  expect(where(u)).toEqual({ $host: 'semiconductor.vedansh.cv', $pathname: '/', $current_url: 'https://semiconductor.vedansh.cv/' });
+  expect(campaign(u.search)).toEqual({ utm_source: 'instagram', utm_campaign: 'new year' });
+});
+test('a visit has a number with the time in it, and never the same one twice', () => {
+  const a = visit(1767225600000), b = visit(1767225600000); expect(a).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/); expect(parseInt(a.replace('-', '').slice(0, 12), 16)).toBe(1767225600000); expect(a).not.toBe(b);
 });

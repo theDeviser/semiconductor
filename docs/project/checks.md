@@ -16,6 +16,7 @@ As of 30 December 2026, for the version named "Name it Semiconductor". Add to it
 | Weight | The finished build, compressed as a host does it, 1 January | First screen 0.4 MB, a piece 10 to 12 MB |
 | Title film, curtain, notes, hearts and light in the bodies | The flash measurement again in all three places, hands still | At most 0.2% of the screen |
 | The second screen | A real second window: keys pressed in it, reload, full screen, closing it, and a browser that refuses it | All right, in one browser |
+| Counting | A whole visit in the finished build with a made-up key and every request caught: four typed names, a camera, friends, names hidden in the address, a yes, then a no; and the same with no key | Nothing before the yes, nothing after the no, nothing at all without a key. No name or picture in any request |
 | The letter | Laptop and phone, for a real performance by keys | Reads well. Long names and other scripts only partly tried |
 | Dropping a file while the orchestra plays | One MIDI file | The performance makes way, and the file opens |
 | Scores | The five from uploaders, by comparing players with each other | 44 corrections, a few of them judgement |

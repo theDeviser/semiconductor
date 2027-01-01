@@ -107,7 +107,8 @@ scores were made.
 The camera picture is read in your browser and thrown away. Your name, your music files, your letter and
 your clips stay on your device too. A security policy stops the page from talking to any other server.
 
-Visitor counting is built in and switched off: it does nothing until a key is put in `site.json`. The page
+Visitor counting is built in and switched off: it does nothing until `POSTHOG_KEY` is set where the site is built, and then only
+after a visitor's yes. The page
 `privacy.html` says exactly what is counted then, and changes with the settings.
 
 ## For developers

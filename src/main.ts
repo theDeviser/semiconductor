@@ -36,6 +36,7 @@ import type { Way } from './ui/ui';
 
 type Phase = 'house' | 'loading' | 'setup' | 'practice' | 'playing' | 'handover' | 'curtain' | 'encore' | 'clip';
 
+arrived('the hall'); // before anything is loaded, so that somebody who gives up is counted too
 const ask = new URLSearchParams(location.search);
 const touch = matchMedia('(pointer: coarse)').matches;
 const quality = ask.get('quality') as Quality | null;
@@ -817,7 +818,6 @@ export const ready: Promise<void> = (async () => {
   if (ask.has('key')) shiftKey(+ask.get('key')!);
   stage.roll(); ui.show('house');
   requestAnimationFrame(loop);
-  arrived('the hall');
 })();
 addEventListener('pagehide', countLast);
 

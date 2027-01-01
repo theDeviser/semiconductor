@@ -32,7 +32,7 @@ Everything Vedansh asked for on 31 December is on `main`. Two branches, no more.
 - **Send the address.** It then gets a live test: camera, sounds, a full performance, headers.
 - **Try it and listen,** on a laptop with a camera. Nobody has judged the sound by ear yet, or the trailer's.
 - **Repository settings:** paste the description below, and delete the empty `tutti` repository.
-- **`site.json`:** the donation link, whether letters may come to the contact address, and the PostHog key.
+- **`site.json`:** the donation link, and whether letters may come to the contact address. The PostHog token goes into the host's settings.
 - **Decide:** when to let search engines in.
 - **Launch post,** crediting the original makers.
 
