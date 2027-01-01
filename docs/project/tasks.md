@@ -1,7 +1,7 @@
 # Tasks
 
 The one place where the work is tracked. Update it whenever something starts or ends.
-Last updated: 1 January 2027.
+Last updated: 2 January 2027.
 
 ## Now
 
@@ -29,7 +29,6 @@ Everything finished is on `main`, tested and live. The open work, in order, is i
 - **Online** since 1 January 2027, at semiconductor.vedansh.cv since the 2nd. How it's set up: [going-live.md](going-live.md).
 - **Try turning and tilting your head** while you conduct. Is it comfortable, and is it enough? The numbers to change are `FREE`, `FULL` and `TILT` in
   `src/conduct/gaze.ts` and the 0.62 in `turnHead()` in `src/stage/stage.ts`.
-- **Try it and listen,** on a laptop with a camera. Nobody has judged the sound by ear yet, or the trailer's.
 - **Repository settings:** paste the description below, and delete the empty `tutti` repository.
 - **`site.json`:** the donation link, and whether letters may come to the contact address. The PostHog token goes into the host's settings.
 - **Decide:** when to let search engines in.

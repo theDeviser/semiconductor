@@ -37,11 +37,10 @@ Last updated 1 January 2027. Rows without a date are from 30 and 31 December 202
 | Looking left and right | The same figure turning and tilting its head, the mouse, the keys, and `tests/gaze.test.ts` | Turning reaches 25 to 35°, tilting 11 to 18°, and it comes back to the middle. The drawn face is hard to read, so a real one still has to be tried, for comfort above all |
 | Lighthouse, 2 January | The finished build, served compressed on a laptop, as a phone and as a desktop, the title three times each | Title: speed 97 on desktop and 88 on a phone (middle of three; before, 50 and 35). Every other page 100. Accessibility and best practices 100 everywhere. Search 63, only because we keep search engines out until launch; 100 with those marks taken away. A busy computer lowers the title's speed by up to 30 points, so run it several times |
 | The live site, 2 January | All 127 files compared with a fresh build, every page, a whole performance with a drawn figure as the camera and a film, Lighthouse | All the same as `main`, and no request reached another server. Title: speed 98 on desktop and 78 on a phone. Wrong addresses opened the title, which `wrangler.jsonc` puts right |
+| A real person | 2 January: Vedansh played it on a laptop, with their own camera and sound, and watched both trailers with sound | "It's so good." One person on one laptop, so other people, rooms and cameras are still to come |
 
 ## Not checked by anyone
 
-- **By ear.** Neither the app nor the trailers have been listened to.
-- **A real person** in front of a real camera.
 - **A real graphics card**, so also the real frame rate and how it looks in motion.
 - **Safari and Firefox**, and the Share button on a phone.
 - **Printed scores.** The corrections haven't been compared with an edition.

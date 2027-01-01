@@ -8,7 +8,7 @@
 
 Both run 46.7 seconds, 30 frames a second. They're kept out of `public/`, so the website doesn't carry them.
 
-They end on semiconductor.vedansh.cv, which opened on 2 January 2027. **Watch both once with sound before posting:** nobody has yet.
+They end on semiconductor.vedansh.cv, which opened on 2 January 2027. Vedansh watched both with sound that day, and they're ready to post.
 
 ## The story
 
@@ -30,7 +30,6 @@ The wide film is Vedansh's own first film, 43.7 seconds, with the newer scenes p
 drawn from the start, upright, to the same clock and the same sound.
 
 **Checked:** every join, text at phone size, loudness (-15.1 LUFS), and never more than two flashes a second.
-**Not checked:** nobody has watched them play or listened yet.
 
 ## Making it again
 
