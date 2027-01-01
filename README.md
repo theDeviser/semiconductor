@@ -9,63 +9,57 @@
   </picture>
 </h1>
 
-**Wave your arms. Conduct an orchestra, right in your browser.** A revival of Google's 2018 experiment, by Vedansh.
+<p align="center"><b>Wave your arms. Conduct an orchestra, right in your browser.</b><br>
+A revival of Google's 2018 experiment, by <a href="https://vedansh.cv">Vedansh</a>.</p>
 
-Semiconductor runs in the browser. Your webcam sees your arms, and up to 74 musicians made of light
-play real recorded instruments at your speed, as loudly or as softly as you ask. At the end they
-stand, the audience throws roses, and you take a bow.
+<p align="center"><b><a href="https://semiconductor.vedansh.cv">Take the podium</a></b> &nbsp;·&nbsp;
+<a href="media/trailer/wide.mp4">Watch the trailer</a> &nbsp;·&nbsp; <a href="#run-it">Run it yourself</a></p>
+
+You raise your hands. Up to 74 musicians made of light raise their bows. You bring your arms down, and Beethoven's Fifth begins,
+at your speed and as loud as you dare. Nothing to install, nothing to learn first, and nobody fails. At the end there are roses.
 
 ![The orchestra playing under the conductor's hands](docs/moving.webp)
 
-## Conduct
+## How to conduct
 
-Stand where the camera sees your head and both hands. A short practice shows you everything, and you
-can skip it.
+Stand where your camera sees your head and both hands. A short practice shows you the rest, and you can skip it.
 
-| Your hands | The orchestra |
+| You | The orchestra |
 | --- | --- |
-| Up, then down | Plays at your speed. The low point is the beat |
-| Bigger or smaller, higher or lower | Louder or softer |
-| Reach or lean to one side | That section steps forward. When it glows, it's about to come in |
-| Keep still | They slow down and wait for you. Held notes last as long as you like |
-| Bring your hands together | The held note ends |
-| Both hands on your head | Changes the view |
+| Move your hands up, then down | Plays at your speed |
+| Go big, or go small | Gets louder, or softer |
+| Reach to one side | That section steps forward |
+| Keep still | Waits for you, holding its breath |
+| Bring your hands together | Ends the held note |
+| Put both hands on your head | Changes your view |
+| Raise your arms at the end | The hall cheers louder |
 
-You see the hall through your own eyes. A small box shows your camera picture with your arms drawn over
-it, so you can tell that the app follows you, next to a figure that shows the move to make. Hide it whenever
-you like. The picture never leaves your device.
+**No camera?** Use the mouse, a finger or the keyboard: space beats time, the arrows change loudness and side, V changes the view.
 
-No camera? Use the mouse, a finger, or the keyboard: space beats time, up and down change loudness,
-left and right pick a side, V changes the view and Esc stops.
+## What's on tonight
 
-## What you can do
-
-- **Fifteen famous pieces**, from Beethoven's Fifth to the Mountain King, with Auld Lang Syne and Happy Birthday for the right evenings.
-- **Open your own music.** Drop a MIDI or MusicXML file anywhere on the page, and choose who plays what.
-  A piano piece is shared out among the whole orchestra. The hall links to two open libraries, Mutopia and
-  OpenScore.
-- **Three places**: a wooden concert hall, a golden hall inspired by Vienna's Musikverein, and a stone
-  theatre under the stars inspired by Epidaurus. Each has its own light and its own echo.
-- **Any size and any key.** From one player to a part up to a full symphony, and six semitones either
-  way, even while the music plays.
-- **A second screen.** The full score opens in a window of its own. Move it to another monitor, make it
-  full screen, and conduct through your own eyes on the first.
-- **Three views.** From behind, through your own eyes, or with the full conductor's score open in
-  front of you, turning its own pages.
-- **Keep it.** Watch yourself back as the hall saw you, or make a film to save and share: calm, cinematic or cut to your beat,
-  the best of it or the whole piece, tall or wide, and with your own camera picture in it if you said yes to that.
+- **Fifteen famous pieces,** from Beethoven's Fifth to the Mountain King, plus Happy Birthday for when you need it.
+- **Three places:** a wooden concert hall, a golden one inspired by Vienna, and a stone theatre under the stars.
+- **Your own music.** Drop in a MIDI or MusicXML file, and the whole orchestra plays it.
+- **Any size, any key.** From a handful of players to a full symphony.
+- **The real score,** turning its own pages, on a second screen if you have one.
+- **A film to keep.** Calm, cinematic or cut to your beat, with you in it if you like.
+- **A letter after the bow,** under a wax seal, about what you really did.
 
 | Through your own eyes | With the score open |
 | --- | --- |
 | ![Your own glowing arms, the stand and the players, in the stone theatre](docs/own.jpg) | ![The conductor's score with the current bar lit, and the players above it](docs/score.jpg) |
 
-After the bow, the house writes to you: what you really did, a line from the composer, and a wax seal.
+<p align="center"><img src="docs/letter.jpg" width="380" alt="A letter on old paper under a wax seal, to Vedansh, Conductor"></p>
 
-<p align="center"><img src="docs/letter.jpg" width="420" alt="A letter on old paper under a wax seal, to Vedansh, Conductor"></p>
+## Your camera stays yours
+
+The picture is read on your own device and never sent anywhere. Your name, your music, your letter and your films stay with you too.
+Your camera picture is kept only if you ask to be in the film, and only until you leave. Visits are counted only after you say yes.
 
 ## Run it
 
-You need [Node.js](https://nodejs.org) 22.12 or newer, and a recent Chrome, Edge, Safari or Firefox.
+You need [Node.js](https://nodejs.org) 22.12 or newer and a recent browser.
 
 ```
 git clone https://github.com/theDeviser/semiconductor.git
@@ -74,70 +68,37 @@ npm install
 npm run dev
 ```
 
-Open the address it prints. Browsers only allow the camera on `localhost` or an `https` address.
-
-`npm run build` makes a plain static site in `dist/` that any host can serve. Two are ready to go, and
-both put every push to `main` live:
-
-- **Cloudflare Pages:** connect the repository, with production branch `main`, build command
-  `npm run build` and output directory `dist`. [Every step is here](docs/project/going-live.md).
-- **Netlify:** import the repository. `netlify.toml` answers the rest.
-
-Both read the camera, caching and search engine rules from `public/_headers`. With a domain of your own,
-set `SITE_URL` to its full `https` address so shared links show their picture.
+Open the address it prints. To put up your own copy, `npm run build` makes a plain website in `dist/`.
+[These are the steps for Cloudflare Pages](docs/project/going-live.md), and Netlify works too.
 
 ## How it works
 
-1. **Seeing.** MediaPipe finds your shoulders, elbows and hands in the camera picture, about thirty
-   times a second, on your own machine.
-2. **Feeling the beat.** A beat is the lowest point of a downstroke. The orchestra doesn't jump to each
-   one. Like real players it predicts the next, and leans toward you when the two disagree. The tests
-   conduct every piece as twenty kinds of people: shy, uneven, rushing, one-handed, on a poor webcam.
-3. **Playing.** Every note is a recording, chosen by pitch, loudness and way of playing, and placed
-   where its player sits. The key changes without changing the speed.
-4. **Showing.** three.js draws the halls, the instruments and the players. There are no model files:
-   everything is built from numbers, and it draws less by itself on a slower machine.
-5. **Writing it down.** The score view turns the same notes back into signs on staves with its own
-   small engraver.
+1. **It sees you.** MediaPipe finds your shoulders, elbows and hands about thirty times a second.
+2. **It feels the beat.** A beat is the lowest point of your stroke. Like real players, the orchestra expects the next one and leans
+   toward you when you disagree. The tests conduct every piece as twenty kinds of people: shy, rushing, one-handed, on a bad webcam.
+3. **It plays.** Every note is a recording of a real instrument, placed where its player sits.
+4. **It glows.** Every hall, violin and player is built from numbers with three.js. There isn't a single model file.
 
-[DESIGN.md](DESIGN.md) explains the choices, and [tools/README.md](tools/README.md) how the sounds and
-scores were made.
+Curious? [DESIGN.md](DESIGN.md) explains the choices, and [llms.txt](llms.txt) is the map of the code.
 
-## Privacy
+## Join in
 
-The camera picture is read in your browser and thrown away. Your name, your music files, your letter and
-your films stay on your device too. Your camera picture is kept only if you ask to be in the film, and only until you leave. A security policy stops the page from talking to any other server.
+Ideas count as much as code: a piece you miss, a gesture that should do something, or "I didn't understand this part".
+Most wanted right now: a try in Safari or Firefox, on a real phone, and from anyone who really conducts.
+[Here's how to help](CONTRIBUTING.md).
 
-Visitor counting is built in and switched off: it does nothing until `POSTHOG_KEY` is set where the site is built, and then only
-after a visitor's yes. The page
-`privacy.html` says exactly what is counted then, and changes with the settings.
+## Thank you
 
-## For developers
+To **Rupert Parry, Melissa Lu, Haylie Craig and Samantha Cordingley** of Google Creative Lab, Sydney, who made the first
+[Semi-Conductor](https://experiments.withgoogle.com/semi-conductor) in 2018. This one was written from nothing and uses none of their
+code, artwork or branding. Google didn't make it, doesn't endorse it and has no part in it.
 
-`npm test` runs the conducting, file and engraving tests. Useful address options:
-`?piece=carmen&place=stone&size=3&key=-2&way=pointer&quality=light`. `dev/stage.html` shows the stage by
-itself. The name, tagline and byline live in `src/brand.ts`; the two pictures with the name drawn in are
-`docs/banner.jpg` and `public/preview.jpg`.
-
-## Credits
-
-Semiconductor is a revival of [Semi-Conductor](https://experiments.withgoogle.com/semi-conductor) (2018), by
-**Rupert Parry, Melissa Lu, Haylie Craig and Samantha Cordingley** from Google Creative Lab, Sydney.
-Their code is [still public](https://github.com/googlecreativelab/semi-conductor).
-Everything here was written from nothing: it uses none of their code, artwork or branding. Google didn't
-make it, doesn't endorse it and has no part in it.
-
-The instruments are from VSCO 2 Community Edition and the Versilian Community Sample Library (CC0). The
-scores come from OpenScore, the Mutopia Project and PDMX. Our arrangement of Vivaldi's *Spring* is shared
-under CC BY-SA 4.0. The full list, with licences, is in [CREDITS.md](CREDITS.md).
+To the people who recorded the instruments and shared the scores: VSCO 2, the Versilian Community Sample Library, OpenScore, the
+Mutopia Project and PDMX. [Everyone is named in CREDITS.md](CREDITS.md).
 
 ## Licence
 
-Open to read, learn from and build on, for non-commercial use. The code is under PolyForm Noncommercial 1.0.0, and the
+Free to play, read, learn from and build on, as long as it isn't to make money. The code is under PolyForm Noncommercial 1.0.0, and the
 artwork and text under CC BY-NC 4.0. What came from others keeps its own licence. [LICENSE.md](LICENSE.md) says which is which.
 
-## The story behind it
-
-The goals, decisions, open tasks and what has been checked are in [docs/project](docs/project/goals.md), and
-the trailers in [media/trailer](media/trailer/README.md). If you're picking this up, or you're an agent, start with
-[llms.txt](llms.txt).
+The goals, the decisions and the story of how it was made are in [docs/project](docs/project/goals.md).

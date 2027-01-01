@@ -81,6 +81,15 @@ The first screen is under 1 MB. A piece then brings 5 to 14 MB of sound, and the
 Second takes of the same note arrive after the music has begun, and phones do without them. Keep it that way:
 hosting is paid by the gigabyte.
 
+## The camera window, the ending and the film
+
+- **The camera window** shows your picture with your arms drawn on it. It starts top left, goes where you drag it, and never covers
+  the buttons (`src/ui/eye.ts`).
+- **The ending** puts you on the whole screen, with your name, a title and roses. Raised arms make the hall cheer louder. Without a
+  camera, the figure of light takes the bow (`src/ui/bow.ts`).
+- **The film** comes in three styles: Concert, Cinematic and Quick cuts. Cuts wait for a beat, and no shot is shorter than 1.2
+  seconds (`src/edit.ts`, `src/clip.ts`).
+
 ## The title and the curtain
 
 - **One way in.** The title has a name, a button and one sentence: "Tonight: Ode to Joy in the wooden hall, conducted by you

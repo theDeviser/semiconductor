@@ -1,6 +1,6 @@
 # What has been checked, and what hasn't
 
-As of 30 December 2026, for the version named "Name it Semiconductor". Add to it, with the date and how you checked.
+Last updated 1 January 2027. Rows without a date are from 30 and 31 December 2026. Add to it, with the date and how you checked.
 
 ## Checked
 
@@ -16,6 +16,8 @@ As of 30 December 2026, for the version named "Name it Semiconductor". Add to it
 | The full-screen ending | 1 January, in one browser: a drawn figure as the camera, mouse, keyboard, listening, Escape, "Go on", doing nothing, a long name on a phone. The sound was measured, not heard | A wave wasn't seen, and a low camera could count as a bow. Both are now measured against your own posture. Raised arms double the level of the applause |
 | The film styles | 1 January, same browser and drawn figure: one short film in each style, looked at in twelve pictures each. The choices on a laptop and a phone, upright and sideways | Cinematic cut off the top of the head in the wide shape: fixed. Cuts wait for a beat, and no shot is shorter than 1.2 seconds, checked by tests |
 | The film with your camera | 1 January, in one browser, a drawn figure as the camera: a tall short one of 19 seconds and a wide whole one of 39 seconds, both finished, with picture and sound. Stopping, cancelling, throwing away, conducting again, phone sizes | Your picture stayed within 0.05 seconds of the music in the short one. A slow device was never offered a film, because drawn pictures were counted and not seconds: fixed. Not tried: a real camera, Safari, Firefox, a real phone, a piece of several minutes |
+| The new trailers | 1 January: length, loudness, flashes, every join and the small text, in both shapes | 46.7 seconds, -15.1 LUFS, at most two flashes a second |
+| A fresh copy of `main` | 1 January: installed, tested and built from nothing | All pass, 128 files, none over 25 MB |
 | The clip | Five made at a realistic frame rate, two at slowed speeds | Whole, with sound |
 | Hosting | Cloudflare's own test tool, and a clean copy built from nothing | Headers, 404 page and camera all right. No request leaves the site |
 | Weight | The finished build, compressed as a host does it, 1 January | First screen 0.4 MB, a piece 10 to 12 MB |
@@ -34,7 +36,7 @@ As of 30 December 2026, for the version named "Name it Semiconductor". Add to it
 
 ## Not checked by anyone
 
-- **By ear.** Neither the app nor the trailer has been listened to.
+- **By ear.** Neither the app nor the trailers have been listened to.
 - **A real person** in front of a real camera.
 - **A real graphics card**, so also the real frame rate and how it looks in motion.
 - **Safari and Firefox**, and the Share button on a phone.

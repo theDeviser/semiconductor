@@ -55,6 +55,10 @@ They're in [tasks.md](tasks.md).
 **16:54, this record.** "Make sure the repo has all the necessary context about all our conversations around this
 project, along with the video."
 
+**1 January, the polish.** After trying it, Vedansh asked for the music to be easier to choose, a camera window that moves, and an ending
+worth bowing for. Then a film to keep, with yourself in it. The trailer went back to the longer first version: a laptop and a cup of
+coffee in 2018, the music stopping, and light returning through one raised hand.
+
 ## What we learned about working together
 
 - Look at the whole experience, not only the part that shows the technique.

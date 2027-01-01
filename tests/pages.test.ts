@@ -25,7 +25,7 @@ test('a slip in the settings switches a thing off instead of breaking the page',
   expect([s.sponsor, s.contact, s.posthog.key, s.posthog.host]).toEqual(['', '', '', '']);
   expect(settle({ ...all, coffee: 'https://x.org/"onload=' }).coffee).toBe('');
 });
-test('the settings in the repository hold no work address and no secret', () => { expect(JSON.stringify(raw)).not.toMatch(/paytm/i); expect(settle(raw as Settings)).toBeTruthy(); });
+test('the settings in the repository hold no work address and no secret', () => { expect(JSON.stringify(raw)).not.toMatch(/phx_|@(?!gmail\.com|vedansh\.cv)/i); expect(settle(raw as Settings)).toBeTruthy(); });
 test('only approved links with a proper address are featured, and names can’t carry code', () => {
   const h = fill(readFileSync('community.html', 'utf8'), 'community', './', settle(none), [{ name: '<b>Asha</b>', piece: 'Spring', link: 'https://example.org/a', approved: '2027-01-02' }, { name: 'x', piece: 'y', link: 'javascript:1', approved: '' }]);
   expect(h).toContain('&lt;b&gt;Asha'); expect(h).not.toContain('javascript:'); expect(h).not.toContain('Nobody is on this wall');

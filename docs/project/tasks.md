@@ -1,11 +1,11 @@
 # Tasks
 
 The one place where the work is tracked. Update it whenever something starts or ends.
-Last updated: 1 January 2027, 05:00 UTC.
+Last updated: 1 January 2027.
 
 ## Now
 
-Everything Vedansh asked for on 31 December is on `main`. Two branches, no more. Small steps, each on `main` as soon as it works.
+Everything finished is on `main`, tested and ready to go live. The open work, in order, is in [handoff.md](handoff.md).
 
 ## Waiting for Vedansh's word
 
@@ -51,6 +51,10 @@ Once it's public, with the licence in:
 
 ## Done
 
+- The music is chosen right on the title. The camera window can be moved, sized and hidden.
+- A full-screen ending with your own camera, where raised arms make the hall cheer louder.
+- A film of your performance with you in it, in three styles.
+- The licences, and new trailers that tell the whole story from 2018.
 - Auld Lang Syne and Happy Birthday, arranged here for the whole orchestra. Musical notes rise from whoever plays, with hearts in
   romantic pieces and when a performance is for somebody.
 - A title screen with one way in and one sentence that can be changed, over a filmed concert. A velvet curtain that opens on

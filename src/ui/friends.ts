@@ -57,7 +57,7 @@ export class FriendsUi {
   show(piece: string, people: { name: string; first: boolean; prize: Prize; tried: string[] }[], lists: List[], film: boolean): void {
     const cards = el('div', 'people', '', ...people.map((p) => { const t = el('p', 'tried', p.tried.length ? p.tried.map((x, i) => (i ? x : x.replace(/^./, (c) => c.toUpperCase()))).join(', ') + '.' : 'Kept everyone guessing.'); return el('article', '', '', el('div', 'top', '', said(p.name), ...(p.first ? [el('span', 'tag', 'first time')] : [])), el('h3', '', p.prize.title), el('p', 'why', p.prize.why), t); }));
     const all = el('div', 'lists', '', ...lists.map((l) => el('div', '', '', el('h4', '', l.head), el('ol', '', '', ...l.rows.map((r) => el('li', '', '', said(r.name), el('span', '', r.said)))), el('p', 'fine', l.note))));
-    this.board.replaceChildren(el('div', 'roll', '', el('p', 'over', piece), el('h2', '', 'What an evening.'), cards, all, el('div', 'acts', '', btn('go', 'Again, new order', () => this.h.again()), ...(film ? [btn('pill', 'Make a clip', () => this.h.clip())] : []), btn('pill', 'Back to the programme', () => this.h.leave())), el('p', 'fine', 'This lives only on this screen. It’s gone when you leave.')));
+    this.board.replaceChildren(el('div', 'roll', '', el('p', 'over', piece), el('h2', '', 'What an evening.'), cards, all, el('div', 'acts', '', btn('go', 'Again, new order', () => this.h.again()), ...(film ? [btn('pill', 'Make a film', () => this.h.clip())] : []), btn('pill', 'Back to the programme', () => this.h.leave())), el('p', 'fine', 'This lives only on this screen. It’s gone when you leave.')));
     this.board.scrollTop = 0;
   }
 

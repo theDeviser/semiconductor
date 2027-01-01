@@ -1,47 +1,26 @@
 # Handoff, 1 January 2027
 
-Start from the branch **`handover`**. It's `next` plus unfinished work. `main` and `next` are at 8adcbc6: complete, tested, and without
-any of the unfinished work below. Read [AGENTS.md](../../AGENTS.md) first, above all the commit rules.
+`main` holds everything that's finished and tested. What's below is still open. Read [AGENTS.md](../../AGENTS.md) first, above all the
+commit rules.
 
 ```
-git fetch && git switch handover
+git fetch && git switch main
 npm install
 npm test && npx tsc --noEmit && npm run build
 npm run dev
 ```
 
-When a step works, merge it into `next`, and into `main` once it's tested. Two lasting branches, no more.
+## Finished, and waiting for a real camera and a real ear
 
-## State of what's on this branch
-
-All of it compiles and the tests pass. **Only the parts marked as tried have been seen working in a browser**, so try each of the others by hand first.
-
-| Part | Where | State |
-| --- | --- | --- |
-| Choosing the music on the title: a card with the piece, arrows either way, and "See all pieces" | `src/ui/ui.ts` (`bill`), `.bill` in `style.css` | **Tried in a browser on 1 January, and fixed** for a phone on its side. Waits for Vedansh's own try |
-| Camera window: drag, corner button, size grip, top left at first, remembered | `src/ui/eye.ts`, `.eye` in `style.css` | **Tried in a browser on 1 January with a drawn figure as the camera, and fixed.** Waits for a real camera |
-| Hiding the guide and bringing it back | `src/ui/eye.ts` | **Tried in a browser on 1 January with a drawn figure as the camera, and fixed.** Waits for a real camera |
-| Full-screen ending with your camera, name, title, roses and a hint to bow; the figure of light instead when there's no camera | `src/ui/bow.ts`, `applause()` and `leaveBow()` in `src/main.ts`, `blind` in `src/stage/stage.ts` | **Tried in a browser on 1 January with a drawn figure, mouse and keyboard, and fixed.** Raised arms now make the cheering louder. Waits for a real camera and an ear. Friends' evenings skip it in the code, but none has been played through |
-| Heart button for support, top right on the title and after the bow | `src/ui/heart.ts`, `.give` in `style.css`, `support.html` | Written, hidden until a link is set |
-| The orchestra gets quieter sooner | `src/conduct/gestures.ts` | In and tested by the test suite, not by hand |
-| The chosen piece loads at the title | `docs/project/patches/2-head-start.patch` | **Not applied** |
-| Benchmark page and scripts | `docs/project/patches/3-benchmarks.patch` | **Not applied** |
-
-Not yet updated for this work: README, DESIGN.md, decisions.md, tasks.md.
+Each was tried in a browser with a drawn figure as the camera: choosing the music on the title, the camera window, the full-screen ending,
+and the film in three styles. [checks.md](checks.md) has the details. The heart button for support is hidden until a link is set.
 
 ## Open work, in order
 
-**1. Finish the feedback fixes.** Vedansh's wishes, after trying the app:
-- A visitor should see at once that there are other pieces and how to choose one.
-- The camera window can be moved and resized, and sits top left at first.
-- The guide can be hidden, leaving only your own camera, so that you see how much of you is in the picture.
-- Is MediaPipe Hands needed? Today the app uses MediaPipe's pose model only: 33 body points, among them the wrists and one point each for
-  thumb, index and little finger. Measure first: time per picture with and without hand tracking on a real laptop, and whether beats
-  or cut-offs get better. Add it only if they do.
-- The ending: the person full screen from their own camera, with name and title, roses falling on them, and a hint to bow or make a
-  gesture. The picture is only shown, never kept or sent. People without a camera get an ending that works too.
+**1. The last of the feedback.** The fixes are in. One question is left: is hand tracking needed? The app uses MediaPipe's pose model only,
+33 body points. Measure the time per picture with and without hand tracking on a real laptop, and add it only if beats or cut-offs get better.
 
-**New wishes from Vedansh, 1 January,** not started, and not yet placed in this order:
+**Newer wishes from Vedansh, 1 January,** not yet placed in this order:
 - **The key in plain words.** People who don't read music can't tell what "D major" with − and + does, or whether it will sound good.
   Measured for all 15 pieces: up to two steps either way, at most 3% of the notes leave an instrument's range. Further away it's up to 11%.
 - **Which piece suits which moment.** Every piece already has a mood in `public/scores/index.json` that isn't shown.
@@ -68,13 +47,8 @@ entries, holds, loudness and tempo (`src/score.ts`, `src/company.ts`), so much o
 **5. A help book in the app.** Every page and control explained, and links to trusted outside places about conducting, simple
 ones first. Open and check each link before adding it.
 
-**6. The GitHub page.** Description and website field, both under the gear beside **About** on the repository's page:
-- Description: *Wave your arms and conduct an orchestra, right in your browser. A revival of Google's 2018 experiment, with real recorded
-  instruments, fifteen famous pieces and three halls. Made to spread creativity.*
-- Website: `https://semiconductor.vedansh.cv`, once that address opens.
-
-All 41 commits on `main` and `next` were checked on 1 January: every author and committer is Vedansh, with no co-author line and no AI
-tool's name in any message. GitHub lists one contributor. Check again before the repository goes public: `git log --all --format='%an %ae %cn %ce%n%B'`.
+**6. The GitHub page.** The description and the website are set. Before the repository goes public, check the authors once more:
+`git log --all --format='%an %ae %cn %ce%n%B'`. Then set `repositoryOpen` in `site.json`.
 
 **7. Going live.** [going-live.md](going-live.md) has every Cloudflare step. Nothing is published before Vedansh says yes. The licence
 is in: [LICENSE.md](../../LICENSE.md), PolyForm Noncommercial 1.0.0 for the code and CC BY-NC 4.0 for artwork and text. Don't call it open source.
