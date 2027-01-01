@@ -3,11 +3,16 @@
 The steps for Vedansh, in order. Button names are from Cloudflare's own help pages, read on 1 January 2027. The free plan is
 enough, and no card is needed for any of this.
 
-**Online since 1 January 2027** at `https://semiconductor.thedeviser.workers.dev`, as a Cloudflare **Worker with static files**, not as a
-Pages project. It serves the same files and headers, and it's free too. `wrangler.jsonc` holds its settings: the folder, and our own
-"not found" page. What's left is step 2. For a Worker it's **Settings > Domains & Routes > Add > Custom domain**. For a deployment on every push,
-the repository must be connected under **Settings > Builds**: branch `main`, build command `npm run build`, deploy command
-`npx wrangler deploy`, and `SITE_URL` as a build variable. Step 1 is kept for anybody who starts from nothing with Pages.
+**Online since 1 January 2027**, as a Cloudflare **Worker with static files**, not as a Pages project. It serves the same files and
+headers, and it's free too. `wrangler.jsonc` holds its settings: the folder, and our own "not found" page.
+
+- Every push to `main` goes live by itself, about a minute later. The repository is connected under **Settings > Builds**.
+- `https://semiconductor.vedansh.cv` was attached on 2 January 2027. The first address, `https://semiconductor.thedeviser.workers.dev`,
+  opens the same site.
+- Some company networks block an address this new until their filter has sorted it into a category. If it's blocked at work, try it
+  on a phone with mobile data before looking for a fault.
+
+Steps 1 and 2 are done. They're kept for anybody who starts from nothing with Pages.
 
 ## 1. Connect the repository
 
