@@ -43,7 +43,7 @@ All in `site.json`, one file, and the pages follow.
 
 | Switch | When |
 | --- | --- |
-| `donate` | You have a donation link. Until then the page says that it's coming |
+| `donate` | You have a donation link. Until then that part of the page is hidden |
 | `lettersOpen` | Letters about ideas and partnerships may come to the contact address |
 | `repositoryOpen` | The repository is public, and the licence is in |
 | `researchOpen` | You've read the research paper and want it on the site |
