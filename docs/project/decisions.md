@@ -99,6 +99,12 @@ unless Vedansh says otherwise. The newest decision wins.
 | A: tilting works as well as turning, and a small movement goes a long way | Turn far, and you no longer see the screen | The same angle as the head |
 | A: looking alone brings nobody in | A glance isn't a request | |
 
+## 2 January 2027: visitors on a phone
+
+| Decision | Why | Turned down |
+| --- | --- | --- |
+| V: a line on the title and one after the bow, only for somebody conducting with a finger | They could leave without knowing about the arms | A pop-up, or a "best on a desktop" banner: nobody should feel they came to the wrong place |
+
 ## 1 January 2027: the licence
 
 | Decision | Why | Turned down |

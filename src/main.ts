@@ -554,6 +554,14 @@ async function tellFriend(): Promise<void> {
     await navigator.clipboard.writeText(`${text} ${url}`); ui.friends.told('Copied. Paste it to somebody who should stand up there.');
   } catch (e) { if ((e as Error).name !== 'AbortError') ui.friends.told(`Send them this: ${url}`); }
 }
+/** From a phone to their own laptop. Gives back what the button should say now. */
+async function toLaptop(): Promise<string> {
+  const url = location.origin + location.pathname, again = 'Send this to your laptop';
+  try {
+    if (navigator.share) { await navigator.share({ title: `${NAME}: conduct with both arms`, url }); return again; }
+    await navigator.clipboard.writeText(url); return 'Link copied. Open it on your laptop';
+  } catch (e) { return (e as Error).name === 'AbortError' ? again : `Open ${location.host} on your laptop`; }
+}
 
 let entries: Entries | null = null, temper = new Temper(), lines = new Lines(() => true), glowing: { insts: Inst[]; k: number } | null = null, fell = false, steady = 1, cuesOn = recall('cues') !== 'off', named = 0;
 /** Before every performance the players are fresh, and have forgotten everything. */
@@ -912,7 +920,7 @@ export const ready: Promise<void> = (async () => {
     pick: (id) => void pick(id), size: (s) => void setSize(s), key: shiftKey, way: setWay,
     place: (p) => void setPlace(p), name: setName, dear: (n) => { dear = tidy(n); keep('dear', dear); ui.dear(dear); stage.love = !!dear || !!piece.romantic; ui.show('house'); }, practise: () => { wantPractice = true; void begin(false); }, skipPractice: () => practised(),
     file: (f) => void openFile(f), role: (i, r) => { if (draft) { draft.roles[i] = r; cast(false); } }, from: (b) => { if (draft) { draft.from = b; cast(false); } }, seat: seatOwn,
-    view: nextLook, bowed: leaveBow, second: openSecond, cues: toggleCues, gaze: toggleGaze, rest: { on: goOn, bow: bowNow }, start: takePodium, listen: () => void begin(true), stop, home,
+    view: nextLook, bowed: leaveBow, second: openSecond, toLaptop, cues: toggleCues, gaze: toggleGaze, rest: { on: goOn, bow: bowNow }, start: takePodium, listen: () => void begin(true), stop, home,
     mute: () => { muted = !muted; band?.setMuted(muted); ui.muted(muted); },
     friends: { gather, leave: home, taken, fun: rate, hire, again: anotherRound, clip: chooseClip, board: evening, closeNote, share: () => void tellFriend(), felt: (i) => { felt = FUN[i]; }, count: decide },
     pass: () => { ui.friends.open(friends, name); ui.show('gather'); }, letter: openNote,

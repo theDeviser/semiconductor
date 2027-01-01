@@ -53,6 +53,7 @@ Once it's public, with the licence in:
 
 ## Done
 
+- Phone visitors learn that a laptop lets them use both arms: one line on the title, and after the bow a button that sends the link over.
 - Lighthouse: the title can be used while the hall is still being prepared. See [checks.md](checks.md).
 - Stopping before the end: a question first, then a bow, the letter and the film of what was played.
 - Looking left and right through your own eyes, by turning or tilting the head.
