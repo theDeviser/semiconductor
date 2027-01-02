@@ -26,6 +26,12 @@ test('what is empty doesn’t show, and with no key nothing may leave the page',
   expect(html('privacy', none)).toContain('The page itself counts nothing'); expect(html('privacy', none)).not.toContain('PostHog'); expect(html('privacy', all)).toContain('PostHog');
   for (const app of [true, false]) { expect(policy(settle(none), app)).not.toMatch(/https?:/); expect(policy(settle(all), app)).toContain('connect-src \'self\'' + (app ? ' data: blob:' : '') + ' https://eu.i.posthog.com'); }
 });
+test('films and offers can be emailed, each to its own address, and the button for support always leads somewhere', () => {
+  const s = settle({ ...all, partners: 'together@example.org' });
+  expect(s.send).toMatch(/^mailto:hello@example\.org\?subject=/); expect(s.partner).toMatch(/^mailto:together@example\.org\?/); expect(settle({ ...all, partners: 'not an address' }).partner).toMatch(/^mailto:hello@/);
+  expect([settle(none).send, settle(none).partner]).toEqual(['', '']); expect(html('community', all)).toContain('Email me your link'); expect(html('support', all)).toContain('Send me your film'); expect(html('support', none)).toContain('Support my work');
+  expect(press(s.send, 'https://semiconductor.vedansh.cv/support.html', 'support', true, s)).toEqual({ event: 'support_click', about: { link: 'film', place: 'support' } });
+});
 test('a slip in the settings switches a thing off instead of breaking the page', () => {
   const s = settle({ ...all, sponsor: 'javascript:alert(1)', contact: 'not an address', posthog: { key: 'phc_1234567890abcdef', host: "https://evil.example; script-src *", countArrivals: true } });
   expect([s.sponsor, s.contact, s.posthog.key, s.posthog.host]).toEqual(['', '', '', '']);

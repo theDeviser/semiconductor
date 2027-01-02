@@ -1,8 +1,9 @@
 {
   "sponsor": "",
   "coffee": "",
-  "contact": "connect.vedansh@gmail.com",
-  "lettersOpen": false,
+  "contact": "hi@vedansh.cv",
+  "partners": "partner@vedansh.cv",
+  "lettersOpen": true,
   "repositoryOpen": true,
   "researchOpen": false,
   "posthog": {
