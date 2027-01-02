@@ -7,6 +7,12 @@ Last updated: 2 January 2027.
 
 Everything finished is on `main`, tested and live. The open work, in order, is in [handoff.md](handoff.md).
 
+## The visitor on Windows whose curtain stayed shut
+
+- Repaired on 2 January 2027 for every cause we could act out: see [checks.md](checks.md). Ask that visitor to try again, and for the address `edge://gpu` or
+  `chrome://gpu` if it still fails: the line "WebGL" says whether the browser uses the graphics card.
+- Without a graphics card the hall runs at about eight pictures a second on our test machine. A flat, simpler hall would help those people more.
+
 ## Waiting for Vedansh's word
 
 - **The two experiments, a fresh visitor and more rounds.** Practice against no practice, and Beethoven's Fifth first

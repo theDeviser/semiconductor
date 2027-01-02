@@ -1,3 +1,4 @@
+import { steadyJson } from './wait';
 import type { Group, Inst, Note, PieceInfo, Score } from './types';
 
 const ART = ['sus', 'stac', 'pizz', 'trem'] as const;
@@ -5,11 +6,11 @@ const ART = ['sus', 'stac', 'pizz', 'trem'] as const;
 export const asset = (path: string) => new URL(path, document.baseURI).href;
 
 export async function loadIndex(): Promise<PieceInfo[]> {
-  return (await fetch(asset('scores/index.json'))).json();
+  return steadyJson(asset('scores/index.json'));
 }
 
 export async function loadScore(id: string): Promise<Score> {
-  return parseScore(await (await fetch(asset(`scores/${id}.json`))).json());
+  return parseScore(await steadyJson(asset(`scores/${id}.json`)));
 }
 
 export function parseScore(raw: any): Score {

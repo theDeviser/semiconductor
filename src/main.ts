@@ -4,6 +4,7 @@ import { GROUP } from './types';
 import { loadIndex, loadScore, marking, writtenLevel, writtenRate } from './score';
 import { Orchestra, SEATS } from './audio/orchestra';
 import { Camera } from './conduct/camera';
+import type { CameraTrouble } from './conduct/camera';
 import { AutoConductor } from './conduct/figure';
 import { calls, Entries, Lines, SIDE, sounding, Temper, upper } from './company';
 import type { Entry } from './company';
@@ -45,10 +46,11 @@ const touch = matchMedia('(pointer: coarse)').matches;
 const quality = ask.get('quality') as Quality | null;
 const stage = new Stage(document.getElementById('stage') as HTMLCanvasElement, quality ?? undefined);
 stage.locked = !!quality;
+stage.onGone = () => ui?.say('The graphics card stopped drawing. Load the page again to bring the hall back.', 60);
 
 let pieces: PieceInfo[] = [], piece: PieceInfo, score: Score, ui: Ui;
 let band: Orchestra | null = null, follower: Follower | null = null, auto: AutoConductor | null = null, take = new Take(), encore: Encore | null = null;
-let phase: Phase = 'house', way: Way = touch ? 'pointer' : 'camera', size: SizeId = 2, key = 0, muted = false;
+let phase: Phase = 'house', way: Way = touch || stage.soft ? 'pointer' : 'camera', size: SizeId = 2, key = 0, muted = false;
 let frame: Frame | null = null, listening = false, run = 0;
 let armed = false, calmSince = 0, startedAt = 0, endedAt = 0, bows = 0, bowing = false, nextView = 0, viewNo = 0;
 let hints: { when: (t: number) => boolean; text: string }[] = [], lastSay = 0;
@@ -77,7 +79,7 @@ let waiting = false;
 function takePodium(): void { if (!recall('met')) { waiting = true; ui.show('door'); if (!touch) ui.focusName(); return; } wantPractice = false; void begin(false); }
 
 const clock = () => band?.now ?? 0;
-const gestures = new Gestures(), camera = new Camera(clock), baton = new PointerBaton(document.getElementById('touch')!, clock), keys = new Keys(clock);
+const gestures = new Gestures(), camera = new Camera(clock, stage.soft), baton = new PointerBaton(document.getElementById('touch')!, clock), keys = new Keys(clock);
 const eye = new Eye(camera, recall('camera') !== 'hidden', (open) => { keep('camera', open ? '' : 'hidden'); }, recall('eye'), (at) => keep('eye', at));
 const wait = (s: number) => new Promise((r) => setTimeout(r, s * 1000));
 const clamp = (x: number, a = 0, b = 1) => Math.max(a, Math.min(b, x));
@@ -226,6 +228,37 @@ function setWay(w: Way): void { way = w; ui.way(w); }
 
 async function begin(listen: boolean): Promise<void> {
   if (!score || phase === 'loading') return;
+  const going = enter(listen), mine = run;
+  try { await going; } catch (e) { console.warn(e); if (mine === run) stranded('Something went wrong behind the curtain.', 'Try once more. If it happens again, load the page again.'); }
+}
+/** It can't go on. Never a shut curtain without a word and a way back. */
+function stranded(head: string, sub: string): void { patient = false; ui.load(null); camera.close(); instead = null; phase = 'house'; ui.ready(head, sub, 'Back to the programme'); }
+
+/** What the button on the closed curtain does, while there is one. */
+let instead: (() => void) | null = null, patient = false;
+const other = () => (touch ? 'Use touch instead' : 'Use the mouse instead');
+/** Says what is being waited for, as soon as it takes longer than it should, and offers a way past it. */
+function patience(mine: number, usual: () => void, part: () => number | null, noCamera: () => void): void {
+  let was = '', since = performance.now(), had = -1, said = '';
+  patient = true;
+  const look = setInterval(() => {
+    if (mine !== run || !patient) { clearInterval(look); return; }
+    const k = part(), what = camera.step === 'asking' ? 'asking' : k !== null ? 'music' : camera.step;
+    if (what !== was || (what === 'music' && k !== had)) { was = what; had = k ?? -1; since = performance.now(); }
+    const s = (performance.now() - since) / 1000;
+    const words: [string, string, string, string, () => void] | null =
+      what === 'asking' && s > 1 ? ['asking', 'May the camera see you?', 'Your browser is asking, near the top of the window. The picture never leaves this device.', other(), noCamera]
+      : what === 'music' && s > 7 ? ['music', 'The instruments are still on their way.', 'The connection is slow right now. They’ll come as soon as they can.', 'Back to the programme', home]
+      : what === 'starting' && s > 3 ? ['starting', 'Your camera is waking up.', 'On some computers this takes half a minute. Close other programs that use it, like a video call.', other(), noCamera]
+      : what === 'tracker' && s > 3 ? ['tracker', 'Nearly there.', 'The part that follows your hands is getting ready. The first time takes longest.', other(), noCamera] : null;
+    if ((words?.[0] ?? '') === said) return;
+    said = words?.[0] ?? '';
+    if (words) { ui.ready(words[1], words[2], words[3]); instead = words[4]; } else { instead = null; usual(); }
+  }, 250);
+}
+
+let toldDeaf = false;
+async function enter(listen: boolean): Promise<void> {
   countLast();
   const mine = ++run;
   if (!onlyFriends) turns = [];
@@ -236,36 +269,41 @@ async function begin(listen: boolean): Promise<void> {
   // sound may only begin inside the tap itself
   const first = !band;
   band ??= new Orchestra();
-  const resumed = band.ctx.resume();
+  const sound = band.wake();
   if (first) band.onNote = (n) => { stage.strike(n, n.at - band!.now); if (phase === 'playing') take.notes++; };
   calmSince = 0; self.forget(); // a yes counts for one performance
   practice = null; stage.lesson = null; ui.practice(null);
-  ui.show('ready'); ui.drawn(true); ui.ready(piece.title, [turns.length ? `${turns[0].name} begins` : name && !listen ? `conducted by ${name}` : '', dear && !listen ? `for ${dear}` : ''].filter(Boolean).join(', ') || 'The players are taking their seats.'); ui.load(0);
-  let watching: Promise<string> | null = null;
-  if (!listen && way === 'camera') { camera.recentre(); watching = camera.open(); }
+  const usual = () => ui.ready(piece.title, [turns.length ? `${turns[0].name} begins` : name && !listen ? `conducted by ${name}` : '', dear && !listen ? `for ${dear}` : ''].filter(Boolean).join(', ') || 'The players are taking their seats.');
+  ui.show('ready'); ui.drawn(true); usual(); ui.load(0);
+  let watching: Promise<CameraTrouble | 'chosen'> | null = null, arrived: number | null = 0, chose = () => {};
+  if (!listen && way === 'camera') { camera.recentre(); watching = Promise.race([camera.open(), new Promise<'chosen'>((r) => { chose = () => r('chosen'); })]); }
+  instead = null;
+  patience(mine, usual, () => arrived, () => { chose(); byHand(); });
   // the curtain closes, and everything that has to be fetched arrives behind it
   const shut = drawShut(mine);
-  await resumed;
+  const heard = await sound;
+  if (mine !== run) return;
   try {
     await band.sampler.open();
     if (mine !== run) return;
     band.setMuted(muted); band.key = key; band.setPlace(place); band.setSize(size); band.setScore(score);
-    await band.sampler.load(insts(), Orchestra.arts(score), (k) => { if (mine === run) ui.load(k); });
+    await band.sampler.load(insts(), Orchestra.arts(score), (k) => { arrived = k; if (mine === run) ui.load(k); });
   } catch (e) {
     console.warn(e);
-    if (mine === run) { ui.load(null); ui.ready('The instruments didn’t arrive.', 'Check your connection, then try again.', 'Back to the programme'); }
-    phase = 'house';
+    if (mine === run) stranded('The instruments didn’t arrive.', 'Check your connection, then try again.');
     return;
   }
   if (mine !== run) return;
-  ui.load(null);
+  arrived = null; ui.load(null);
   band.tuneUp();
   band.prepareApplause();
   if (watching) {
     const trouble = await watching;
     if (mine !== run) return;
-    if (trouble !== 'none') { usePointer(trouble); await wait(3.2); if (mine !== run) return; }
+    if (trouble !== 'none' && trouble !== 'chosen') { patient = false; usePointer(trouble); await wait(3.6); if (mine !== run) return; }
   }
+  patient = false; instead = null;
+  if (!heard && !toldDeaf) { toldDeaf = true; ui.ready('We can’t find your speakers.', 'You can still conduct, in silence. For sound, connect speakers or headphones and load the page again.'); await wait(4.5); if (mine !== run) return; }
   follower = new Follower(score);
   gestures.reset();
   gestures.latency = !listen && way === 'camera' ? 0.07 : 0;
@@ -286,7 +324,7 @@ const schooling = () => !listening && !turns.length && (wantPractice || !recall(
 
 let hurry: (() => void) | null = null, been = !!recall('practised');
 async function drawShut(mine: number): Promise<void> {
-  if (stage.calm) await dim(0.3); else { stage.curtainCloth.draw(false, 0.9, stage.time); await wait(1.15); }
+  if (stage.calm) await dim(0.3); else { stage.curtainCloth.draw(false, 0.9); await wait(1.15); }
   if (mine !== run) return;
   stage.reset(); stage.go('house', 0);
 }
@@ -294,21 +332,24 @@ async function drawShut(mine: number): Promise<void> {
 async function raise(mine: number, to: 'setup' | 'podium'): Promise<void> {
   const early = new Promise<void>((r) => { hurry = r; }), rest = (s: number) => Promise.race([wait(s), early]), first = !been; been = true;
   let skipped = false; void early.then(() => { skipped = true; ui.ready('', ''); }); // the button goes at once: a second press would mean the mouse instead of the camera
-  if (stage.calm) { stage.go(to, 0); stage.curtainCloth.draw(true, 0.01, stage.time); ui.drawn(false); ui.ready('', ''); lightUp(); hurry = null; return; }
+  if (stage.calm) { stage.go(to, 0); stage.curtainCloth.draw(true, 0.01); ui.drawn(false); ui.ready('', ''); lightUp(); hurry = null; return; }
   await rest(first ? 1.1 : 0.4);
-  stage.curtainCloth.draw(true, first ? 3 : 1.8, stage.time); ui.ready('', '', first ? 'Skip' : ''); ui.drawn(false);
+  stage.curtainCloth.draw(true, first ? 3 : 1.8); ui.ready('', '', first ? 'Skip' : ''); ui.drawn(false);
   await rest(first ? 3.6 : 0.7);
   if (mine === run && !skipped) { stage.go(to, first ? 7 : 3, first); await rest(first ? 7.1 : 3.1); }
   hurry = null;
   if (mine !== run || !skipped) return;
-  if (stage.curtainCloth.open < 1) stage.curtainCloth.draw(true, 0.7, stage.time);
+  if (stage.curtainCloth.open < 1) stage.curtainCloth.draw(true, 0.7);
   stage.go(to, 1.1); await wait(1.1);
 }
 
-function usePointer(trouble: string): void {
-  way = 'pointer'; ui.way(way); self.forget(); camera.close();
+/** On with the mouse or a finger. */
+function byHand(): void { instead = null; way = 'pointer'; ui.way(way); self.forget(); camera.close(); ui.ready(piece.title, 'The players are taking their seats.'); }
+function usePointer(trouble: CameraTrouble): void {
+  byHand();
   const hand = touch ? 'your finger' : 'the mouse';
-  ui.ready(trouble === 'blocked' ? 'The camera is switched off for this page.' : trouble === 'missing' ? 'There’s no camera here.' : 'The camera couldn’t start.', `That’s fine. Conduct with ${hand} instead.`);
+  const head: Partial<Record<CameraTrouble, string>> = { blocked: 'The camera is switched off for this page.', locked: 'This computer’s settings keep the camera off.', missing: 'There’s no camera here.', busy: 'Another program is using the camera.', dark: 'The camera is on, but it sends no picture.', unanswered: 'We’ll leave the camera off.' };
+  ui.ready(head[trouble] ?? 'The camera couldn’t start.', `That’s fine. Conduct with ${hand} instead.`);
 }
 
 function toPodium(): void {
@@ -788,8 +829,8 @@ function home(): void {
   camera.close(); baton.close(); keys.close();
   follower = null; auto = null; encore = null; frame = null;
   practice = null; ui.practice(null); turns = []; turn = 0;
-  hurry = null; waiting = false; ui.drawn(false);
-  void dim(0.35).then(() => { if (phase !== 'house') return; stage.reset(); stage.curtainCloth.draw(true, 0.01, stage.time); silent = null; if (['house', 'door'].includes(ui.on)) stage.roll(); lightUp(); });
+  hurry = null; instead = null; waiting = false; ui.drawn(false);
+  void dim(0.35).then(() => { if (phase !== 'house') return; stage.reset(); stage.curtainCloth.draw(true, 0.01); silent = null; if (['house', 'door'].includes(ui.on)) stage.roll(); lightUp(); });
   ui.show('house'); ui.quiet();
 }
 function stop(): void {
@@ -804,8 +845,16 @@ let silent: Silent | null = null;
 // --- every frame ------------------------------------------------------------
 
 let before = performance.now();
+let broke = false;
+/** One bad moment in the music or the camera must never leave the picture standing still. */
 function loop(ms: number): void {
   requestAnimationFrame(loop);
+  try { step(ms); } catch (e) {
+    if (!broke) { broke = true; console.warn(e); }
+    stage.update(0.016, { level: 0.3, aim: 0, pull: 0, next: 0, guide: 0, loud: 0, frame: null }, () => 0);
+  }
+}
+function step(ms: number): void {
   const dt = clamp((ms - before) / 1000, 0.001, 0.25);
   before = ms;
   stage.light += (lightGoal - stage.light) * (1 - Math.exp(-dt * (lightGoal ? 3 : 22)));
@@ -927,7 +976,7 @@ export const ready: Promise<void> = (async () => {
     again: () => { baton.close(); band?.silence(0.6); void begin(listening); }, watch: watchBack, clip: chooseClip, film: (w) => void makeClip(w), filmMe,
     // music plays on behind the sheets. Only the hall is shown whole, while you choose it
     shown: (s) => { if (phase !== 'house' || !stage.place) return; if (s === 'hall') stage.go('house', 2.6); else if (s === 'house' && stage.view !== 'film') { void dim(0.3).then(() => { if (phase === 'house') { stage.roll(); lightUp(); } }); } },
-    skip: () => { if (hurry) { hurry(); return; } if (phase === 'house') { home(); return; } way = 'pointer'; ui.way(way); self.forget(); camera.close(); frame = null; gestures.reset(); gestures.latency = 0; baton.open(); toPodium(); },
+    skip: () => { if (instead) { const f = instead; instead = null; f(); return; } if (hurry) { hurry(); return; } if (phase === 'house') { home(); return; } way = 'pointer'; ui.way(way); self.forget(); camera.close(); frame = null; gestures.reset(); gestures.latency = 0; baton.open(); toPodium(); },
   }, touch);
   ui.watching(eye);
   if (ask.has('debug')) (window as any).semiconductor = { get band() { return band; }, stage, get follower() { return follower; }, get phase() { return phase; }, gestures, camera, get take() { return take; }, clip: (w?: Want) => makeClip(w), self, get entries() { return entries; }, FRAME, get practice() { return practice; } };
@@ -937,11 +986,12 @@ export const ready: Promise<void> = (async () => {
   ui.cues(cuesOn); ui.gaze(gazeOn); setLook(look); ui.place(place); ui.name(name); ui.dear(dear); ui.practice(null);
   if (ask.has('size')) size = clamp(+ask.get('size')!, 0, 3) as SizeId;
   lightGoal = 0; stage.light = 0;
-  await Promise.all([document.fonts.ready, pick(pieces.some((p) => p.id === ask.get('piece')) ? ask.get('piece')! : 'ode')]);
+  await Promise.all([Promise.race([document.fonts.ready, wait(5)]), pick(pieces.some((p) => p.id === ask.get('piece')) ? ask.get('piece')! : 'ode')]);
   if (ask.has('key')) shiftKey(+ask.get('key')!);
   // the title can be used at once, and the hall fades in behind it
   stage.roll(); ui.show('house');
   requestAnimationFrame(loop);
+  if (stage.soft) ui.say('Your browser isn’t using the graphics card, so the hall is simpler and the mouse conducts. For all of it, turn on graphics acceleration in the browser’s settings.', 12);
 })();
 addEventListener('pagehide', countLast);
 

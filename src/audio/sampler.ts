@@ -1,5 +1,6 @@
 import { asset } from '../score';
 import type { Inst, Note } from '../types';
+import { steady, steadyJson, within } from '../wait';
 
 /** [offset, bytes, pitch, cents, layer, loopStart, loopEnd, quietness] */
 type Clip = [number, number, number, number, number, number, number, number];
@@ -41,11 +42,13 @@ export class Sampler {
   private zones = new Map<string, Map<string, Zone[]>>();
   private turn = 0;
   voices = 0;
+  /** The computer's sound doesn't run, so there is nobody to play for. */
+  off = false;
 
   constructor(private ctx: BaseAudioContext) {}
 
   async open(): Promise<void> {
-    this.manifest ??= await (await fetch(asset('samples/manifest.json'))).json();
+    this.manifest ??= await steadyJson(asset('samples/manifest.json'));
   }
 
   /** The recordings a piece needs that aren't here yet, by instrument and way of playing. */
@@ -71,8 +74,8 @@ export class Sampler {
   private extra = new Set<string>();
 
   private async fetchZones(f: string, name: string): Promise<Zone[]> {
-    const raw = await fetchRetry(asset(`samples/${f}.${name}.bin`)), limit = name === 'sus' ? 60 : 25;
-    return Promise.all(this.manifest[f].clips[name].map(async ([off, len, key, cents, layer, from, to, quiet]) => ({ key, cents: Math.max(-limit, Math.min(limit, cents)), layer, from, to, gain: Math.min(3, quiet), buffer: await this.ctx.decodeAudioData(raw.slice(off, off + len)) })));
+    const raw = await steady(asset(`samples/${f}.${name}.bin`)), limit = name === 'sus' ? 60 : 25;
+    return Promise.all(this.manifest[f].clips[name].map(async ([off, len, key, cents, layer, from, to, quiet]) => ({ key, cents: Math.max(-limit, Math.min(limit, cents)), layer, from, to, gain: Math.min(3, quiet), buffer: await within(this.ctx.decodeAudioData(raw.slice(off, off + len)), 20, 'a recording') })));
   }
 
   async load(insts: Inst[], arts: Map<string, Set<string>>, progress: (part: number) => void): Promise<void> {
@@ -112,6 +115,7 @@ export class Sampler {
    * @param loud 0..1, already combining the page and the conductor
    */
   play(inst: Inst, note: Pick<Note, 'pitch' | 'art' | 'slur'>, loud: number, at: number, p: Player): Voice | null {
+    if (this.off) return null;
     const file = fileOf(inst);
     const pitch = UNPITCHED.has(file) ? 60 : fold(file, note.pitch);
     const z = this.pick(file, note.art, pitch, loud, p.shift);
@@ -144,18 +148,5 @@ export class Sampler {
         src.stop(e + tail * 2.2);
       },
     };
-  }
-}
-
-async function fetchRetry(url: string): Promise<ArrayBuffer> {
-  for (let i = 0; ; i++) {
-    try {
-      const r = await fetch(url);
-      if (!r.ok) throw new Error(`${r.status} for ${url}`);
-      return await r.arrayBuffer();
-    } catch (e) {
-      if (i >= 2) throw e;
-      await new Promise((r) => setTimeout(r, 500 * 2 ** i));
-    }
   }
 }

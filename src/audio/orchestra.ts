@@ -98,7 +98,30 @@ export class Orchestra {
     this.setSize(2);
   }
 
-  get now(): number { return this.ctx.currentTime; }
+  /** The music's clock. It's the sound card's own, unless that one stands still. */
+  get now(): number { return this.wall ? this.wall.at + (performance.now() - this.wall.t) / 1000 : this.ctx.currentTime; }
+  private wall: { at: number; t: number } | null = null;
+  private deaf = false;
+
+  /**
+   * Starts the sound, inside the tap that asked for it. False when the computer has nothing to play it on: no speakers, or a driver that
+   * never answers. The clock then runs without them, because the whole performance hangs on it.
+   */
+  async wake(): Promise<boolean> {
+    const c = this.ctx as AudioContext & { setSinkId?: (to: { type: 'none' }) => Promise<void> };
+    void c.resume().catch(() => {});
+    if (this.wall) return false;
+    if (await this.runs(5)) return !this.deaf;
+    if (c.setSinkId) { void c.setSinkId({ type: 'none' }).catch(() => {}); void c.resume().catch(() => {}); if (await this.runs(2)) { this.deaf = true; return false; } }
+    this.wall = { at: c.currentTime, t: performance.now() }; this.sampler.off = true;
+    return false;
+  }
+  /** Does the clock move? Time spent in another tab doesn't count: the sound sleeps there. */
+  private async runs(secs: number): Promise<boolean> {
+    const from = this.ctx.currentTime;
+    for (let n = 0; n < secs * 20; ) { if (this.ctx.currentTime > from) return true; await new Promise((r) => setTimeout(r, 50)); if (!document.hidden) n++; }
+    return false;
+  }
 
   loudness(): number {
     const d = new Float32Array(this.meter.fftSize);

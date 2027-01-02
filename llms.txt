@@ -30,6 +30,7 @@ This file is the map of the repository. How to work in it, and the rules, are in
 
 - [src/main.ts](src/main.ts): ties it all together: screens, performance, curtain call, replay
 - [src/boot.ts](src/boot.ts): the first thing that loads
+- [src/wait.ts](src/wait.ts): a limit for everything that can hang, so that the curtain never stays shut. Use it for every new wait
 - [src/brand.ts](src/brand.ts): name, tagline, byline
 - [src/types.ts](src/types.ts): the shapes that the parts share
 - [src/conduct/](src/conduct/): camera, pointer and keys to beats, loudness and direction. `gestures.ts` reads the hands, `gaze.ts` reads where the head looks, `follower.ts` decides how the orchestra follows

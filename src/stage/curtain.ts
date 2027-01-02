@@ -41,7 +41,7 @@ export class Curtain {
   readonly group = new THREE.Group();
   /** 0 closed .. 1 open. */
   open = 1;
-  private goal = 1; private from = 1; private t0 = 0; private secs = 1;
+  private goal = 1; private from = 1; private t0 = 0; private secs = 1; private t = 0;
   private u = { uOpen: { value: 1 }, uTime: { value: 0 }, uAspect: { value: 1.6 } };
   constructor() {
     const over = { depthTest: false, depthWrite: false, transparent: true, side: THREE.DoubleSide };
@@ -54,10 +54,12 @@ export class Curtain {
     p.frustumCulled = false; p.renderOrder = 1001; this.group.add(p);
     this.group.visible = false;
   }
-  draw(open: boolean, secs: number, now: number): void { this.goal = open ? 1 : 0; this.from = this.open; this.t0 = now; this.secs = Math.max(0.01, secs * Math.abs(this.goal - this.from)); }
+  draw(open: boolean, secs: number): void { this.goal = open ? 1 : 0; this.from = this.open; this.t0 = this.t; this.secs = Math.max(0.01, secs * Math.abs(this.goal - this.from)); }
   /** Nothing behind it can be seen. */
   get shut(): boolean { return this.open < 0.001 && this.goal === 0; }
-  update(now: number, aspect: number): void {
+  /** Runs on real time and not on the hall's, which slows down with the pictures: a computer that draws one a second has to get it open too. */
+  update(dt: number, aspect: number): void {
+    const now = (this.t += Math.min(dt, 0.35));
     const k = Math.min(1, (now - this.t0) / this.secs), e = k * k * (3 - 2 * k);
     this.open = this.from + (this.goal - this.from) * e;
     this.group.visible = this.open < 0.999;

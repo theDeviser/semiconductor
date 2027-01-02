@@ -34,6 +34,16 @@ export const TIERS: Record<Quality, Tier> = {
   light: { pixels: 1.25, bloom: false, shadows: false, haze: false, mirror: true, grains: 90, people: 200, dust: 160, petals: 160, msaa: 0, cell: 0.036 },
 };
 
+/** Is the processor standing in for the graphics card? Windows does that when hardware acceleration is off or the driver is blocked. */
+export const SOFT = /swiftshader|basic render|llvmpipe|softpipe|software/i;
+function drawnByHand(g: WebGLRenderingContext | WebGL2RenderingContext): boolean {
+  const e = g.getExtension('WEBGL_debug_renderer_info');
+  return SOFT.test(String(g.getParameter(e ? e.UNMASKED_RENDERER_WEBGL : g.RENDERER)));
+}
+
+/** For a processor that draws by itself: everybody is there, and nothing that only shines. */
+const BARE: Tier = { ...TIERS.light, pixels: 0.5, mirror: false, grains: 24, people: 60, dust: 20, petals: 60, cell: 0.06 };
+
 export type View = 'house' | 'setup' | 'podium' | 'curtain' | 'desk' | 'wing' | 'gallery' | 'bow' | 'film';
 export interface Now { level: number; aim: number; pull: number; next: number; guide: number; loud: number; frame: Frame | null }
 
@@ -68,6 +78,8 @@ export class Stage {
   light = 1;
   fps = 60;
   quality: Quality;
+  /** The processor draws, because the browser has no graphics card to use. */
+  soft = false;
   calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /** The velvet in front of it all. */
@@ -122,6 +134,8 @@ export class Stage {
     this.tier = { ...TIERS[this.quality] };
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: !this.tier.bloom, powerPreference: 'high-performance' });
     this.renderer.debug.checkShaderErrors = import.meta.env.DEV; // asking would make the page wait for the graphics card
+    // without a graphics card the processor draws every dot, so it gets the simplest hall from the start
+    if (!quality && drawnByHand(this.renderer.getContext())) { this.soft = true; this.quality = 'light'; this.tier = { ...BARE }; }
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = this.tier.bloom ? 1.22 : 1.02;
     this.renderer.shadowMap.enabled = this.tier.shadows;
@@ -143,7 +157,7 @@ export class Stage {
     this.desk = new ConductorDesk(this.u);
     this.scene.add(this.you.group, this.teacher.group, this.desk.group, this.curtainCloth.group);
     this.makeAir();
-    this.resize();
+    this.resize(); this.watchCard();
     addEventListener('resize', () => this.resize());
   }
 
@@ -232,7 +246,7 @@ export class Stage {
   async setPlace(id: PlaceId): Promise<void> { this.build = await loadPlace(id); this.place = id; }
 
   /** Nothing is drawn while this is above 0, and the last picture stays. */
-  private warming = 0;
+  private warming = 0; private last = 0;
   /** Lets the graphics card prepare everything by itself, so that the page stays quick meanwhile. Call it after setOrchestra, in the dark. */
   async warm(): Promise<void> {
     this.warming++;
@@ -569,6 +583,7 @@ export class Stage {
   }
 
   update(dt: number, now: Now, favour: (i: Inst) => number): void {
+    const ms = performance.now(), real = this.last ? (ms - this.last) / 1000 : dt; this.last = ms; // what really went by, however long a picture took
     dt = Math.min(dt, 0.1);
     this.t += dt;
     const { u, t } = this;
@@ -647,7 +662,7 @@ export class Stage {
     this.teacher.beside.set(tall ? 0.95 : 1.42, -0.2, tall ? -0.4 : 0.55); this.teacher.glow = 0.8;
     this.teacher.tint(u.uTint.value);
     this.teacher.update(this.lesson, dt, t, this.camera, 0.4);
-    this.curtainCloth.update(t, this.camera.aspect);
+    this.curtainCloth.update(real, this.camera.aspect);
     // no work for what the curtain hides
     const seen = !this.curtainCloth.shut; for (const g of [this.band, this.hall?.group, this.beams.mesh]) if (g) g.visible = seen;
     if (!seen) this.you.group.visible = false;
@@ -655,9 +670,9 @@ export class Stage {
     if (this.glare) { const goal = this.you.first ? 0.17 : this.view === 'film' ? 0.32 : 0.42; this.glare.strength += (goal - this.glare.strength) * (1 - Math.exp(-dt * 3)); this.renderer.toneMappingExposure += ((this.you.first ? 0.98 : 1.22) - this.renderer.toneMappingExposure) * (1 - Math.exp(-dt * 3)); }
     if (this.finish) { const f = this.finish.uniforms; f.uTime.value = t; f.uFocus.value = this.focus; f.uLens.value = this.curtainCloth.open > 0.98 ? this.lensNow : 0; f.uAspect.value = this.camera.aspect; (f.uNearFar as { value: unknown }).value = this.nearFar.set(this.camera.near, this.camera.far); f.tDepth.value = this.composer?.readBuffer.depthTexture ?? null; }
     if (this.blind) return;
-    if (this.warming) return;
+    if (this.warming || this.lost) return;
     if (this.composer) this.composer.render(dt); else this.renderer.render(this.scene, this.camera);
-    this.pace(dt);
+    this.pace(Math.min(real, 2));
   }
 
   private throwRoses(dt: number): void {
@@ -677,22 +692,43 @@ export class Stage {
 
   /** Draws less when a machine cannot keep up. Sound and tracking always come first. */
   private pace(dt: number): void {
-    this.fps += (1 / Math.max(dt, 1e-3) - this.fps) * 0.04;
+    this.fps += (1 / Math.max(dt, 1e-3) - this.fps) * (1 - Math.exp(-dt * 2.5));
     this.watched += dt;
     if (this.locked || this.watched < 3) return;
     this.slow = this.fps < 42 ? this.slow + dt : Math.max(0, this.slow - dt * 2);
     if (this.slow < 1.6) return;
     this.slow = 0; this.watched = 1;
-    const T = this.tier;
     if (this.sharp && this.view === 'film') { this.sharp = false; return; }
-    if (T.pixels > 1.25) T.pixels = 1.25;
-    else if (T.haze) { T.haze = false; const m = this.beams.mesh.material as THREE.ShaderMaterial; m.defines = {}; m.needsUpdate = true; }
-    else if (T.bloom) T.bloom = false;
-    else if (T.pixels > 0.8) T.pixels = Math.max(0.8, T.pixels - 0.22);
-    else if (this.dust.visible) { this.dust.visible = false; }
-    else return;
+    if (!this.simpler(this.fps < 12)) return;
     this.stepsDown++;
     this.resize();
+  }
+  /** The graphics card gave up, as Windows makes it do when a picture takes too long. It usually comes back a moment later. */
+  private watchCard(): void {
+    let late = 0;
+    this.canvas.addEventListener('webglcontextlost', () => { this.lost = true; late = window.setTimeout(() => this.onGone(), 6000); });
+    this.canvas.addEventListener('webglcontextrestored', () => {
+      clearTimeout(late); this.lost = false; this.simpler(true);
+      this.composer?.dispose(); this.composer = null; this.scene.environment = lampProbe(this.renderer); this.renderer.shadowMap.needsUpdate = true;
+      this.resize();
+    });
+  }
+  private lost = false;
+  /** It didn't come back. */
+  onGone: () => void = () => {};
+  /** One step less to draw, or everything heavy at once. False when there is nothing left to take away. */
+  private simpler(all = false): boolean {
+    const T = this.tier; let did = false;
+    const less = (yes: boolean, f: () => void) => { if (yes && (all || !did)) { f(); did = true; } };
+    less(T.pixels > 1.25, () => { T.pixels = 1.25; });
+    less(T.haze, () => { T.haze = false; const m = this.beams.mesh.material as THREE.ShaderMaterial; m.defines = {}; m.needsUpdate = true; });
+    less(T.bloom, () => { T.bloom = false; });
+    if (did) return true;
+    if (T.pixels > 0.8) T.pixels = Math.max(0.8, T.pixels - 0.22);
+    else if (T.pixels > 0.5 && this.fps < 12) T.pixels = 0.5;
+    else if (this.dust.visible) this.dust.visible = false;
+    else return false;
+    return true;
   }
   /** Something else covers the whole screen, so nothing has to be drawn. */
   blind = false;
