@@ -29,7 +29,7 @@ Everything finished is on `main`, tested and live. The open work, in order, is i
 - **Try turning and tilting your head** while you conduct. Is it comfortable, and is it enough? The numbers to change are `FREE`, `FULL` and `TILT` in
   `src/conduct/gaze.ts` and the 0.62 in `turnHead()` in `src/stage/stage.ts`.
 - **Repository settings:** paste the description below, and delete the empty `tutti` repository.
-- **`site.json`:** the donation link, and whether letters may come to the contact address.
+- **`site.json`:** the donation link. Letters are open: films and questions come to hi@vedansh.cv, offers to work together to partner@vedansh.cv.
 - **Launch post,** crediting the original makers.
 
 > Wave your arms and conduct an orchestra, right in your browser. A revival of Google's 2018 experiment, with real recorded

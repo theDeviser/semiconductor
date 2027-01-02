@@ -13,7 +13,7 @@ npm run dev
 ## Finished, and waiting for a real camera and a real ear
 
 Each was tried in a browser with a drawn figure as the camera: choosing the music on the title, the camera window, the full-screen ending,
-and the film in three styles. [checks.md](checks.md) has the details. The heart button for support is hidden until a link is set.
+and the film in three styles. [checks.md](checks.md) has the details. The heart button, Support my work, always shows. Its page gains the ways to give once a link is set.
 
 ## Open work, in order
 
@@ -81,7 +81,7 @@ Checked on the finished build with the real key and every request caught. The pu
 | Buy Me a Coffee address, if wanted | `coffee` in `site.json`, and `.github/FUNDING.yml` |
 | PostHog public token (`phc_…`) and region address | `POSTHOG_KEY`, `POSTHOG_HOST` at Cloudflare |
 | `SITE_URL` = `https://semiconductor.vedansh.cv`, and the domain's record | Cloudflare |
-| Whether the contact address takes ideas and partner mail | `lettersOpen` in `site.json` |
+| Whether the contact addresses take films and partner mail: yes, since 2 January 2027 | `lettersOpen`, `contact` and `partners` in `site.json` |
 | Yes to going live, and to a public repository | then `repositoryOpen` in `site.json` |
 | A read of the research paper | then `researchOpen` in `site.json` |
 
